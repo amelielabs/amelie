@@ -29,7 +29,7 @@ server_allocate(ServerConfig* config,
 	self->on_connect_arg = on_connect_arg;
 	server_config_ref(config);
 	str_init(&self->addr_name);
-	listen_init(&self->listen);
+	accept_init(&self->accept);
 	list_init(&self->link);
 	return self;
 }
@@ -37,7 +37,7 @@ server_allocate(ServerConfig* config,
 void
 server_free(Server* self)
 {
-	listen_stop(&self->listen);
+	accept_stop(&self->accept);
 	str_free(&self->addr_name);
 	server_config_unref(self->config);
 	am_free(self);
@@ -75,7 +75,7 @@ server_listen(Server* self)
 	info("listening on '{str}'", &self->addr_name);
 
 	// bind
-	listen_start(&self->listen, 4096, addr);
+	accept_start(&self->accept, 4096, addr);
 
 	// change unix socket mode
 	if (is_unixsocket)
@@ -92,7 +92,7 @@ server_accept(Server* self)
 	ServerConfig* config = self->config;
 
 	// cancellation point
-	auto fd = listen_accept(&self->listen);
+	auto fd = accept_next(&self->accept);
 
 	Client* client = NULL;
 	auto on_error = error_catch
@@ -139,7 +139,7 @@ server_main(void* arg)
 	if (! self->addr)
 		vfs_unlink(str_of(&self->addr_name));
 
-	listen_stop(&self->listen);
+	accept_stop(&self->accept);
 }
 
 void

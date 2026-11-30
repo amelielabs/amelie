@@ -17,7 +17,7 @@ typedef void (*ServerEvent)(Server*, Client*);
 
 struct Server
 {
-	Listen           listen;
+	Accept           accept;
 	int64_t          worker;
 	struct addrinfo* addr;
 	Str              addr_name;

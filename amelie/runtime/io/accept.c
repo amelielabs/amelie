@@ -14,14 +14,14 @@
 #include <amelie_io.h>
 
 void
-listen_init(Listen* self)
+accept_init(Accept* self)
 {
 	self->poller = NULL;
 	fd_init(&self->fd);
 }
 
 static inline void
-listen_socket_init(int fd, struct sockaddr* addr)
+accept_socket_init(int fd, struct sockaddr* addr)
 {
 	int rc;
 	rc = socket_set_nonblock(fd, 1);
@@ -56,7 +56,7 @@ listen_socket_init(int fd, struct sockaddr* addr)
 }
 
 void
-listen_start(Listen* self, int backlog, struct sockaddr* addr)
+accept_start(Accept* self, int backlog, struct sockaddr* addr)
 {
 	auto poller = &am_task->poller;
 
@@ -69,7 +69,7 @@ listen_start(Listen* self, int backlog, struct sockaddr* addr)
 	auto on_error = error_catch
 	(
 		// set socket options
-		listen_socket_init(self->fd.fd, addr);
+		accept_socket_init(self->fd.fd, addr);
 
 		// bind
 		int rc;
@@ -97,7 +97,7 @@ listen_start(Listen* self, int backlog, struct sockaddr* addr)
 }
 
 void
-listen_stop(Listen* self)
+accept_stop(Accept* self)
 {
 	if (self->fd.fd == -1)
 		return;
@@ -111,7 +111,7 @@ listen_stop(Listen* self)
 }
 
 int
-listen_accept(Listen* self)
+accept_next(Accept* self)
 {
 	int client_fd = -1;
 	for (;;)

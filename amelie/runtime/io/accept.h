@@ -11,15 +11,15 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct Listen Listen;
+typedef struct Accept Accept;
 
-struct Listen
+struct Accept
 {
 	Fd      fd;
 	Poller* poller;
 };
 
-void listen_init(Listen*);
-void listen_start(Listen*, int, struct sockaddr*);
-void listen_stop(Listen*);
-int  listen_accept(Listen*);
+void accept_init(Accept*);
+void accept_start(Accept*, int, struct sockaddr*);
+void accept_stop(Accept*);
+int  accept_next(Accept*);
