@@ -28,10 +28,10 @@ batch_at(Batch* self, int order)
 	return ((Gtr**)self->list.start)[order];
 }
 
-static inline Record*
+static inline Gtr*
 batch_at_publish(Batch* self, int order)
 {
-	return ((Record**)self->publish.start)[order];
+	return ((Gtr**)self->publish.start)[order];
 }
 
 static inline void
@@ -73,23 +73,33 @@ batch_add(Batch* self, Gtr* gtr)
 {
 	buf_write(&self->list, &gtr, sizeof(Gtr**));
 	self->list_count++;
-	if (access_ro(gtr->access))
-		return;
 
-	// add for wal write
-	iov_add_buf(&self->iov, &gtr->write);
+	if (! access_ro(gtr->access))
+		iov_add_buf(&self->iov, &gtr->write);
 
-	auto pos = gtr->write.start;
-	auto end = gtr->write.position;
-	while (pos < end)
+	if (! buf_empty(&gtr->publish))
 	{
-		auto record = (Record*)pos;
-		if (record->flags & RECORD_PUBLISH)
+		buf_write(&self->publish, &gtr, sizeof(Gtr**));
+		self->publish_count++;
+	}
+}
+
+hot static inline void
+batch_publish(Batch* self, Service* service)
+{
+	for (auto it = 0; it < self->publish_count; it++)
+	{
+		auto gtr = batch_at_publish(self, it);
+		auto pos = gtr->publish.start;
+		auto end = gtr->publish.position;
+		while (pos < end)
 		{
-			buf_write(&self->publish, &record, sizeof(Record**));
-			self->publish_count++;
+			auto record = (Record*)pos;
+			service_add(service, ACTION_PUBLISH, &record->id, NULL,
+			            record->size,
+			            record);
+			pos += record->size;
 		}
-		pos += record->size;
 	}
 }
 
@@ -97,13 +107,8 @@ hot static inline void
 batch_complete(Batch* self, Service* service)
 {
 	// publish
-	for (auto it = 0; it < self->publish_count; it++)
-	{
-		auto record = batch_at_publish(self, it);
-		service_add(service, ACTION_RECORD, &record->id, NULL,
-		            record->size,
-		            record);
-	}
+	if (self->publish_count > 0)
+		batch_publish(self, service);
 
 	// wakeup transactions
 	for (auto it = 0; it < self->list_count; it++)

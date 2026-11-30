@@ -25,6 +25,7 @@ struct Access
 	int  count;
 	Buf  list;
 	bool ro;
+	bool publish;
 };
 
 static inline AccessRel*
@@ -70,7 +71,7 @@ access_ro(Access* self)
 static inline void
 access_set_publish(Access* self)
 {
-	self->ro = false;
+	self->publish = true;
 }
 
 hot static inline void

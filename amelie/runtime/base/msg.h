@@ -23,7 +23,6 @@ typedef enum
 	MSG_RESOLVE,
 
 	// storage
-	MSG_RECORD,
 	MSG_OPEN,
 
 	// commit

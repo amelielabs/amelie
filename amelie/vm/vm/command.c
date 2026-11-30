@@ -222,6 +222,10 @@ cpublish(Vm* self, Op* op)
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
+	// do not publish events during recovery
+	if (state_recover())
+		return;
+
 	// find database
 	Str name_db;
 	Str name_rel;
@@ -231,7 +235,7 @@ cpublish(Vm* self, Op* op)
 	auto db = catalog_find_db(&share()->storage->catalog, &name_db, true);
 
 	// create wal record on behalf of the destination db
-	auto buf    = &gtr->write;
+	auto buf    = &gtr->publish;
 	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
 	                           endpoint->seed, RECORD_PUBLISH);
 

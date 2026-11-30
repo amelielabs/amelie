@@ -29,6 +29,13 @@ state_recover_set(int value)
 	atomic_u32_set(&state()->recover, value);
 }
 
+// recover
+static inline int
+state_recover(void)
+{
+	return atomic_u32_of(&state()->recover);
+}
+
 // lsn
 static inline uint64_t
 state_lsn(void)

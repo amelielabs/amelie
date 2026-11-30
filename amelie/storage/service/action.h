@@ -18,6 +18,7 @@ typedef enum
 {
 	ACTION_RECORD,
 	ACTION_CHECKPOINT,
+	ACTION_PUBLISH,
 	ACTION_SYNC
 } ActionType;
 

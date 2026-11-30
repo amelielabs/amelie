@@ -19,7 +19,7 @@
 #include <amelie_compute.h>
 
 static void
-apply_record(Apply* self, Db* db, Action* action)
+apply_execute(Apply* self, Db* db, Action* action)
 {
 	auto compute = self->compute;
 	auto iface   = self->compute->iface;
@@ -47,7 +47,9 @@ apply_record(Apply* self, Db* db, Action* action)
 
 	// assign db
 	request_set(req, db, false);
-	req->replay = true;
+
+	if (action->type == ACTION_RECORD)
+		req->replay = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
@@ -96,7 +98,7 @@ apply_main(void* arg)
 				if (action->type == ACTION_CHECKPOINT)
 					apply_checkpoint(self, db, action);
 				else
-					apply_record(self, db, action);
+					apply_execute(self, db, action);
 			);
 			if (on_error)
 				service_error(service);

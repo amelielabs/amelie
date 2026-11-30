@@ -173,14 +173,15 @@ session_run(Session* self)
 		output_value(output, returning, ret.value);
 
 	// commit
-	if (! ro)
+	if (! req->replay)
 	{
-		if (! req->replay)
+		if (!ro || access->publish)
 			commit(share()->commit, gtr);
-
-		// mark for checkpoint
-		db_dirty(req->db, true);
 	}
+
+	// mark for checkpoint
+	if (! ro)
+		db_dirty(req->db, true);
 
 	tr_commit(&gtr->tr);
 
