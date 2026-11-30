@@ -80,7 +80,7 @@
 #include "parser/parse_insert.h"
 #include "parser/parse_update.h"
 #include "parser/parse_delete.h"
-#include "parser/parse_publish.h"
+#include "parser/parse_notify.h"
 
 // query
 #include "parser/parse_order.h"

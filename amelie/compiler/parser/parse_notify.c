@@ -19,14 +19,11 @@
 #include <amelie_parser.h>
 
 void
-parse_publish(Stmt* self)
+parse_notify(Stmt* self)
 {
-	// PUBLISH db.relation [value, ...]
-	auto stmt = ast_publish_allocate(self->block);
+	// NOTIFY db.relation [value, ...]
+	auto stmt = ast_notify_allocate(self->block);
 	self->ast = &stmt->ast;
-
-	// [INTO]
-	stmt_if(self, KINTO);
 
 	// db.name
 	auto path = stmt_expect(self, KNAME_COMPOUND);
@@ -42,7 +39,7 @@ parse_publish(Stmt* self)
 	stmt->rel = name;
 
 	// mark for rw
-	access_set_publish(&self->parser->program->access);
+	access_set_notify(&self->parser->program->access);
 
 	// [value, ...]
 	if (stmt_if(self, KEOF) || stmt_if(self, ';'))
@@ -54,7 +51,7 @@ parse_publish(Stmt* self)
 	set_prepare(stmt->values, 1, 0, NULL);
 
 	// json column
-	auto column = columns_first(&share()->storage->publish);
+	auto column = columns_first(&share()->storage->notify);
 	for (;;)
 	{
 		// prepare row

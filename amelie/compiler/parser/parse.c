@@ -348,9 +348,9 @@ parse_stmt(Stmt* self)
 		break;
 	}
 
-	case KPUBLISH:
-		self->id = STMT_PUBLISH;
-		parse_publish(self);
+	case KNOTIFY:
+		self->id = STMT_NOTIFY;
+		parse_notify(self);
 		break;
 
 	case KIF:

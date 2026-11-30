@@ -11,4 +11,4 @@
 // AGPL-3.0 Licensed.
 //
 
-int emit_publish(Compiler*, Ast*);
+int emit_notify(Compiler*, Ast*);

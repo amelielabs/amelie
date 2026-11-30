@@ -216,13 +216,13 @@ cupdate(Vm* self, Op* op)
 }
 
 hot void
-cpublish(Vm* self, Op* op)
+cnotify(Vm* self, Op* op)
 {
 	// [offset, values, refs]
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
-	// do not publish events during recovery
+	// do not send events during recovery
 	if (state_recover())
 		return;
 
@@ -235,9 +235,9 @@ cpublish(Vm* self, Op* op)
 	auto db = catalog_find_db(&share()->storage->catalog, &name_db, true);
 
 	// create wal record on behalf of the destination db
-	auto buf    = &gtr->publish;
+	auto buf    = &gtr->notify;
 	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
-	                           endpoint->seed, RECORD_PUBLISH);
+	                           endpoint->seed, RECORD_NOTIFY);
 
 	// rel
 	record_rel(buf, &name_rel);

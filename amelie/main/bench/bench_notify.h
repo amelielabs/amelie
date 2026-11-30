@@ -11,4 +11,4 @@
 // AGPL-3.0 Licensed.
 //
 
-extern BenchIf bench_publish;
+extern BenchIf bench_notify;

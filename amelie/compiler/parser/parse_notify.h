@@ -11,9 +11,9 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct AstPublish AstPublish;
+typedef struct AstNotify AstNotify;
 
-struct AstPublish
+struct AstNotify
 {
 	Ast  ast;
 	Str  db;
@@ -22,19 +22,19 @@ struct AstPublish
 	From from;
 };
 
-static inline AstPublish*
-ast_publish_of(Ast* ast)
+static inline AstNotify*
+ast_notify_of(Ast* ast)
 {
-	return (AstPublish*)ast;
+	return (AstNotify*)ast;
 }
 
-static inline AstPublish*
-ast_publish_allocate(Block* block)
+static inline AstNotify*
+ast_notify_allocate(Block* block)
 {
-	AstPublish* self;
-	self = ast_allocate(0, sizeof(AstPublish));
+	AstNotify* self;
+	self = ast_allocate(0, sizeof(AstNotify));
 	from_init(&self->from, block);
 	return self;
 }
 
-void parse_publish(Stmt*);
+void parse_notify(Stmt*);

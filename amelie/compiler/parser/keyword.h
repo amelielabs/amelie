@@ -165,6 +165,7 @@ enum
 	// n
 	KNULL,
 	KNOT,
+	KNOTIFY,
 	KNOTHING,
 
 	// o
@@ -179,7 +180,6 @@ enum
 	KPROFILE,
 	KPRIMARY,
 	KPAUSE,
-	KPUBLISH,
 
 	// q
 

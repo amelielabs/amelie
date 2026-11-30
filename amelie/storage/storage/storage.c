@@ -32,7 +32,7 @@ storage_init(Storage*   self,
 	catalog_init(&self->catalog, iface, iface_arg, NULL, NULL);
 	service_init(&self->service);
 	wal_init(&self->wal);
-	columns_init(&self->publish);
+	columns_init(&self->notify);
 	syncer_init(&self->syncer, self);
 }
 
@@ -50,7 +50,7 @@ storage_free(Storage* self)
 
 	catalog_free(&self->catalog);
 	service_free(&self->service);
-	columns_free(&self->publish);
+	columns_free(&self->notify);
 	wal_free(&self->wal);
 }
 
@@ -189,8 +189,8 @@ storage_start(Storage* self, bool bootstrap)
 {
 	state_lsn_set(1);
 
-	// prepare publish columns
-	auto columns = &self->publish;
+	// prepare notify columns
+	auto columns = &self->notify;
 	columns_init(columns);
 
 	// data

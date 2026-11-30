@@ -19,7 +19,7 @@ struct Storage
 	uint64_t catalog_lsn;
 	Service  service;
 	Wal      wal;
-	Columns  publish;
+	Columns  notify;
 	Syncer   syncer;
 	EvalIf*  iface;
 	void*    iface_arg;

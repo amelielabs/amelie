@@ -19,7 +19,7 @@ struct Gtr
 	Tr        tr;
 	Usage     usage;
 	Buf       write;
-	Buf       publish;
+	Buf       notify;
 	Event     on_commit;
 	Access*   access;
 	Endpoint* endpoint;
@@ -35,7 +35,7 @@ gtr_init(Gtr* self)
 	event_init(&self->on_commit);
 	tr_init(&self->tr);
 	buf_init(&self->write);
-	buf_init(&self->publish);
+	buf_init(&self->notify);
 	usage_init(&self->usage, "write");
 	msg_init(&self->msg, MSG_GTR);
 }
@@ -48,7 +48,7 @@ gtr_reset(Gtr* self)
 	self->local    = NULL;
 	tr_reset(&self->tr);
 	buf_reset(&self->write);
-	buf_reset(&self->publish);
+	buf_reset(&self->notify);
 	usage_reset(&self->usage);
 }
 
@@ -58,7 +58,7 @@ gtr_free(Gtr* self)
 	gtr_reset(self);
 	tr_free(&self->tr);
 	buf_free(&self->write);
-	buf_free(&self->publish);
+	buf_free(&self->notify);
 }
 
 static inline void
