@@ -159,7 +159,7 @@ tpcb_execute(Client* client,
 {
 	auto buf = buf_create();
 	defer_buf(buf);
-	buf_format(buf, "execute bench_tpcb({d}, {d}, {d}, {d});", bid, tid, aid, delta);
+	buf_format(buf, "call bench_tpcb({d}, {d}, {d}, {d});", bid, tid, aid, delta);
 	Str cmd;
 	buf_str(buf, &cmd);
 	client_execute(client, &cmd, NULL);
@@ -277,7 +277,7 @@ bench_tpcb_main(BenchClient* self)
 	Buf buf;
 	buf_init(&buf);
 	defer_buf(&buf);
-	buf_format(&buf, "execute bench_tpcb_batch({d}, {d});", batch, scale);
+	buf_format(&buf, "call bench_tpcb_batch({d}, {d});", batch, scale);
 	Str cmd;
 	buf_str(&buf, &cmd);
 	while (! bench->shutdown)

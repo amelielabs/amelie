@@ -388,7 +388,7 @@ parse_stmt(Stmt* self)
 		break;
 	}
 
-	case KEXECUTE:
+	case KCALL:
 	case KWATCH:
 	case KBEGIN:
 	case KCOMMIT:
@@ -532,14 +532,14 @@ parse(Parser* self, Program* program, Str* str)
 	auto ns    = namespaces_add(&self->nss, NULL, NULL);
 	auto block = blocks_add(&ns->blocks, NULL, NULL);
 
-	// EXECUTE | WATCH | BEGIN
-	if (lex_if(lex, KEXECUTE))
+	// CALL | WATCH | BEGIN
+	if (lex_if(lex, KCALL))
 	{
-		// EXECUTE function_name(args, ...)
+		// CALL function_name(args, ...)
 		auto stmt = stmt_allocate(self, lex, block);
-		stmt->id = STMT_EXECUTE;
+		stmt->id = STMT_CALL;
 		stmts_add(&block->stmts, stmt);
-		parse_execute(stmt);
+		parse_call(stmt);
 		lex_if(lex, ';');
 	} else
 	if (lex_if(lex, KWATCH))

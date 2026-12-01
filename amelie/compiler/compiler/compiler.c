@@ -89,18 +89,18 @@ compiler_prepare(Compiler* self)
 	if (ret && ret->columns.count > 0)
 		self->program_returning = &ret->columns;
 
-	if (stmt->id != STMT_EXECUTE)
+	if (stmt->id != STMT_CALL)
 		return;
 
-	// handle EXECUTE
+	// handle CALL
 	//
 	// replace program with the udf program
 	//
-	auto execute = ast_execute_of(stmt->ast);
-	auto udf     = execute->udf;
+	auto call = ast_call_of(stmt->ast);
+	auto udf  = call->udf;
 	self->program      = (Program*)udf->data;
 	self->program_udf  = udf;
-	self->program_args = set_value(execute->args, 0);
+	self->program_args = set_value(call->args, 0);
 
 	// set udf returning columns for table results
 	if (udf->config->type == TYPE_STORE)

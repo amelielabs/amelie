@@ -135,26 +135,26 @@ copy_insert(Parser* self, Table* table, uint8_t* args)
 }
 
 static void
-copy_execute(Parser* self, Udf* udf, uint8_t* args)
+copy_call(Parser* self, Udf* udf, uint8_t* args)
 {
 	// create main namespace and the main block
 	auto ns    = namespaces_add(&self->nss, NULL, NULL);
 	auto block = blocks_add(&ns->blocks, NULL, NULL);
 
-	// prepare execute stmt
+	// prepare call stmt
 	auto stmt = stmt_allocate(self, &self->lex, block);
 	stmts_add(&block->stmts, stmt);
-	stmt->id  = STMT_EXECUTE;
-	stmt->ast = &ast_execute_allocate()->ast;
+	stmt->id  = STMT_CALL;
+	stmt->ast = &ast_call_allocate()->ast;
 	stmt->is_return = true;
 
-	auto execute = ast_execute_of(stmt->ast);
-	stmt->ret = &execute->ret;
+	auto call = ast_call_of(stmt->ast);
+	stmt->ret = &call->ret;
 
 	// prepare arguments
-	execute->udf  = udf;
-	execute->args = set_cache_create(self->set_cache, &self->program->sets);
-	set_prepare(execute->args, udf->config->args.count, 0, NULL);
+	call->udf  = udf;
+	call->args = set_cache_create(self->set_cache, &self->program->sets);
+	set_prepare(call->args, udf->config->args.count, 0, NULL);
 
 	// {} by default
 	uint8_t args_empty[2] = {DATA_OBJ, DATA_OBJ_END};
@@ -162,10 +162,10 @@ copy_execute(Parser* self, Udf* udf, uint8_t* args)
 		args = args_empty;
 
 	// parse arguments
-	copy_args(self, &udf->config->args, execute->args, args);
+	copy_args(self, &udf->config->args, call->args, args);
 
 	// ensure not a batch execution
-	if (execute->args->count_rows > 1)
+	if (call->args->count_rows > 1)
 		error("batch function execution is not support");
 
 	// set returning column
@@ -174,7 +174,7 @@ copy_execute(Parser* self, Udf* udf, uint8_t* args)
 		auto column = column_allocate();
 		column_set_name(column, &udf->config->name);
 		column_set_type(column, udf->config->type, -1);
-		columns_add(&execute->ret.columns, column);
+		columns_add(&call->ret.columns, column);
 	}
 }
 
@@ -211,7 +211,7 @@ parse_copy(Parser* self, Program* program,
 	case REL_UDF:
 	{
 		auto udf = udf_of(ref);
-		copy_execute(self, udf, args);
+		copy_call(self, udf, args);
 		break;
 	}
 	default:

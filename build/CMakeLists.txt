@@ -303,7 +303,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/parser/parse_matching.c
     ${AMELIE_ROOT}/compiler/parser/parse_declare.c
     ${AMELIE_ROOT}/compiler/parser/parse_with.c
-    ${AMELIE_ROOT}/compiler/parser/parse_execute.c
+    ${AMELIE_ROOT}/compiler/parser/parse_call.c
     ${AMELIE_ROOT}/compiler/parser/parse.c
     ${AMELIE_ROOT}/compiler/parser/parser.c
     ${AMELIE_ROOT}/compiler/copy/parse_copy.c

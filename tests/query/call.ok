@@ -1,6 +1,6 @@
 open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
 connect E0 S0 127.0.0.1:3485;
-# test: execute parsing
+# test: call parsing
 create function reverse(array json) return json
 begin
 	declare rev json := [];
@@ -9,22 +9,22 @@ begin
 	end;
 	return rev;
 end;
-execute;
-error: execute❰;❱ ⟵ name expected
-execute 1;
-error: execute ❰1❱ ⟵ name expected
-execute test;
-error: execute ❰test❱ ⟵ function 'test': not found
-execute reverse(;
+call;
+error: call❰;❱ ⟵ name expected
+call 1;
+error: call ❰1❱ ⟵ name expected
+call test;
+error: call ❰test❱ ⟵ function 'test': not found
+call reverse(;
 error: unexpected json token
-execute reverse(1;
-error: execute reverse(1❰;❱ ⟵ ) expected
-execute reverse(1, ;
-error: execute reverse(1, ❰;❱ ⟵ EXECUTE arguments mismatch
-execute reverse(1, );
-error: execute reverse(1, ❰)❱ ⟵ EXECUTE arguments mismatch
-# test: execute
-explain execute reverse([1,2,3]);
+call reverse(1;
+error: call reverse(1❰;❱ ⟵ ) expected
+call reverse(1, ;
+error: call reverse(1, ❰;❱ ⟵ CALL arguments mismatch
+call reverse(1, );
+error: call reverse(1, ❰)❱ ⟵ CALL arguments mismatch
+# test: call
+explain call reverse([1,2,3]);
 
 explain
 ───────
@@ -48,40 +48,40 @@ main
  13   free                0      0      0
  14   var                 0      0      0
  15   ret                 0      0      -
-execute reverse([1,2,3]);
+call reverse([1,2,3]);
 
 reverse
 ───────
 [3, 2, 1]
-execute reverse(null);
+call reverse(null);
 
 reverse
 ───────
 []
-execute reverse([]);
+call reverse([]);
 
 reverse
 ───────
 []
-# test: execute return table
+# test: call return table
 create function test() return table (a int, b int)
 begin
 	return select 1, 2;
 end;
-execute test();
+call test();
 
 a  b
 ──────
 1  2
 drop function test;
-# test: execute (stmt)
-begin execute reverse([1,2,3]); end;
-error: begin ❰execute❱ ⟵ cannot be used here
-# test: execute (inside cte)
-begin declare x int; with a as (execute reverse([1,2,3])) select 1; end;
-error: begin declare x int; with a as (❰execute❱ ⟵ cannot be used here
-begin declare x int; with a as (select 1) execute reverse([1,2,3]); end;
-error: begin declare x int; with a as (select 1) ❰execute❱ ⟵ cannot be used here
+# test: call (stmt)
+begin call reverse([1,2,3]); end;
+error: begin ❰call❱ ⟵ cannot be used here
+# test: call (inside cte)
+begin declare x int; with a as (call reverse([1,2,3])) select 1; end;
+error: begin declare x int; with a as (❰call❱ ⟵ cannot be used here
+begin declare x int; with a as (select 1) call reverse([1,2,3]); end;
+error: begin declare x int; with a as (select 1) ❰call❱ ⟵ cannot be used here
 # test: select udf() parsing
 select reverse(;
 error: select reverse(❰;❱ ⟵ bad expression
@@ -107,7 +107,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   reverse [execute]
+  •   reverse [call]
 
 FUNCTION reverse
 
@@ -173,7 +173,7 @@ main
   3   ret                 2      0      -
 
 access
-  •   fn [execute]
+  •   fn [call]
   •   test [select]
 
 FUNCTION fn
@@ -234,9 +234,9 @@ main
   2   ret                 0      0      -
 
 access
-  •   c [execute]
-  •   b [execute]
-  •   a [execute]
+  •   c [call]
+  •   b [call]
+  •   a [call]
 
 FUNCTION c
 
@@ -246,8 +246,8 @@ main
   2   ret                 0      0      -
 
 access
-  •   b [execute]
-  •   a [execute]
+  •   b [call]
+  •   a [call]
 
 FUNCTION b
 
@@ -257,7 +257,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   a [execute]
+  •   a [call]
 
 FUNCTION a
 

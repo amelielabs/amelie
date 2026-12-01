@@ -87,7 +87,7 @@ bench_decre_main(BenchClient* self)
 	Buf buf;
 	buf_init(&buf);
 	defer_buf(&buf);
-	buf_format(&buf, "execute debit_credit_batch({d}, {d});", batch, total);
+	buf_format(&buf, "call debit_credit_batch({d}, {d});", batch, total);
 	Str cmd;
 	buf_str(&buf, &cmd);
 	while (! bench->shutdown)

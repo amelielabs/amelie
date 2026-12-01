@@ -49,7 +49,7 @@ static Permission perms[] =
 	{ PERM_SELECT,              "select",              6  },
 
 	// UDF
-	{ PERM_EXECUTE,             "execute",             7  },
+	{ PERM_CALL,                "call",                4  },
 
 	// SQL
 	{ PERM_SQL,                 "sql",                 3  },

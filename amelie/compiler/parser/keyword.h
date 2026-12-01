@@ -113,7 +113,6 @@ enum
 	KEXPLAIN,
 	KEXISTS,
 	KEXPIRE,
-	KEXECUTE,
 
 	// f
 	KFALSE,

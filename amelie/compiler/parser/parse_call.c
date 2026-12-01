@@ -41,7 +41,7 @@ parse_args(Stmt* self, Udf* udf, Set* args)
 		if (stmt_if(self, ','))
 		{
 			if (list_is_last(&columns->list, &column->link))
-				stmt_error(self, NULL, "EXECUTE arguments mismatch");
+				stmt_error(self, NULL, "CALL arguments mismatch");
 			continue;
 		}
 	}
@@ -51,10 +51,10 @@ parse_args(Stmt* self, Udf* udf, Set* args)
 }
 
 void
-parse_execute(Stmt* self)
+parse_call(Stmt* self)
 {
-	// EXECUTE function_name[(expr, ...)]
-	auto stmt = ast_execute_allocate();
+	// CALL function_name[(expr, ...)]
+	auto stmt = ast_call_allocate();
 	self->ast = &stmt->ast;
 	self->ret = &stmt->ret;
 

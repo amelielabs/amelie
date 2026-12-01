@@ -168,7 +168,7 @@ bench_vector_main(BenchClient* self)
 	auto client = self->client;
 
 	Str cmd;
-	str_set_cstr(&cmd, "execute matching_func();");
+	str_set_cstr(&cmd, "call matching_func();");
 	while (! bench->shutdown)
 	{
 		client_execute(client, &cmd, NULL);

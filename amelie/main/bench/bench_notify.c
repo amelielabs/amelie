@@ -52,7 +52,7 @@ bench_notify_main(BenchClient* self)
 	auto client = self->client;
 
 	Str cmd;
-	str_set_cstr(&cmd,  "execute notify_func();");
+	str_set_cstr(&cmd,  "call notify_func();");
 	while (! bench->shutdown)
 	{
 		client_execute(client, &cmd, NULL);

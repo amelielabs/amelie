@@ -148,7 +148,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -173,7 +173,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -200,7 +200,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -235,7 +235,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -262,7 +262,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -289,7 +289,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -323,7 +323,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -351,7 +351,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -405,7 +405,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -432,7 +432,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -458,7 +458,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -486,7 +486,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -501,7 +501,7 @@ select test();
 test
 ────
 1
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -514,7 +514,7 @@ main
   2   push_int            -      0      0     # 2
   3   set_add             0      0      0
   4   ret                 0      0      -
-execute test();
+call test();
 
 a  b
 ──────
@@ -536,7 +536,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -549,7 +549,7 @@ select test();
 test
 ────
 null
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -560,7 +560,7 @@ main
   0   push_nulls          1      0      0
   1   var                 0      0      0
   2   ret                 0      0      -
-execute test();
+call test();
 
 a     b
 ────────────
@@ -583,7 +583,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -601,7 +601,7 @@ select test();
 test
 ────
 1
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -617,7 +617,7 @@ main
   5   var_mov             0      0      0
   6   var                 0      0      0
   7   ret                 0      0      -
-execute test();
+call test();
 
 a  b
 ──────
@@ -668,7 +668,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -681,7 +681,7 @@ select test();
 test
 ────
 null
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -692,7 +692,7 @@ main
   0   push_nulls          1      0      0
   1   var                 0      0      0
   2   ret                 0      0      -
-execute test();
+call test();
 
 test
 ────
@@ -713,7 +713,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -728,7 +728,7 @@ select test();
 test
 ────
 123
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -741,7 +741,7 @@ main
   2   var_set             0      0      0
   3   var                 0      0      0
   4   ret                 0      0      -
-execute test();
+call test();
 
 test
 ────
@@ -764,7 +764,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -801,7 +801,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -840,7 +840,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -879,7 +879,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -922,7 +922,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -977,7 +977,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1031,7 +1031,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1081,7 +1081,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1134,7 +1134,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1198,7 +1198,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1261,7 +1261,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1314,7 +1314,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1362,7 +1362,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [insert]
 
 FUNCTION test
@@ -1398,7 +1398,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [insert, select]
 
 FUNCTION test
@@ -1455,7 +1455,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [insert, select]
 
 FUNCTION test
@@ -1506,7 +1506,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [insert, select]
 
 FUNCTION test
@@ -1561,7 +1561,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [insert, select]
 
 FUNCTION test
@@ -1615,7 +1615,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1670,7 +1670,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1735,7 +1735,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1806,7 +1806,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1875,7 +1875,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
   •   src [select]
 
 FUNCTION test
@@ -1937,7 +1937,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -1971,7 +1971,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 

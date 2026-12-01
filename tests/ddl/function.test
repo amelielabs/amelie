@@ -25,8 +25,8 @@ show functions verbose;
 explain select test();
 select test();
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 
 drop function test;
 
@@ -39,8 +39,8 @@ explain select test();
 select test();
 select test()::type;
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 
 select test() + 123;
 drop function test;
@@ -54,8 +54,8 @@ end;
 explain select test();
 select test();
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 
 select test() + 123;
 drop function test;
@@ -69,8 +69,8 @@ end;
 explain select test();
 select test();
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 
 select test() + 123;
 drop function test;
@@ -98,8 +98,8 @@ end;
 explain select test();
 select test();
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 
 select test() + 123;
 drop function test;
@@ -130,7 +130,7 @@ begin
 	return null;
 end;
 select test();
-execute test();
+call test();
 drop function test;
 
 create function test ()
@@ -139,7 +139,7 @@ begin
 end;
 select test();
 select test();
-execute test();
+call test();
 drop function test;
 
 create function test ()
@@ -147,7 +147,7 @@ begin
 	select null;
 end;
 select test();
-execute test();
+call test();
 drop function test;
 
 # test: create function return (return table parse)
@@ -215,7 +215,7 @@ begin
 end;
 explain select test(123);
 select test(123);
-execute test(123);
+call test(123);
 drop function test;
 
 # test: create function (arg redefined)
@@ -244,8 +244,8 @@ end;
 explain select test(10);
 select test(10);
 
-explain execute test(10);
-execute test(10);
+explain call test(10);
+call test(10);
 
 # test: create function (json)
 create function reverse(array json) return json
@@ -258,8 +258,8 @@ explain select [1,2,3]::reverse;
 select [1,2,3]::reverse;
 select [1,2,3]::reverse::reverse;
 
-explain execute reverse([1,2,3]);
-execute reverse([1,2,3]);
+explain call reverse([1,2,3]);
+call reverse([1,2,3]);
 drop function reverse;
 
 create function reverse(array json) return json
@@ -276,8 +276,8 @@ show functions verbose;
 explain select [1,2,3]::reverse;
 select [1,2,3]::reverse;
 
-explain execute reverse([1,2,3]);
-execute reverse([1,2,3]);
+explain call reverse([1,2,3]);
+call reverse([1,2,3]);
 drop function reverse;
 drop function test;
 
@@ -355,21 +355,21 @@ begin
   return select leaf();
 end;
 
-execute wrapper();
+call wrapper();
 
 create or replace function leaf () return text
 begin
   return select secret from secrets where id = 1;
 end;
 
-execute wrapper();
+call wrapper();
 
 create or replace function wrapper () return text
 begin
   return select leaf();
 end;
 
-execute wrapper();
+call wrapper();
 
 drop table secrets cascade;
 
@@ -414,7 +414,7 @@ begin
   return select leaf();
 end;
 drop function leaf;
-execute wrapper();
+call wrapper();
 
 show functions;
 

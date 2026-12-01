@@ -3,7 +3,7 @@
 open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
 connect E0 S0 127.0.0.1:3485;
 
-# test: execute parsing
+# test: call parsing
 create function reverse(array json) return json
 begin
 	declare rev json := [];
@@ -13,34 +13,34 @@ begin
 	return rev;
 end;
 
-execute;
-execute 1;
-execute test;
-execute reverse(;
-execute reverse(1;
-execute reverse(1, ;
-execute reverse(1, );
+call;
+call 1;
+call test;
+call reverse(;
+call reverse(1;
+call reverse(1, ;
+call reverse(1, );
 
-# test: execute
-explain execute reverse([1,2,3]);
-execute reverse([1,2,3]);
-execute reverse(null);
-execute reverse([]);
+# test: call
+explain call reverse([1,2,3]);
+call reverse([1,2,3]);
+call reverse(null);
+call reverse([]);
 
-# test: execute return table
+# test: call return table
 create function test() return table (a int, b int)
 begin
 	return select 1, 2;
 end;
-execute test();
+call test();
 drop function test;
 
-# test: execute (stmt)
-begin execute reverse([1,2,3]); end;
+# test: call (stmt)
+begin call reverse([1,2,3]); end;
 
-# test: execute (inside cte)
-begin declare x int; with a as (execute reverse([1,2,3])) select 1; end;
-begin declare x int; with a as (select 1) execute reverse([1,2,3]); end;
+# test: call (inside cte)
+begin declare x int; with a as (call reverse([1,2,3])) select 1; end;
+begin declare x int; with a as (select 1) call reverse([1,2,3]); end;
 
 # test: select udf() parsing
 select reverse(;

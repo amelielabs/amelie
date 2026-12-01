@@ -51,7 +51,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -62,7 +62,7 @@ select test();
 test
 ────
 null
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -71,7 +71,7 @@ FUNCTION test
 
 main
   0   ret                 -1     0      -
-execute test();
+call test();
 drop function test;
 # test: create function return (empty)
 create function test () return int
@@ -87,7 +87,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -103,7 +103,7 @@ select test()::type;
 type
 ────
 null
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -112,7 +112,7 @@ FUNCTION test
 
 main
   0   ret                 -1     0      -
-execute test();
+call test();
 select test() + 123;
 
 col1
@@ -134,7 +134,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -146,7 +146,7 @@ select test();
 test
 ────
 123
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -156,7 +156,7 @@ FUNCTION test
 main
   0   int                 0      -      0     # 123
   1   ret                 0      0      -
-execute test();
+call test();
 
 test
 ────
@@ -182,7 +182,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -194,7 +194,7 @@ select test();
 test
 ────
 null
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -204,7 +204,7 @@ FUNCTION test
 main
   0   int                 0      -      0     # 123
   1   ret                 -1     0      -
-execute test();
+call test();
 select test() + 123;
 
 col1
@@ -254,7 +254,7 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -266,7 +266,7 @@ select test();
 test
 ────
 123
-explain execute test();
+explain call test();
 
 explain
 ───────
@@ -276,7 +276,7 @@ FUNCTION test
 main
   0   int                 0      -      0     # 123
   1   ret                 0      0      -
-execute test();
+call test();
 
 test
 ────
@@ -321,7 +321,7 @@ select test();
 test
 ────
 null
-execute test();
+call test();
 drop function test;
 create function test ()
 begin
@@ -337,7 +337,7 @@ select test();
 test
 ────
 null
-execute test();
+call test();
 drop function test;
 create function test ()
 begin
@@ -348,7 +348,7 @@ select test();
 test
 ────
 null
-execute test();
+call test();
 drop function test;
 # test: create function return (return table parse)
 create function test () return table;
@@ -470,7 +470,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -482,7 +482,7 @@ select test(123);
 test
 ────
 123
-execute test(123);
+call test(123);
 
 test
 ────
@@ -524,7 +524,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   test [execute]
+  •   test [call]
 
 FUNCTION test
 
@@ -555,7 +555,7 @@ select test(10);
 test
 ────
 45
-explain execute test(10);
+explain call test(10);
 
 explain
 ───────
@@ -584,7 +584,7 @@ main
  18   jmp                 5      0      0
  19   var                 0      0      0
  20   ret                 0      0      -
-execute test(10);
+call test(10);
 
 test
 ────
@@ -607,7 +607,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   reverse [execute]
+  •   reverse [call]
 
 FUNCTION reverse
 
@@ -656,7 +656,7 @@ select [1,2,3]::reverse::reverse;
 col1
 ────
 [1, 2, 3]
-explain execute reverse([1,2,3]);
+explain call reverse([1,2,3]);
 
 explain
 ───────
@@ -698,7 +698,7 @@ main
  31   free                1      0      0
  32   var                 0      0      0
  33   ret                 0      0      -
-execute reverse([1,2,3]);
+call reverse([1,2,3]);
 
 reverse
 ───────
@@ -757,7 +757,7 @@ main
   2   ret                 0      0      -
 
 access
-  •   reverse [execute]
+  •   reverse [call]
 
 FUNCTION reverse
 
@@ -783,7 +783,7 @@ select [1,2,3]::reverse;
 col1
 ────
 [3, 2, 1]
-explain execute reverse([1,2,3]);
+explain call reverse([1,2,3]);
 
 explain
 ───────
@@ -807,7 +807,7 @@ main
  13   free                0      0      0
  14   var                 0      0      0
  15   ret                 0      0      -
-execute reverse([1,2,3]);
+call reverse([1,2,3]);
 
 reverse
 ───────
@@ -937,7 +937,7 @@ create function wrapper () return text
 begin
   return select leaf();
 end;
-execute wrapper();
+call wrapper();
 
 wrapper
 ───────
@@ -946,7 +946,7 @@ create or replace function leaf () return text
 begin
   return select secret from secrets where id = 1;
 end;
-execute wrapper();
+call wrapper();
 
 wrapper
 ───────
@@ -955,7 +955,7 @@ create or replace function wrapper () return text
 begin
   return select leaf();
 end;
-execute wrapper();
+call wrapper();
 
 wrapper
 ───────
@@ -991,8 +991,8 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
-  •   test_dep [execute]
+  •   test [call]
+  •   test_dep [call]
 
 FUNCTION test
 
@@ -1001,7 +1001,7 @@ main
   1   ret                 -1     0      -
 
 access
-  •   test_dep [execute]
+  •   test_dep [call]
 
 FUNCTION test_dep
 
@@ -1025,8 +1025,8 @@ main
   1   ret                 0      0      -
 
 access
-  •   test [execute]
-  •   test_dep [execute]
+  •   test [call]
+  •   test_dep [call]
 
 FUNCTION test
 
@@ -1035,7 +1035,7 @@ main
   1   ret                 -1     0      -
 
 access
-  •   test_dep [execute]
+  •   test_dep [call]
 
 FUNCTION test_dep
 
@@ -1059,7 +1059,7 @@ begin
 end;
 drop function leaf;
 error: function 'leaf': depends on function 'wrapper'
-execute wrapper();
+call wrapper();
 
 wrapper
 ───────

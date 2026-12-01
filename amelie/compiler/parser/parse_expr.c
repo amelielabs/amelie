@@ -350,7 +350,7 @@ expr_func(Stmt* self, Expr* expr, Ast* name, bool with_args)
 
 		// track udf access
 		auto access = &self->parser->program->access;
-		access_add(access, &func->udf->rel, PERM_EXECUTE);
+		access_add(access, &func->udf->rel, PERM_CALL);
 
 		// import access from the udf
 		auto access_udf = &((Program*)func->udf->data)->access;

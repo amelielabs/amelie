@@ -170,8 +170,8 @@ end;
 explain select test();
 select test();
 
-explain execute test();
-execute test();
+explain call test();
+call test();
 drop function test;
 
 # test: return table var null
@@ -182,8 +182,8 @@ begin
 end;
 explain select test();
 select test();
-explain execute test();
-execute test();
+explain call test();
+call test();
 drop function test;
 
 # test: return table var
@@ -195,8 +195,8 @@ begin
 end;
 explain select test();
 select test();
-explain execute test();
-execute test();
+explain call test();
+call test();
 drop function test;
 
 # test: return table var type mismatch
@@ -227,8 +227,8 @@ begin
 end;
 explain select test();
 select test();
-explain execute test();
-execute test();
+explain call test();
+call test();
 drop function test;
 
 create function test() return int
@@ -238,8 +238,8 @@ begin
 end;
 explain select test();
 select test();
-explain execute test();
-execute test();
+explain call test();
+call test();
 drop function test;
 
 # test: return return

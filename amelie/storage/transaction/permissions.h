@@ -37,7 +37,7 @@ enum
 	PERM_SELECT              = 1ul << 10,
 
 	// UDF
-	PERM_EXECUTE             = 1ul << 11,
+	PERM_CALL                = 1ul << 11,
 
 	// SQL
 	PERM_SQL                 = 1ul << 12,

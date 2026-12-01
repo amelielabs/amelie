@@ -11,9 +11,9 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct AstExecute AstExecute;
+typedef struct AstCall AstCall;
 
-struct AstExecute
+struct AstCall
 {
 	Ast       ast;
 	Returning ret;
@@ -21,21 +21,21 @@ struct AstExecute
 	Set*      args;
 };
 
-static inline AstExecute*
-ast_execute_of(Ast* ast)
+static inline AstCall*
+ast_call_of(Ast* ast)
 {
-	return (AstExecute*)ast;
+	return (AstCall*)ast;
 }
 
-static inline AstExecute*
-ast_execute_allocate(void)
+static inline AstCall*
+ast_call_allocate(void)
 {
-	AstExecute* self;
-	self = ast_allocate(KEXECUTE, sizeof(AstExecute));
+	AstCall* self;
+	self = ast_allocate(KCALL, sizeof(AstCall));
 	self->udf  = NULL;
 	self->args = NULL;
 	returning_init(&self->ret);
 	return self;
 }
 
-void parse_execute(Stmt*);
+void parse_call(Stmt*);

@@ -76,7 +76,7 @@ explain(Compiler* self, Program* program, Udf* udf, bool calls)
 		for (auto i = 0; i < access->count; i++)
 		{
 			auto record = access_at(access, i);
-			if (record->perm & PERM_EXECUTE)
+			if (record->perm & PERM_CALL)
 			{
 				auto ref = udf_of(record->rel);
 				auto ref_program = (Program*)ref->data;
