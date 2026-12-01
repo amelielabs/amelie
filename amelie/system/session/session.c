@@ -138,7 +138,7 @@ session_run(Session* self)
 
 	// create wal record
 	if (!ro && !req->replay)
-		gtr_write(gtr, &endpoint->db_id, 0);
+		gtr_write(gtr, &req->db->config->id, 0);
 
 	// do retention
 	session_retention(access, req->db);
@@ -266,7 +266,7 @@ session_run_utility(Session* self)
 	{
 		// handle db ddl as amelie
 		auto flags = 0;
-		auto uuid = &endpoint->db_id;
+		auto uuid = &req->db->config->id;
 		Uuid uuid_amelie;
 		uuid_init(&uuid_amelie);
 		if (is_db)

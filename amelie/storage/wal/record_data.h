@@ -99,7 +99,6 @@ record_end(Buf* buf, int offset)
 
 static inline void
 record_read(Record*   self,
-            Uuid*     id,
             Str*      timezone,
             uint64_t* time,
             uint64_t* seed,
@@ -107,9 +106,6 @@ record_read(Record*   self,
             Str*      content_type,
             Str*      content)
 {
-	// set id
-	*id = self->id;
-
 	auto pos = record_data(self);
 	unpack_array(&pos);
 	while (! unpack_array_end(&pos))

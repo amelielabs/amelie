@@ -37,7 +37,6 @@ apply_execute(Apply* self, Db* db, Action* action)
 	// restore request
 	auto record = (Record*)action->data;
 	record_read(record,
-	            &endpoint->db_id,
 	            &endpoint->timezone,
 	            &endpoint->time,
 	            &endpoint->seed,

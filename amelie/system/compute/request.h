@@ -105,9 +105,6 @@ request_auth(Request* self, Auth* auth, Token* token)
 	// authenticate token
 	auto endpoint = &self->endpoint;
 	self->db = auth_run(auth, endpoint, token);
-
-	// set db id
-	endpoint->db_id = *self->db->rel.id;
 }
 
 hot static inline void
@@ -138,9 +135,6 @@ request_set(Request* self, Db* db, bool with_limits)
 	// set db
 	self->db = db;
 	str_set_str(&self->endpoint.db, &self->db->config->name);
-
-	// set db id
-	self->endpoint.db_id = self->db->config->id;
 
 	// configure local
 	request_set_local(self, with_limits);

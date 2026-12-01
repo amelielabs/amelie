@@ -60,7 +60,6 @@ struct Endpoint
 
 	// relation
 	Str      db;
-	Uuid     db_id;
 	Str      rel;
 
 	// context
