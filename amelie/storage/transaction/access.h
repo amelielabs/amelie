@@ -25,7 +25,7 @@ struct Access
 	int  count;
 	Buf  list;
 	bool ro;
-	bool notify;
+	bool execute;
 };
 
 static inline AccessRel*
@@ -37,8 +37,9 @@ access_at(Access* self, int order)
 static inline void
 access_init(Access* self)
 {
-	self->ro    = true;
-	self->count = 0;
+	self->ro      = true;
+	self->execute = false;
+	self->count   = 0;
 	buf_init(&self->list);
 }
 
@@ -51,8 +52,9 @@ access_free(Access* self)
 static inline void
 access_reset(Access* self)
 {
-	self->ro    = true;
-	self->count = 0;
+	self->ro      = true;
+	self->execute = false;
+	self->count   = 0;
 	buf_reset(&self->list);
 }
 
@@ -69,9 +71,9 @@ access_ro(Access* self)
 }
 
 static inline void
-access_set_notify(Access* self)
+access_set_execute(Access* self)
 {
-	self->notify = true;
+	self->execute = true;
 }
 
 hot static inline void

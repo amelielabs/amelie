@@ -221,8 +221,8 @@ bench_run(Bench* self)
 	if (str_is_cstr(type, "upsert"))
 		self->iface = &bench_upsert;
 	else
-	if (str_is_cstr(type, "notify"))
-		self->iface = &bench_notify;
+	if (str_is_cstr(type, "execute"))
+		self->iface = &bench_execute;
 	else
 	if (str_is_cstr(type, "tpcb"))
 		self->iface = &bench_tpcb;

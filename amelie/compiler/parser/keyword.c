@@ -78,6 +78,7 @@ Keyword keywords[] =
 	{ KEXPLAIN,               "explain",               7  },
 	{ KEXISTS,                "exists",                6  },
 	{ KEXPIRE,                "expire",                6  },
+	{ KEXECUTE,               "execute",               7  },
 
 	// f
 	{ KFALSE,                 "false",                 5  },
@@ -129,7 +130,6 @@ Keyword keywords[] =
 	// n
 	{ KNULL,                  "null",                  4  },
 	{ KNOT,                   "not",                   3  },
-	{ KNOTIFY,                "notify",                6  },
 	{ KNOTHING,               "nothing",               7  },
 
 	// o

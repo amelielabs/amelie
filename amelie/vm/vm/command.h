@@ -18,7 +18,7 @@ void cupsert_open(Vm*, Op*);
 Op*  cupsert(Vm*, Op*);
 void cdelete(Vm*, Op*);
 void cupdate(Vm*, Op*);
-void cnotify(Vm*, Op*);
+void cexecute(Vm*, Op*);
 void csync(Vm*, Op*);
 
 void cunion_limit(Vm*, Op*);

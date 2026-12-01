@@ -310,7 +310,7 @@ OpDesc ops[] =
 	{ CUPSERT, "upsert" },
 	{ CDELETE, "delete" },
 	{ CUPDATE, "update" },
-	{ CNOTIFY, "notify" },
+	{ CEXECUTE, "execute" },
 	{ CSYNC, "sync" },
 
 	// system
@@ -460,7 +460,7 @@ op_dump(Program* self, Code* code, Buf* buf)
 			         "{str}", &table->config->name);
 			break;
 		}
-		case CNOTIFY:
+		case CEXECUTE:
 		{
 			op_write(buf, op, false, false, false, NULL);
 			break;

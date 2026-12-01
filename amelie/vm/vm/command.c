@@ -216,7 +216,7 @@ cupdate(Vm* self, Op* op)
 }
 
 hot void
-cnotify(Vm* self, Op* op)
+cexecute(Vm* self, Op* op)
 {
 	// [offset, values, refs]
 	auto gtr      = self->gtr;
@@ -237,7 +237,7 @@ cnotify(Vm* self, Op* op)
 	// create wal record on behalf of the destination db
 	auto buf    = &gtr->notify;
 	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
-	                           endpoint->seed, RECORD_NOTIFY);
+	                           endpoint->seed, 0);
 
 	// rel
 	record_rel(buf, &name_rel);

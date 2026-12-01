@@ -11,9 +11,9 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct AstNotify AstNotify;
+typedef struct AstExecute AstExecute;
 
-struct AstNotify
+struct AstExecute
 {
 	Ast  ast;
 	Str  db;
@@ -22,19 +22,19 @@ struct AstNotify
 	From from;
 };
 
-static inline AstNotify*
-ast_notify_of(Ast* ast)
+static inline AstExecute*
+ast_execute_of(Ast* ast)
 {
-	return (AstNotify*)ast;
+	return (AstExecute*)ast;
 }
 
-static inline AstNotify*
-ast_notify_allocate(Block* block)
+static inline AstExecute*
+ast_execute_allocate(Block* block)
 {
-	AstNotify* self;
-	self = ast_allocate(0, sizeof(AstNotify));
+	AstExecute* self;
+	self = ast_allocate(0, sizeof(AstExecute));
 	from_init(&self->from, block);
 	return self;
 }
 
-void parse_notify(Stmt*);
+void parse_execute(Stmt*);

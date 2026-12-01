@@ -15,7 +15,7 @@
 #include <amelie_main_bench.h>
 
 static void
-bench_notify_deploy(BenchClient* self)
+bench_execute_deploy(BenchClient* self)
 {
 	unused(self);
 	Str str;
@@ -27,9 +27,9 @@ bench_notify_deploy(BenchClient* self)
 	buf_init(&buf);
 	defer_buf(&buf);
 	buf_format(&buf,
-	           "create function notify_func() "
+	           "create function execute_func() "
 	           "begin "
-	           "  notify {str}.test ", &self->endpoint.db);
+	           "  execute on {str}.test ", &self->endpoint.db);
 	for (int i = 0; i < batch; i++)
 	{
 		buf_write(&buf, "{'id':1}", 8);
@@ -45,14 +45,14 @@ bench_notify_deploy(BenchClient* self)
 }
 
 hot static void
-bench_notify_main(BenchClient* self)
+bench_execute_main(BenchClient* self)
 {
 	auto bench  = self->bench;
 	auto batch  = bench->opt_batch;
 	auto client = self->client;
 
 	Str cmd;
-	str_set_cstr(&cmd,  "call notify_func();");
+	str_set_cstr(&cmd,  "call execute_func();");
 	while (! bench->shutdown)
 	{
 		client_execute(client, &cmd, NULL);
@@ -62,8 +62,8 @@ bench_notify_main(BenchClient* self)
 	}
 }
 
-BenchIf bench_notify =
+BenchIf bench_execute =
 {
-	.deploy = bench_notify_deploy,
-	.main   = bench_notify_main
+	.deploy = bench_execute_deploy,
+	.main   = bench_execute_main
 };

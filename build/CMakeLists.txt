@@ -298,7 +298,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/parser/parse_insert.c
     ${AMELIE_ROOT}/compiler/parser/parse_update.c
     ${AMELIE_ROOT}/compiler/parser/parse_delete.c
-    ${AMELIE_ROOT}/compiler/parser/parse_notify.c
+    ${AMELIE_ROOT}/compiler/parser/parse_execute.c
     ${AMELIE_ROOT}/compiler/parser/parse_select.c
     ${AMELIE_ROOT}/compiler/parser/parse_matching.c
     ${AMELIE_ROOT}/compiler/parser/parse_declare.c
@@ -320,7 +320,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/compiler/emit_delete.c
     ${AMELIE_ROOT}/compiler/compiler/emit_select.c
     ${AMELIE_ROOT}/compiler/compiler/emit_matching.c
-    ${AMELIE_ROOT}/compiler/compiler/emit_notify.c
+    ${AMELIE_ROOT}/compiler/compiler/emit_execute.c
     ${AMELIE_ROOT}/compiler/compiler/emit_watch.c
     ${AMELIE_ROOT}/compiler/compiler/emit_utility.c
     ${AMELIE_ROOT}/compiler/compiler/cast.c
@@ -364,7 +364,7 @@ set(AMELIE_SOURCES_MAIN
     ${AMELIE_ROOT}/main/bench/bench.c
     ${AMELIE_ROOT}/main/bench/bench_insert.c
     ${AMELIE_ROOT}/main/bench/bench_upsert.c
-    ${AMELIE_ROOT}/main/bench/bench_notify.c
+    ${AMELIE_ROOT}/main/bench/bench_execute.c
     ${AMELIE_ROOT}/main/bench/bench_tpcb.c
     ${AMELIE_ROOT}/main/bench/bench_decre.c
     ${AMELIE_ROOT}/main/bench/bench_vector.c

@@ -113,6 +113,7 @@ enum
 	KEXPLAIN,
 	KEXISTS,
 	KEXPIRE,
+	KEXECUTE,
 
 	// f
 	KFALSE,
@@ -164,7 +165,6 @@ enum
 	// n
 	KNULL,
 	KNOT,
-	KNOTIFY,
 	KNOTHING,
 
 	// o

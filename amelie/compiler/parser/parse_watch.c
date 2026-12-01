@@ -21,11 +21,11 @@
 void
 parse_watch(Stmt* self)
 {
-	// WATCH NOTIFY | expr
+	// WATCH EXECUTE | expr
 	auto stmt = ast_watch_allocate();
 	self->ast = &stmt->ast;
 
-	if (stmt_if(self, KNOTIFY))
+	if (stmt_if(self, KEXECUTE))
 		return;
 
 	stmt->expr = parse_expr(self, NULL);
