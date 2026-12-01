@@ -15,11 +15,11 @@ typedef struct AstExecute AstExecute;
 
 struct AstExecute
 {
-	Ast  ast;
-	Str  db;
-	Str  rel;
-	Set* values;
-	From from;
+	Ast     ast;
+	Str     db;
+	Str     rel;
+	AstList values;
+	From    from;
 };
 
 static inline AstExecute*

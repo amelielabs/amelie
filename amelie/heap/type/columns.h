@@ -140,7 +140,17 @@ columns_find_by(Columns* self, int order)
 hot static inline Column*
 columns_first(Columns* self)
 {
+	if (! self->count)
+		return NULL;
 	return container_of(self->list.next, Column, link);
+}
+
+hot static inline Column*
+columns_next(Columns* self, Column* column)
+{
+	if (list_is_last(&self->list, &column->link))
+		return NULL;
+	return container_of(column->link.next, Column, link);
 }
 
 hot static inline bool

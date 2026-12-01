@@ -26,12 +26,13 @@ emit_execute(Compiler* self, Ast* ast)
 {
 	auto execute = ast_execute_of(ast);
 
-	// push references (expressions used by the values)
-	auto refs_count = emit_refs(self, &self->current->refs);
-
-	intptr_t values = -1;
-	if (execute->values)
-		values = (intptr_t)execute->values;
+	// push values
+	auto ref = execute->values.list;
+	while (ref)
+	{
+		emit_push(self, &execute->from, ref->ast);
+		ref = ref->next;
+	}
 
 	// rel
 	auto data = &self->code_data->data;
@@ -40,6 +41,6 @@ emit_execute(Compiler* self, Ast* ast)
 	encode_str(data, &execute->rel);
 
 	// CEXECUTE
-	op3(self, CEXECUTE, offset, values, refs_count);
+	op2(self, CEXECUTE, offset, execute->values.count);
 	return -1;
 }

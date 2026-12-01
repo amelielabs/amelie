@@ -218,7 +218,7 @@ cupdate(Vm* self, Op* op)
 hot void
 cexecute(Vm* self, Op* op)
 {
-	// [offset, values, refs]
+	// [offset, values]
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
@@ -247,25 +247,21 @@ cexecute(Vm* self, Op* op)
 	auto offset_content = buf_size(buf);
 	encode_str32(buf, 0);
 
-	// [value, ...]
+	// [ [value, ...] ]
+	encode_array(buf);
 	encode_array(buf);
 
-	auto refs = stack_at(&self->stack, op->c);
-	if (op->b != -1)
+	auto values = stack_at(&self->stack, op->b);
+	for (auto order = 0; order < op->b; order++)
 	{
-		auto set = (Set*)op->b;
-		for (auto order = 0; order < set->count_rows; order++)
-		{
-			auto value = set_row(set, order);
-			if (value->type == TYPE_REF)
-				value = &refs[value->integer];
-			value_encode(value, self->gtr->local->timezone, buf);
-		}
+		auto value = &values[order];
+		value_encode(value, self->gtr->local->timezone, buf);
 	}
-	if (op->c > 0)
-		stack_popn(&self->stack, op->c);
 
 	encode_array_end(buf);
+	encode_array_end(buf);
+
+	stack_popn(&self->stack, op->b);
 
 	// set content size
 	auto start = buf->start + offset_content;

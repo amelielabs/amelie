@@ -14,6 +14,7 @@ end;
 
 post /amelie/test - - {"id": 1, "data": "hello world"};
 post /amelie/test - - [{"id": 2}, {"id": 3}];
+post /amelie/test - - [[4, 'a'], [5, 'b']];
 
 select * from test;
 

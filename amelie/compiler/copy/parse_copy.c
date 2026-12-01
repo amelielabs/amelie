@@ -20,6 +20,34 @@
 #include <amelie_copy.h>
 
 static void
+copy_array(Parser* self, Columns* columns, Set* values, uint8_t** pos)
+{
+	auto row = set_reserve(values);
+
+	// []
+	auto column = columns_first(columns);
+
+	// parse column values
+	unpack_array(pos);
+	while (! unpack_array_end(pos))
+	{
+		if (! column)
+			error("columns count msimatch");
+
+		auto column_value = &row[column->order];
+		parse_value_data(self->local, column, column_value, pos);
+		parse_value_validate(NULL, column, column_value, NULL);
+
+		if (column_value->type == TYPE_NULL)
+			parse_value_default(column, column_value);
+
+		column = columns_next(columns, column);
+	}
+	if (column)
+		error("columns count msimatch");
+}
+
+static void
 copy_object(Parser* self, Columns* columns, Set* values, uint8_t** pos)
 {
 	auto row = set_reserve(values);
@@ -80,20 +108,25 @@ copy_args(Parser* self, Columns* columns, Set* values, uint8_t* args)
 		return copy_object(self, columns, values, &pos);
 
 	// [{}, ...]
+	// [[], ...]
 	if (data_is_array(pos))
 	{
 		unpack_array(&pos);
 		while (! unpack_array_end(&pos))
 		{
-			if (unlikely(! data_is_obj(pos)))
-				error("write: {{}} expected");
-			copy_object(self, columns, values, &pos);
+			if (data_is_obj(pos))
+				copy_object(self, columns, values, &pos);
+			else
+			if (data_is_array(pos))
+				copy_array(self, columns, values, &pos);
+			else
+				error("copy: [{{}}, ...] or [[], ...] expected");
 		}
 		return;
 	}
 
 	// error
-	error("write: expected {{}} or []");
+	error("copy: [{{}}, ...] or [[], ...] expected");
 }
 
 static void

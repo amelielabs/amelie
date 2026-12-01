@@ -9,6 +9,7 @@ begin
 end;
 post /amelie/test - - {"id": 1, "data": "hello world"};
 post /amelie/test - - [{"id": 2}, {"id": 3}];
+post /amelie/test - - [[4, 'a'], [5, 'b']];
 select * from test;
 
 id  data
@@ -16,6 +17,8 @@ id  data
 1   hello world
 2   null
 3   null
+4   a
+5   b
 # test: POST /db/rel (udf)
 post /amelie/test_func - - {"arg": 15};
 {"columns": ["test_func"], "rows": [[30]]}

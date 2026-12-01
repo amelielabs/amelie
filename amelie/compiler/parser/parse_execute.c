@@ -21,7 +21,7 @@
 void
 parse_execute(Stmt* self)
 {
-	// EXECUTE [ON] db.relation [value, ...]
+	// EXECUTE [ON] db.relation (expr, ...)
 	auto stmt = ast_execute_allocate(self->block);
 	self->ast = &stmt->ast;
 
@@ -44,32 +44,18 @@ parse_execute(Stmt* self)
 	// mark for rw
 	access_set_execute(&self->parser->program->access);
 
-	// [value, ...]
-	if (stmt_if(self, KEOF) || stmt_if(self, ';'))
-		return;
+	// (args)
+	stmt_expect(self, '(');
 
-	// prepare values
-	auto parser = self->parser;
-	stmt->values = set_cache_create(parser->set_cache, &parser->program->sets);
-	set_prepare(stmt->values, 1, 0, NULL);
-
-	// json column
-	auto column = columns_first(&share()->storage->execute);
 	for (;;)
 	{
-		// prepare row
-		auto row = set_reserve(stmt->values);
-
-		// parse and set argument value
-		auto value = &row[0];
-		parse_value(self, &stmt->from, column, value);
+		auto ast = parse_expr(self, NULL);
+		ast_list_add(&stmt->values,  ast);
 
 		// ,
 		if (! stmt_if(self, ','))
 			break;
 	}
 
-	// check values limit
-	if (! local_limit(self->parser->local, LIMIT_VALUES, stmt->values->count_rows))
-		stmt_error(self, NULL, "values limit reached");
+	stmt_expect(self, ')');
 }
