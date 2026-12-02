@@ -102,6 +102,9 @@ access_add(Access* self, Rel* rel, uint32_t perm)
 hot static inline void
 access_merge(Access* self, Access* access)
 {
+	if (access->execute)
+		self->execute = true;
+
 	for (auto i = 0; i < access->count; i++)
 	{
 		auto rel = access_at(access, i);
