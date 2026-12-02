@@ -181,7 +181,7 @@ storage_recover(Storage* self)
 	self->catalog.iface->open(&self->catalog);
 
 	info("recover: storage ({d} databases)",
-	     self->catalog.rels.list_count);
+	     rels_count(&self->catalog.rels, REL_DB));
 }
 
 void

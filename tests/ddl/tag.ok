@@ -1,0 +1,143 @@
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+# test: create tag statement parsing
+create;
+error: create❰;❱ ⟵ relation type expected
+create tag;
+error: create tag❰;❱ ⟵ name expected
+create tag 123;
+error: create tag ❰123❱ ⟵ name expected
+create tag if;
+error: create tag if❰;❱ ⟵ NOT expected
+create tag if not;
+error: create tag if not❰;❱ ⟵ EXISTS expected
+create tag if not 123;
+error: create tag if not ❰123❱ ⟵ EXISTS expected
+create tag if not exists;
+error: create tag if not exists❰;❱ ⟵ name expected
+create tag test abc;
+error: create tag test ❰abc❱ ⟵ unrecognized option
+# test: create tag
+create tag test;
+select show('tag', 'test').name;
+
+name
+────
+"test"
+# test: create tag if not exists
+create tag test;
+error: relation 'test': already exists
+create tag if not exists test;
+select show('tag', 'test').name;
+
+name
+────
+"test"
+# test: create tag description
+create tag test_with_desc description 'test test!';
+show tags;
+
+tags
+────
+{
+  "name": "test",
+  "description": ""
+}
+{
+  "name": "test_with_desc",
+  "description": "test test!"
+}
+# test: drop tag statement parsing
+drop tag;
+error: drop tag❰;❱ ⟵ name expected
+drop tag 123;
+error: drop tag ❰123❱ ⟵ name expected
+drop tag if;
+error: drop tag if❰;❱ ⟵ EXISTS expected
+drop tag if exists;
+error: drop tag if exists❰;❱ ⟵ name expected
+drop tag test abc;
+error: drop tag test ❰abc❱ ⟵ ; expected
+# test: drop tag
+drop tag test;
+select show('tag', 'test').name;
+
+name
+────
+null
+drop tag test_with_desc;
+drop tag test_limit;
+error: tag 'test_limit': not exists
+# test: drop tag if exists
+drop tag test;
+error: tag 'test': not exists
+drop tag if exists test;
+select show('tag', 'test').name;
+
+name
+────
+null
+# test: alter tag statment parsing
+alter tag;
+error: alter tag❰;❱ ⟵ name expected
+alter tag 123;
+error: alter tag ❰123❱ ⟵ name expected
+alter tag test;
+error: alter tag test❰;❱ ⟵ operation name expected
+alter tag test rename;
+error: alter tag test rename❰;❱ ⟵ TO expected
+alter tag test rename to;
+error: alter tag test rename to❰;❱ ⟵ name expected
+alter tag test rename "hello";
+error: alter tag test rename ❰"hello"❱ ⟵ TO expected
+# test: alter tag rename
+create tag test;
+select show('tag', 'test').name;
+
+name
+────
+"test"
+select show('tag', 'hello').name;
+
+name
+────
+null
+alter tag test rename to test2;
+select show('tag', 'test').name;
+
+name
+────
+null
+select show('tag', 'test2').name;
+
+name
+────
+"test2"
+drop tag test2;
+# test: alter tag description
+create tag test;
+alter tag test description;
+error: alter tag test description❰;❱ ⟵ string expected
+alter tag test description 123;
+error: alter tag test description ❰123❱ ⟵ string expected
+alter tag test description 'test test';
+show tags;
+
+tags
+────
+{
+  "name": "test",
+  "description": "test test"
+}
+alter tag test description '';
+show tags;
+
+tags
+────
+{
+  "name": "test",
+  "description": ""
+}
+drop tag test;
+disconnect S0;
+close E0;

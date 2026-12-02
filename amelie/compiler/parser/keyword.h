@@ -214,6 +214,7 @@ enum
 	KTRUNCATE,
 	KTOKEN,
 	KTOP,
+	KTAG,
 
 	// u
 	KUPDATE,

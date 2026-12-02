@@ -48,6 +48,7 @@ directory ddl
 group ddl
 test show
 test watch
+test tag
 test database
 test table_create
 test table_drop

@@ -67,6 +67,7 @@
 #include "parser/parse_watch.h"
 
 // ddl
+#include "parser/parse_tag.h"
 #include "parser/parse_database.h"
 #include "parser/parse_table.h"
 #include "parser/parse_index.h"

@@ -132,11 +132,11 @@ db_create(Catalog*  self,
 	check_permission(tr, PERM_CREATE_DATABASE);
 
 	// make sure db does not exists
-	auto db = catalog_find_db(self, &config->name, false);
-	if (db)
+	auto rel = catalog_find(self, REL_UNDEF, &config->name, false);
+	if (rel)
 	{
 		if (! if_not_exists)
-			error("db '{str}': already exists", &config->name);
+			error("relation '{str}': already exists", &config->name);
 		return false;
 	}
 
@@ -147,7 +147,7 @@ db_create(Catalog*  self,
 		       rel_id->name);
 
 	// create db
-	db = db_allocate(self, config);
+	auto db = db_allocate(self, config);
 	rels_create(&self->rels, tr, &db->rel);
 
 	// update timestamps

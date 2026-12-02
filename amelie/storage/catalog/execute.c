@@ -23,6 +23,15 @@ catalog_execute(Catalog* self, Tr* tr, uint8_t* op, int flags)
 	auto cmd = ddl_of(op);
 	bool write = false;
 	switch (cmd) {
+	case DDL_TAG_CREATE:
+	{
+		auto config = tag_op_create_read(op);
+		defer(tag_config_free, config);
+
+		auto if_not_exists = ddl_if_not_exists(flags);
+		write = tag_create(self, tr, config, if_not_exists);
+		break;
+	}
 	case DDL_DB_CREATE:
 	{
 		auto config = db_op_create_read(op);

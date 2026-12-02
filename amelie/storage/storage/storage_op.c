@@ -26,10 +26,12 @@ storage_checkpoint(Storage* self)
 	uint64_t min = UINT64_MAX;
 	list_foreach(&self->catalog.rels.list)
 	{
-		auto db = db_of(list_at(Rel, link));
+		auto rel = list_at(Rel, link);
+		if (rel->type != REL_DB)
+			continue;
 
 		uint64_t checkpoint = UINT64_MAX;
-		service_checkpoint(&self->service, db->rel.id, &checkpoint);
+		service_checkpoint(&self->service, rel->id, &checkpoint);
 
 		if (checkpoint < min)
 			min = checkpoint;
@@ -59,7 +61,7 @@ storage_checkpoint(Storage* self)
 	storage_checkpoint_catalog(self);
 
 	// report
-	auto count = self->catalog.rels.list_count;
+	auto count = rels_count(&self->catalog.rels, REL_DB);
 	if (removed > 0)
 		info("checkpoint: {d} databases {d} removed", count, removed);
 	else
@@ -102,7 +104,7 @@ storage_checkpoint_catalog(Storage* self)
 	// prepare databases schema
 	auto schema = buf_create();
 	defer_buf(schema);
-	describe_databases(&self->catalog, schema);
+	describe_catalog_global(&self->catalog, schema);
 
 	// write catalog file
 	char path[PATH_MAX];

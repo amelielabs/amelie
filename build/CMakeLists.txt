@@ -202,6 +202,7 @@ set(AMELIE_SOURCES_STORAGE
     ${AMELIE_ROOT}/storage/transaction/rels.c
     ${AMELIE_ROOT}/storage/part/part.c
     ${AMELIE_ROOT}/storage/part/part_op.c
+    ${AMELIE_ROOT}/storage/catalog/tag.c
     ${AMELIE_ROOT}/storage/catalog/db.c
     ${AMELIE_ROOT}/storage/catalog/table.c
     ${AMELIE_ROOT}/storage/catalog/table_alter.c
@@ -287,6 +288,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/parser/parse_replica.c
     ${AMELIE_ROOT}/compiler/parser/parse_repl.c
     ${AMELIE_ROOT}/compiler/parser/parse_watch.c
+    ${AMELIE_ROOT}/compiler/parser/parse_tag.c
     ${AMELIE_ROOT}/compiler/parser/parse_database.c
     ${AMELIE_ROOT}/compiler/parser/parse_table.c
     ${AMELIE_ROOT}/compiler/parser/parse_index.c
