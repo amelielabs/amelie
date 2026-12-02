@@ -243,8 +243,9 @@ cexecute(Vm* self, Op* op)
 	auto db = catalog_find_db(&share()->storage->catalog, &target, true);
 
 	// create execute request record
-	auto buf    = &gtr->notify;
-	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
+	auto buf    = &gtr->execute;
+	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone,
+	                           endpoint->time,
 	                           endpoint->seed, 0);
 
 	// derive loop limit

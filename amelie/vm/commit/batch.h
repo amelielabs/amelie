@@ -17,8 +17,8 @@ struct Batch
 {
 	Buf list;
 	int list_count;
-	Buf notify;
-	int notify_count;
+	Buf execute;
+	int execute_count;
 	Iov iov;
 };
 
@@ -29,18 +29,18 @@ batch_at(Batch* self, int order)
 }
 
 static inline Gtr*
-batch_at_notify(Batch* self, int order)
+batch_at_execute(Batch* self, int order)
 {
-	return ((Gtr**)self->notify.start)[order];
+	return ((Gtr**)self->execute.start)[order];
 }
 
 static inline void
 batch_init(Batch* self)
 {
 	self->list_count = 0;
-	self->notify_count = 0;
+	self->execute_count = 0;
 	buf_init(&self->list);
-	buf_init(&self->notify);
+	buf_init(&self->execute);
 	iov_init(&self->iov);
 }
 
@@ -48,7 +48,7 @@ static inline void
 batch_free(Batch* self)
 {
 	buf_free(&self->list);
-	buf_free(&self->notify);
+	buf_free(&self->execute);
 	iov_free(&self->iov);
 }
 
@@ -56,9 +56,9 @@ static inline void
 batch_reset(Batch* self)
 {
 	self->list_count = 0;
-	self->notify_count = 0;
+	self->execute_count = 0;
 	buf_reset(&self->list);
-	buf_reset(&self->notify);
+	buf_reset(&self->execute);
 	iov_reset(&self->iov);
 }
 
@@ -77,25 +77,25 @@ batch_add(Batch* self, Gtr* gtr)
 	if (! access_ro(gtr->access))
 		iov_add_buf(&self->iov, &gtr->write);
 
-	if (! buf_empty(&gtr->notify))
+	if (! buf_empty(&gtr->execute))
 	{
-		buf_write(&self->notify, &gtr, sizeof(Gtr**));
-		self->notify_count++;
+		buf_write(&self->execute, &gtr, sizeof(Gtr**));
+		self->execute_count++;
 	}
 }
 
 hot static inline void
-batch_notify(Batch* self, Service* service)
+batch_execute(Batch* self, Service* service)
 {
-	for (auto it = 0; it < self->notify_count; it++)
+	for (auto it = 0; it < self->execute_count; it++)
 	{
-		auto gtr = batch_at_notify(self, it);
-		auto pos = gtr->notify.start;
-		auto end = gtr->notify.position;
+		auto gtr = batch_at_execute(self, it);
+		auto pos = gtr->execute.start;
+		auto end = gtr->execute.position;
 		while (pos < end)
 		{
 			auto record = (Record*)pos;
-			service_add(service, ACTION_NOTIFY, &record->id, NULL,
+			service_add(service, ACTION_EXECUTE, &record->id, NULL,
 			            record->size,
 			            record);
 			pos += record->size;
@@ -106,9 +106,9 @@ batch_notify(Batch* self, Service* service)
 hot static inline void
 batch_complete(Batch* self, Service* service)
 {
-	// notify
-	if (self->notify_count > 0)
-		batch_notify(self, service);
+	// execute
+	if (self->execute_count > 0)
+		batch_execute(self, service);
 
 	// wakeup transactions
 	for (auto it = 0; it < self->list_count; it++)
