@@ -23,19 +23,55 @@ parse_execute(Stmt* self, bool at)
 {
 	// EXECUTE [ON] db.relation (expr, ...)
 	// EXECUTE [ON] db.relation expr
+	// EXECUTE [ON] db stmt
 	//
 	// @db.relation (expr, ...)
 	// @db.relation expr
+	// @db stmt
 	//
 	auto stmt = ast_execute_allocate(self->block);
 	self->ast = &stmt->ast;
+
+	// mark for rw
+	access_set_execute(&self->parser->program->access);
 
 	// [ON]
 	if (! at)
 		stmt_if(self, KON);
 
+	auto path = stmt_next(self);
+	if (path->id == KNAME)
+	{
+		stmt->db = path->string;
+
+		// stmt [;]
+		Ast* end = NULL;
+		for (;;)
+		{
+			auto ast = stmt_next(self);
+			if (ast->id == ';' || ast->id == KEOF)
+			{
+				end = ast;
+				break;
+			}
+		}
+
+		auto lex = self->lex;
+		if (end->id == KEOF)
+			end->pos_start = (lex->end - lex->start);
+
+		str_set(&stmt->sql, lex->start + path->pos_end,
+		        end->pos_start - path->pos_end);
+		str_shrink(&stmt->sql);
+		if (str_empty(&stmt->sql))
+			stmt_error(self, NULL, "invalid statement");
+		return;
+	}
+
+	if (path->id != KNAME_COMPOUND)
+		stmt_error(self, path, "invalid target");
+
 	// db.name
-	auto path = stmt_expect(self, KNAME_COMPOUND);
 	Str name_db;
 	Str name = path->string;
 	str_init(&name_db);
@@ -46,9 +82,6 @@ parse_execute(Stmt* self, bool at)
 
 	stmt->db  = name_db;
 	stmt->rel = name;
-
-	// mark for rw
-	access_set_execute(&self->parser->program->access);
 
 	// (args)
 	if (stmt_if(self, '('))
@@ -71,5 +104,4 @@ parse_execute(Stmt* self, bool at)
 		auto ast = parse_expr(self, NULL);
 		ast_list_add(&stmt->values,  ast);
 	}
-
 }

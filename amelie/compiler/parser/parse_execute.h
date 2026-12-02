@@ -18,6 +18,7 @@ struct AstExecute
 	Ast     ast;
 	Str     db;
 	Str     rel;
+	Str     sql;
 	bool    values_with;
 	AstList values;
 	From    from;

@@ -230,60 +230,75 @@ cexecute(Vm* self, Op* op)
 	if (! self->gtr->endpoint->loop)
 		error("EXECUTE loop limit reached");
 
-	// find database
-	Str name_db;
-	Str name_rel;
+	// read command
+	Str target;
+	Str target_rel;
+	Str stmt;
 	auto pos = code_data_at(&self->program->code_data, op->a);
-	unpack_str(&pos, &name_db);
-	unpack_str(&pos, &name_rel);
-	auto db = catalog_find_db(&share()->storage->catalog, &name_db, true);
+	unpack_str(&pos, &target);
+	unpack_str(&pos, &target_rel);
+	unpack_str(&pos, &stmt);
 
-	// create wal record on behalf of the destination db
+	// find database
+	auto db = catalog_find_db(&share()->storage->catalog, &target, true);
+
+	// create execute request record
 	auto buf    = &gtr->notify;
 	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
 	                           endpoint->seed, 0);
 
-	// loop
+	// derive loop limit
 	record_loop(buf, self->gtr->endpoint->loop - 1);
 
-	// rel
-	record_rel(buf, &name_rel);
-
-	// content
-	encode_int(buf, META_CONTENT);
-	auto offset_content = buf_size(buf);
-	encode_str32(buf, 0);
-
-	// []
-	encode_array(buf);
-
-	auto values = stack_at(&self->stack, op->b);
-	if (op->c)
+	// request db.relation or db command
+	if (! str_empty(&target_rel))
 	{
-		// [value, ...]
+		// rel
+		record_rel(buf, &target_rel);
+
+		// content
+		encode_int(buf, META_CONTENT);
+		auto offset_content = buf_size(buf);
+		encode_str32(buf, 0);
+
+		// []
 		encode_array(buf);
 
-		for (auto order = 0; order < op->b; order++)
+		auto values = stack_at(&self->stack, op->b);
+		if (op->c)
 		{
-			auto value = &values[order];
+			// [value, ...]
+			encode_array(buf);
+
+			for (auto order = 0; order < op->b; order++)
+			{
+				auto value = &values[order];
+				value_encode(value, self->gtr->local->timezone, buf);
+			}
+
+			encode_array_end(buf);
+		} else
+		{
+			// {}
+			assert(op->b == 1);
+			auto value = &values[0];
 			value_encode(value, self->gtr->local->timezone, buf);
 		}
 
 		encode_array_end(buf);
+
+		// set content size
+		auto start = buf->start + offset_content;
+		pack_str32(&start, buf_size(buf) - (offset_content + data_size_str32()));
+
 	} else
 	{
-		// {}
-		assert(op->b == 1);
-		auto value = &values[0];
-		value_encode(value, self->gtr->local->timezone, buf);
+		// content
+		encode_int(buf, META_CONTENT);
+		encode_str(buf, &stmt);
 	}
 
-	encode_array_end(buf);
 	stack_popn(&self->stack, op->b);
-
-	// set content size
-	auto start = buf->start + offset_content;
-	pack_str32(&start, buf_size(buf) - (offset_content + data_size_str32()));
 
 	// write end
 	record_end(buf, offset);

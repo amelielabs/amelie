@@ -21,11 +21,7 @@
 static void
 apply_execute(Apply* self, Db* db, Action* action)
 {
-	auto compute = self->compute;
-	auto iface   = self->compute->iface;
-	if (! self->session)
-		self->session = iface->session_create(compute, compute->iface_arg);
-
+	auto compute  = self->compute;
 	auto req      = &self->req;
 	auto endpoint = &req->endpoint;
 
@@ -136,6 +132,11 @@ void
 apply_start(Apply* self)
 {
 	service_attach(&share()->storage->service, &self->sub);
+
+	auto compute = self->compute;
+	auto iface   = self->compute->iface;
+	if (! self->session)
+		self->session = iface->session_create(compute, compute->iface_arg);
 
 	self->worker_id = coroutine_create(apply_main, self);
 }

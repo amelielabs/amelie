@@ -34,11 +34,12 @@ emit_execute(Compiler* self, Ast* ast)
 		ref = ref->next;
 	}
 
-	// rel
+	// data
 	auto data = &self->code_data->data;
 	auto offset = buf_size(data);
 	encode_str(data, &execute->db);
 	encode_str(data, &execute->rel);
+	encode_str(data, &execute->sql);
 
 	// CEXECUTE
 	op3(self, CEXECUTE, offset, execute->values.count, execute->values_with);
