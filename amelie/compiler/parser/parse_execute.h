@@ -18,6 +18,7 @@ struct AstExecute
 	Ast     ast;
 	Str     db;
 	Str     rel;
+	bool    values_with;
 	AstList values;
 	From    from;
 };
@@ -37,4 +38,4 @@ ast_execute_allocate(Block* block)
 	return self;
 }
 
-void parse_execute(Stmt*);
+void parse_execute(Stmt*, bool);

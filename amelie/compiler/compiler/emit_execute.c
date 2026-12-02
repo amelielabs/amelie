@@ -41,6 +41,6 @@ emit_execute(Compiler* self, Ast* ast)
 	encode_str(data, &execute->rel);
 
 	// CEXECUTE
-	op2(self, CEXECUTE, offset, execute->values.count);
+	op3(self, CEXECUTE, offset, execute->values.count, execute->values_with);
 	return -1;
 }

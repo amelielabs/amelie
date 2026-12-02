@@ -218,7 +218,7 @@ cupdate(Vm* self, Op* op)
 hot void
 cexecute(Vm* self, Op* op)
 {
-	// [offset, values]
+	// [offset, values, values_with]
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
@@ -254,20 +254,31 @@ cexecute(Vm* self, Op* op)
 	auto offset_content = buf_size(buf);
 	encode_str32(buf, 0);
 
-	// [ [value, ...] ]
-	encode_array(buf);
+	// []
 	encode_array(buf);
 
 	auto values = stack_at(&self->stack, op->b);
-	for (auto order = 0; order < op->b; order++)
+	if (op->c)
 	{
-		auto value = &values[order];
+		// [value, ...]
+		encode_array(buf);
+
+		for (auto order = 0; order < op->b; order++)
+		{
+			auto value = &values[order];
+			value_encode(value, self->gtr->local->timezone, buf);
+		}
+
+		encode_array_end(buf);
+	} else
+	{
+		// {}
+		assert(op->b == 1);
+		auto value = &values[0];
 		value_encode(value, self->gtr->local->timezone, buf);
 	}
 
 	encode_array_end(buf);
-	encode_array_end(buf);
-
 	stack_popn(&self->stack, op->b);
 
 	// set content size

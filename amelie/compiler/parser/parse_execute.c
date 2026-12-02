@@ -19,14 +19,20 @@
 #include <amelie_parser.h>
 
 void
-parse_execute(Stmt* self)
+parse_execute(Stmt* self, bool at)
 {
 	// EXECUTE [ON] db.relation (expr, ...)
+	// EXECUTE [ON] db.relation expr
+	//
+	// @db.relation (expr, ...)
+	// @db.relation expr
+	//
 	auto stmt = ast_execute_allocate(self->block);
 	self->ast = &stmt->ast;
 
 	// [ON]
-	stmt_if(self, KON);
+	if (! at)
+		stmt_if(self, KON);
 
 	// db.name
 	auto path = stmt_expect(self, KNAME_COMPOUND);
@@ -45,17 +51,25 @@ parse_execute(Stmt* self)
 	access_set_execute(&self->parser->program->access);
 
 	// (args)
-	stmt_expect(self, '(');
+	if (stmt_if(self, '('))
+	{
+		stmt->values_with = true;
+		for (;;)
+		{
+			auto ast = parse_expr(self, NULL);
+			ast_list_add(&stmt->values,  ast);
 
-	for (;;)
+			// ,
+			if (! stmt_if(self, ','))
+				break;
+		}
+
+		stmt_expect(self, ')');
+
+	} else
 	{
 		auto ast = parse_expr(self, NULL);
 		ast_list_add(&stmt->values,  ast);
-
-		// ,
-		if (! stmt_if(self, ','))
-			break;
 	}
 
-	stmt_expect(self, ')');
 }
