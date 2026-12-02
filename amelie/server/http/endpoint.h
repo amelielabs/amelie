@@ -66,6 +66,7 @@ struct Endpoint
 	Str      timezone;
 	uint64_t time;
 	uint64_t seed;
+	uint32_t loop;
 	Str      id;
 
 	// misc

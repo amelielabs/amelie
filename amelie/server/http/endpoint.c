@@ -18,7 +18,7 @@ void
 endpoint_init(Endpoint* self)
 {
 	opts_init(&self->opts);
-	OptsDef defs[24] =
+	OptsDef defs[25] =
 	{
 		// protocol
 		{ "proto",        OPT_U32,     OPT_C,              &self->proto,        NULL, PROTO_HTTP },
@@ -49,12 +49,13 @@ endpoint_init(Endpoint* self)
 		{ "timezone",     OPT_STRING,  OPT_C|OPT_A|OPT_AE, &self->timezone,     NULL, 0          },
 		{ "time",         OPT_U64,     OPT_E,              &self->time,         NULL, 0          },
 		{ "seed",         OPT_U64,     OPT_E,              &self->seed,         NULL, 0          },
+		{ "loop",         OPT_U32,     OPT_E,              &self->loop,         NULL, 0          },
 		{ "id",           OPT_STRING,  OPT_C|OPT_A|OPT_AE, &self->id,           NULL, 0          },
 		// misc
 		{ "jsonrpc",      OPT_JSON,    OPT_E,              &self->jsonrpc,      NULL, 0          },
 		{ "trusted",      OPT_BOOL,    OPT_E,              &self->trusted,      NULL, false      },
 	};
-	opts_define(&self->opts, defs, 24);
+	opts_define(&self->opts, defs, 25);
 }
 
 void

@@ -105,6 +105,9 @@ request_auth(Request* self, Auth* auth, Token* token)
 	// authenticate token
 	auto endpoint = &self->endpoint;
 	self->db = auth_run(auth, endpoint, token);
+
+	// set execute limit (nested loop max)
+	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_EXECUTE);
 }
 
 hot static inline void
@@ -144,17 +147,7 @@ request_set(Request* self, Db* db, bool with_limits)
 }
 
 hot static inline void
-request_bind(Request* self, Uuid* id)
-{
-	// take storage lock
-	request_lock(self, LOCK_SHARED);
-
-	auto rel = catalog_find_by(&share()->storage->catalog, REL_DB, id, true);
-	request_set(self, db_of(rel), false);
-}
-
-hot static inline void
-request_bind_name(Request* self, Str* name)
+request_bind(Request* self, Str* name)
 {
 	// take storage lock
 	request_lock(self, LOCK_SHARED);

@@ -16,6 +16,7 @@ enum
 	META_TIMEZONE,
 	META_TIME,
 	META_SEED,
+	META_LOOP,
 	META_REL,
 	META_CONTENT_TYPE,
 	META_CONTENT
@@ -54,6 +55,13 @@ record_begin(Buf*     buf,
 
 	// (incomplete)
 	return offset;
+}
+
+static inline void
+record_loop(Buf* buf, uint32_t value)
+{
+	encode_int(buf, META_LOOP);
+	encode_int(buf, value);
 }
 
 static inline void
@@ -102,6 +110,7 @@ record_read(Record*   self,
             Str*      timezone,
             uint64_t* time,
             uint64_t* seed,
+            uint32_t* loop,
             Str*      rel,
             Str*      content_type,
             Str*      content)
@@ -129,6 +138,13 @@ record_read(Record*   self,
 			int64_t i64;
 			unpack_int(&pos, &i64);
 			*seed = (uint64_t)i64;
+			break;
+		}
+		case META_LOOP:
+		{
+			int64_t i64;
+			unpack_int(&pos, &i64);
+			*loop = (uint32_t)i64;
 			break;
 		}
 		case META_REL:

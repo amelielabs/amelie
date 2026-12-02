@@ -487,6 +487,7 @@ limits
 ──────
 {
   "send": 3145728,
+  "execute": 8,
   "tables": 0
 }
 show rels;

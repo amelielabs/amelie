@@ -115,7 +115,8 @@ select show('limits');
 show
 ────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 # test: memory
 select show('memory');

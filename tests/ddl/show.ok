@@ -16,7 +16,8 @@ show limits;
 limits
 ──────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 # test: show memory
 show memory;

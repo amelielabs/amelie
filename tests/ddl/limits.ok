@@ -6,7 +6,8 @@ show limits;
 limits
 ──────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 # test: write
 create table test (id int primary key);
@@ -23,14 +24,17 @@ show limits;
 limits
 ──────
 {
-  "send": 0
+  "send": 0,
+  "execute": 8
 }
 alter database amelie unset limit send;
 show limits;
 
 limits
 ──────
-{}
+{
+  "execute": 8
+}
 # test: recv
 disconnect S0;
 close E0;
@@ -109,7 +113,8 @@ show limits;
 limits
 ──────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 # test: compute
 alter database amelie set limit compute = 100;
@@ -186,6 +191,7 @@ limits
 ──────
 {
   "send": 3145728,
+  "execute": 8,
   "memory": 128
 }
 create table test (id int primary key, data int);
@@ -210,7 +216,8 @@ show limits;
 limits
 ──────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 insert into test values (1, 0);
 drop table test;

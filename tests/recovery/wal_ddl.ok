@@ -541,7 +541,8 @@ limits
 ──────
 {
   "send": 3145728,
-  "write": 10000
+  "write": 10000,
+  "execute": 8
 }
 # test: alter database unset limit
 alter database test2 unset limit write;
@@ -566,7 +567,8 @@ select show('database', 'test2', null, "verbose").limits;
 limits
 ──────
 {
-  "send": 3145728
+  "send": 3145728,
+  "execute": 8
 }
 # test: drop database
 drop database test2;
@@ -872,6 +874,7 @@ limits
 ──────
 {
   "send": 3145728,
+  "execute": 8,
   "tables": 0
 }
 drop table test;

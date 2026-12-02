@@ -34,6 +34,7 @@ limits_names[LIMIT_MAX] =
 	// transaction
 	{ "write",          5  },
 	{ "compute",        7  },
+	{ "execute",        7  },
 
 	// db
 	{ "memory",         6  },
@@ -58,6 +59,9 @@ limits_init(Limits* self)
 
 	// send
 	limits_set(self, LIMIT_SEND, 3 * 1024 * 1024);
+
+	// execute
+	limits_set(self, LIMIT_EXECUTE, 8);
 }
 
 void

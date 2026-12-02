@@ -64,7 +64,7 @@ system_eval(SystemEval* self, Str* db, Str* command)
 	request_prepare(req);
 
 	// auth request
-	request_bind_name(req, db);
+	request_bind(req, db);
 
 	// set request
 	str_set_str(&req->endpoint.content, command);

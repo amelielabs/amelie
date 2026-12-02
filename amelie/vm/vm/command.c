@@ -226,6 +226,10 @@ cexecute(Vm* self, Op* op)
 	if (state_recover())
 		return;
 
+	// check nested execute limit
+	if (! self->gtr->endpoint->loop)
+		error("EXECUTE loop limit reached");
+
 	// find database
 	Str name_db;
 	Str name_rel;
@@ -238,6 +242,9 @@ cexecute(Vm* self, Op* op)
 	auto buf    = &gtr->notify;
 	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone, endpoint->time,
 	                           endpoint->seed, 0);
+
+	// loop
+	record_loop(buf, self->gtr->endpoint->loop - 1);
 
 	// rel
 	record_rel(buf, &name_rel);

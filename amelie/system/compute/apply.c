@@ -40,6 +40,7 @@ apply_execute(Apply* self, Db* db, Action* action)
 	            &endpoint->timezone,
 	            &endpoint->time,
 	            &endpoint->seed,
+	            &endpoint->loop,
 	            &endpoint->rel,
 	            &endpoint->content_type,
 	            &endpoint->content);
