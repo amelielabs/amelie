@@ -24,9 +24,35 @@ error: create function test (x int, y❰;❱ ⟵ unrecognized data type
 create function test (x int, y);
 error: create function test (x int, y❰)❱ ⟵ unrecognized data type
 create function test (x int);
-error: create function test (x int)❰;❱ ⟵ BEGIN expected
+error: create function test (x int)❰;❱ ⟵ invalid statement
 create function test (x int) 1;
-error: create function test (x int) ❰1❱ ⟵ BEGIN expected
+error: create function test (x int) ❰1❱ ⟵ unexpected statement
+# test: create function (single stmt)
+create function test () ;
+error: create function test () ❰;❱ ⟵ invalid statement
+create function test () select 123;
+drop function test;
+create function test () return int select 123;
+select test();
+
+test
+────
+null
+call test();
+drop function test;
+create function test () return int
+return 123;
+select test();
+
+test
+────
+123
+call test();
+
+test
+────
+123
+drop function test;
 # test: create function (empty, no return)
 create function test () begin end;
 show functions verbose;

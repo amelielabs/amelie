@@ -596,8 +596,8 @@ parse_udf(Parser* self, Program* program, Udf* udf)
 	auto lex = &self->lex;
 	lex_start(&self->lex, &udf->config->text);
 
-	// BEGIN
-	lex_expect(lex, KBEGIN);
+	// [BEGIN]
+	lex_if(lex, KBEGIN);
 
 	// create main namespace and the main block
 	auto ns = namespaces_add(&self->nss, NULL, udf->config);
@@ -613,7 +613,7 @@ parse_udf(Parser* self, Program* program, Udf* udf)
 	parse_block(self, block);
 
 	// END
-	auto end = lex_expect(lex, KEND);
+	auto end = lex_if(lex, KEND);
 
 	// ensure udf has no recursion
 	if (access_find(&program->access, &udf->config->name))

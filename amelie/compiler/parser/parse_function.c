@@ -134,19 +134,46 @@ parse_function_create(Stmt* self, bool or_replace)
 	}
 
 	// BEGIN
-	auto begin = stmt_expect(self, KBEGIN);
+	auto begin = stmt_if(self, KBEGIN);
 
-	auto block = blocks_add(&ns->blocks, self->block, self);
-	parse_block(parser, block);
-
-	// END
-	auto end = stmt_expect(self, KEND);
-
-	// set function text
 	Str text;
 	str_init(&text);
-	str_set(&text, parser->lex.start + begin->pos_start,
-	        end->pos_end - begin->pos_start);
+	auto block = blocks_add(&ns->blocks, self->block, self);
+	if (begin)
+	{
+		parse_block(parser, block);
+
+		// END
+		auto end = stmt_expect(self, KEND);
+		str_set(&text, parser->lex.start + begin->pos_start,
+		        end->pos_end - begin->pos_start);
+	} else
+	{
+		// STMT
+		auto lex  = self->lex;
+		auto body = stmt_allocate(self->parser, lex, block);
+		stmts_add(&block->stmts, body);
+
+		auto pos  = stmt_next(self);
+		if (pos->id == EOF || pos->id == ';')
+			stmt_error(self, pos, "invalid statement");
+		stmt_push(self, pos);
+
+		parse_stmt(body);
+		if (stmt_is_utility(body))
+			stmt_error(body, body->ast, "utility statement cannot be used here");
+
+		// end
+		auto end = stmt_next(self);
+		if (end->id == KEOF)
+			end->pos_start = (lex->end - lex->start);
+		stmt_push(self, end);
+
+		str_set(&text, lex->start + pos->pos_start,
+		        end->pos_start - pos->pos_start);
+	}
+
+	// set function text
 	str_shrink(&text);
 	udf_config_set_text(stmt->config, &text);
 

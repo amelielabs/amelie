@@ -37,7 +37,10 @@ parse_execute(Stmt* self, bool at)
 
 	// [ON]
 	if (! at)
+	{
 		stmt_if(self, KON);
+		stmt_if(self, '@');
+	}
 
 	auto path = stmt_next(self);
 	if (path->id == KNAME)

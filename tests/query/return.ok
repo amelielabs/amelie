@@ -390,7 +390,7 @@ error: create function test() return table(a int,❰,❱ ⟵ name expected
 create function test() return table(a int,);
 error: create function test() return table(a int,❰)❱ ⟵ name expected
 create function test() return table(a int);
-error: create function test() return table(a int)❰;❱ ⟵ BEGIN expected
+error: create function test() return table(a int)❰;❱ ⟵ invalid statement
 # test: return table without return
 create function test() return table(a int)
 begin
