@@ -70,6 +70,30 @@ parse_database_limits_mask(Stmt* self)
 	return mask;
 }
 
+static void
+parse_database_tags(Stmt* self, Buf* tags)
+{
+	encode_array(tags);
+
+	for (;;)
+	{
+		// name
+		auto name = stmt_next_shadow(self);
+		if (name->id != KNAME)
+			stmt_error(self, name, "name expected");
+
+		encode_str(tags, &name->string);
+
+		// ',
+		if (stmt_if(self, ','))
+			continue;
+
+		break;
+	}
+
+	encode_array_end(tags);
+}
+
 void
 parse_database_create(Stmt* self)
 {
@@ -77,6 +101,7 @@ parse_database_create(Stmt* self)
 	// [ID]
 	// [DESCRIPTION]
 	// [LIMIT]
+	// [TAGS]
 	auto stmt = ast_database_create_allocate();
 	self->ast = &stmt->ast;
 
@@ -141,6 +166,13 @@ parse_database_create(Stmt* self)
 		if (str_is_case(&name->string, "limit", 5))
 		{
 			parse_database_limits(self, &config->limits);
+			continue;
+		}
+
+		// TAGS name, ...
+		if (str_is_case(&name->string, "tags", 4))
+		{
+			parse_database_tags(self, &config->tags);
 			continue;
 		}
 

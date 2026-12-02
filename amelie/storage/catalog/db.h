@@ -30,6 +30,7 @@ struct Db
 	bool        dirty;
 	Task*       compute;
 
+	Buf         tags;
 	DbConfig*   config;
 	Db*         next;
 };

@@ -39,6 +39,13 @@ catalog_drop(Catalog* self, Tr* tr, RelType type, Str* name,
 	if (rel->type != type)
 		error("relation '{str}': is not a {s}", name, rel_type_of(type));
 
+	if (rel->type == REL_TAG)
+	{
+		auto tag = tag_of(rel);
+		if (tag->refs > 0)
+			error("tag '{str}': still in use", rel->name);
+	}
+
 	// collect dependencies
 	Buf deps;
 	buf_init(&deps);

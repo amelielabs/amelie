@@ -21,6 +21,7 @@ struct DbConfig
 	Str    created_at;
 	Str    revoked_at;
 	Limits limits;
+	Buf    tags;
 };
 
 static inline DbConfig*
@@ -34,6 +35,7 @@ db_config_allocate()
 	str_init(&self->created_at);
 	str_init(&self->revoked_at);
 	limits_init(&self->limits);
+	buf_init(&self->tags);
 	return self;
 }
 
@@ -44,6 +46,7 @@ db_config_free(DbConfig* self)
 	str_free(&self->description);
 	str_free(&self->created_at);
 	str_free(&self->revoked_at);
+	buf_free(&self->tags);
 	am_free(self);
 }
 
@@ -87,6 +90,7 @@ db_config_copy(DbConfig* self)
 	db_config_set_created_at(copy, &self->created_at);
 	db_config_set_revoked_at(copy, &self->revoked_at);
 	limits_copy(&copy->limits, &self->limits);
+	buf_write_buf(&copy->tags, &self->tags);
 	return copy;
 }
 
@@ -104,6 +108,7 @@ db_config_read(uint8_t** pos)
 		{ DECODE_STR,  "created_at",  &self->created_at  },
 		{ DECODE_STR,  "revoked_at",  &self->revoked_at  },
 		{ DECODE_OBJ,  "limits",      &pos_limits        },
+		{ DECODE_DATA, "tags",        &self->tags        },
 		{ 0,            NULL,          NULL              },
 	};
 	decode_obj(obj, "db", pos);
@@ -150,6 +155,16 @@ db_config_write(DbConfig* self, Buf* buf, int flags)
 	// limits
 	encode_raw(buf, "limits", 6);
 	limits_write(&self->limits, buf);
+
+	// tags
+	encode_raw(buf, "tags", 4);
+	if (! buf_empty(&self->tags)) {
+		buf_write_buf(buf, &self->tags);
+	} else
+	{
+		encode_array(buf);
+		encode_array_end(buf);
+	}
 
 	encode_obj_end(buf);
 }

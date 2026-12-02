@@ -48,6 +48,16 @@ db_free(Db* self, bool drop)
 {
 	unused(drop);
 
+	// unref tags
+	auto tag = (Tag**)self->tags.start;
+	auto end = (Tag**)self->tags.position;
+	while (tag < end)
+	{
+		(*tag)->refs--;
+		tag++;
+	}
+	buf_free(&self->tags);
+
 	// undeploy
 	self->databases->iface->detach(self->databases, self);
 
@@ -97,6 +107,7 @@ db_allocate(Catalog* databases, DbConfig* config)
 	self->databases   = databases;
 	self->next        = NULL;
 	checkpoints_init(&self->checkpoints, &self->config->id);
+	buf_init(&self->tags);
 
 	// prepare arena
 	page_mgr_init(&self->page_mgr);
@@ -149,6 +160,21 @@ db_create(Catalog*  self,
 	// create db
 	auto db = db_allocate(self, config);
 	rels_create(&self->rels, tr, &db->rel);
+
+	// add tags
+	if (! buf_empty(&config->tags))
+	{
+		auto pos = config->tags.start;
+		unpack_array(&pos);
+		while (! unpack_array_end(&pos))
+		{
+			Str name;
+			unpack_str(&pos, &name);
+			auto tag = catalog_find_tag(self, &name, true);
+			buf_write(&db->tags, &tag, sizeof(Tag**));
+			tag->refs++;
+		}
+	}
 
 	// update timestamps
 	db_sync_revoke(db);

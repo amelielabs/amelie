@@ -239,12 +239,12 @@ cexecute(Vm* self, Op* op)
 	unpack_str(&pos, &target_rel);
 	unpack_str(&pos, &stmt);
 
-	// find database
-	auto db = catalog_find_db(&share()->storage->catalog, &target, true);
+	// find database or tag
+	auto rel = catalog_find(&share()->storage->catalog, REL_UNDEF, &target, true);
 
 	// create execute request record
 	auto buf    = &gtr->execute;
-	auto offset = record_begin(buf, db->rel.id, &endpoint->timezone,
+	auto offset = record_begin(buf, rel->id, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, 0);
 

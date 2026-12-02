@@ -39,6 +39,7 @@ tag_allocate(TagConfig* config)
 {
 	auto self = (Tag*)am_malloc(sizeof(Tag));
 	self->config = tag_config_copy(config);
+	self->refs   = 0;
 
 	// set relation
 	auto rel = &self->rel;

@@ -17,6 +17,7 @@ struct Tag
 {
 	Rel        rel;
 	TagConfig* config;
+	int        refs;
 };
 
 bool tag_create(Catalog*, Tr*, TagConfig*, bool);
