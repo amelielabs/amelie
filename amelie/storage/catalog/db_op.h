@@ -184,3 +184,29 @@ db_op_limit_unset_read(uint8_t* op, Str* name, uint64_t* mask)
 	*mask = (uint64_t)value;
 	unpack_array_end(&op);
 }
+
+static inline int
+db_op_tags(Buf* self, Str* name, uint8_t* tags, int tags_size)
+{
+	// [op, name, tags]
+	auto offset = buf_size(self);
+	encode_array(self);
+	encode_int(self, DDL_DB_TAGS);
+	encode_str(self, name);
+	buf_write(self, tags, tags_size);
+	encode_array_end(self);
+	return offset;
+}
+
+static inline void
+db_op_tags_read(uint8_t* op, Str* name, uint8_t** tags)
+{
+	int64_t cmd;
+	unpack_array(&op);
+	unpack_int(&op, &cmd);
+	assert(cmd == DDL_DB_TAGS);
+	unpack_str(&op, name);
+	*tags = op;
+	data_skip(&op);
+	unpack_array_end(&op);
+}

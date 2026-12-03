@@ -74,17 +74,20 @@ static void
 parse_database_tags(Stmt* self, Buf* tags)
 {
 	encode_array(tags);
+	auto ast = stmt_if(self, KNAME);
+	if (! ast)
+	{
+		encode_array_end(tags);
+		return;
+	}
+	stmt_push(self, ast);
 
+	// name, ...
 	for (;;)
 	{
-		// name
-		auto name = stmt_next_shadow(self);
-		if (name->id != KNAME)
-			stmt_error(self, name, "name expected");
-
+		auto name = stmt_expect(self, KNAME);
 		encode_str(tags, &name->string);
 
-		// ',
 		if (stmt_if(self, ','))
 			continue;
 
@@ -114,7 +117,6 @@ parse_database_tags(Stmt* self, Buf* tags)
 		if (count > 1)
 			stmt_error(self, NULL, "tag {str} redefined", &i_name);
 	}
-
 }
 
 void
@@ -257,6 +259,7 @@ parse_database_alter(Stmt* self)
 	// ALTER DATABASE [IF EXISTS] name DESCRIPTION value
 	// ALTER DATABASE [IF EXISTS] name SET LIMIT name = value, ...
 	// ALTER DATABASE [IF EXISTS] name UNSET LIMIT name, ...
+	// ALTER DATABASE [IF EXISTS] name TAGS name, ...
 	auto stmt = ast_database_alter_allocate();
 	self->ast = &stmt->ast;
 
@@ -314,6 +317,14 @@ parse_database_alter(Stmt* self)
 		stmt_expect(self, KLIMIT);
 		stmt->type = DATABASE_ALTER_LIMIT_UNSET;
 		stmt->limits_mask = parse_database_limits_mask(self);
+	} else
+	if (stmt_if(self, KTAGS))
+	{
+		auto data = &self->parser->program->code_data;
+		stmt->type = DATABASE_ALTER_TAGS;
+		stmt->tags = code_data_offset(data);
+		parse_database_tags(self, &data->data);
+		stmt->tags_size = code_data_offset(data) - stmt->tags;
 	} else
 	{
 		stmt_error(self, NULL, "operation name expected");

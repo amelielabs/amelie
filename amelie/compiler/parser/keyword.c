@@ -178,6 +178,7 @@ Keyword keywords[] =
 	{ KTOKEN,                 "token",                 5  },
 	{ KTOP,                   "top",                   3  },
 	{ KTAG,                   "tag",                   3  },
+	{ KTAGS,                  "tags",                  4  },
 
 	// u
 	{ KUPDATE,                "update",                6  },

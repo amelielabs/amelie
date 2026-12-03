@@ -18,7 +18,6 @@ struct Db
 	Rel         rel;
 	Catalog     catalog;
 	Catalog*    databases;
-
 	Usage       memory;
 	PageMgr     page_mgr;
 	Checkpoints checkpoints;
@@ -41,6 +40,7 @@ bool db_revoke_token(Catalog*, Tr*, Str*, Str*, bool);
 bool db_describe(Catalog*, Tr*, Str*, Str*, bool);
 bool db_limit_set(Catalog*, Tr*, Str*, Limits*, bool);
 bool db_limit_unset(Catalog*, Tr*, Str*, uint64_t, bool);
+bool db_tags(Catalog*, Tr*, Str*, uint8_t*, bool);
 
 always_inline static inline Db*
 db_of(Rel* self)

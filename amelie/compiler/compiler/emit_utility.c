@@ -165,6 +165,9 @@ emit_ddl(Compiler* self)
 		else
 		if (arg->type == DATABASE_ALTER_LIMIT_UNSET)
 			offset = db_op_limit_unset(data, &arg->name, arg->limits_mask);
+		else
+		if (arg->type == DATABASE_ALTER_TAGS)
+			offset = db_op_tags(data, &arg->name, data->start + arg->tags, arg->tags_size);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
 		db = true;
 		break;
