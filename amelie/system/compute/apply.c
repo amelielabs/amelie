@@ -45,6 +45,8 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 	// assign db
 	request_set(req, db, false);
 	req->replay = replay;
+	if (! replay)
+		req->execute = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
@@ -91,8 +93,8 @@ apply_execute(Apply* self, Action* action)
 
 	// recovery or execute
 	auto db = db_of(rel);
-	auto is_recovery = action->type == ACTION_RECORD;
-	apply_record(self, db, record, is_recovery);
+	auto is_replay = action->type == ACTION_RECORD;
+	apply_record(self, db, record, is_replay);
 }
 
 static void

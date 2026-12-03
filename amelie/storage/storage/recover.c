@@ -60,7 +60,7 @@ recover_next(Recover* self, Record* record)
 		return;
 
 	// global (catalog)
-	if ((record->flags & RECORD_UTILITY) > 0)
+	if ((record->flags & RECORD_SYSTEM) > 0)
 	{
 		// applied
 		if (likely(self->storage->catalog_lsn >= record->lsn))

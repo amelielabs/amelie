@@ -15,7 +15,7 @@ typedef struct Record Record;
 
 enum
 {
-	RECORD_UTILITY = 1
+	RECORD_SYSTEM = 1
 };
 
 struct Record

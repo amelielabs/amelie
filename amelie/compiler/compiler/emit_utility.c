@@ -92,14 +92,14 @@ emit_alter_table(Compiler* self)
 	op2(self, CDDL, offset, flags);
 }
 
-static void
+static bool
 emit_ddl(Compiler* self)
 {
 	auto stmt   = compiler_stmt(self);
 	auto data   = &self->code_data->data;
 	auto offset = 0;
 	auto flags  = 0;
-	int  db     = false;
+	int  system = false;
 	switch (stmt->id) {
 	// tag
 	case STMT_CREATE_TAG:
@@ -107,7 +107,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_tag_create_of(stmt->ast);
 		offset = tag_op_create(data, arg->config);
 		flags = arg->if_not_exists ? DDL_IF_NOT_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 	case STMT_DROP_TAG:
@@ -115,7 +115,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_tag_drop_of(stmt->ast);
 		offset = rel_op_drop(data, REL_TAG, &arg->name, false);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 	case STMT_ALTER_TAG:
@@ -127,7 +127,7 @@ emit_ddl(Compiler* self)
 		if (arg->type == TAG_ALTER_DESCRIPTION)
 			offset = rel_op_describe(data, REL_TAG, &arg->name, &arg->description);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 
@@ -137,7 +137,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_database_create_of(stmt->ast);
 		offset = db_op_create(data, arg->config);
 		flags = arg->if_not_exists ? DDL_IF_NOT_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 	case STMT_DROP_DATABASE:
@@ -145,7 +145,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_database_drop_of(stmt->ast);
 		offset = db_op_drop(data, &arg->name);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 	case STMT_ALTER_DATABASE:
@@ -169,7 +169,7 @@ emit_ddl(Compiler* self)
 		if (arg->type == DATABASE_ALTER_TAGS)
 			offset = db_op_tags(data, &arg->name, data->start + arg->tags, arg->tags_size);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
+		system = true;
 		break;
 	}
 
@@ -191,7 +191,7 @@ emit_ddl(Compiler* self)
 	case STMT_ALTER_TABLE:
 	{
 		emit_alter_table(self);
-		return;
+		return false;
 	}
 	case STMT_TRUNCATE:
 	{
@@ -260,7 +260,8 @@ emit_ddl(Compiler* self)
 		break;
 	}
 
-	op3(self, CDDL, offset, flags, db);
+	op3(self, CDDL, offset, flags, system);
+	return system;
 }
 
 static int
@@ -313,6 +314,7 @@ emit_utility(Compiler* self)
 	auto data    = &self->code_data->data;
 	auto program = self->program;
 	program->utility = true;
+	program->utility_system = true;
 
 	int r = -1;
 	switch (stmt->id) {
@@ -320,6 +322,7 @@ emit_utility(Compiler* self)
 	case STMT_SHOW:
 	{
 		r = emit_show(self);
+		program->utility_system = false;
 		break;
 	}
 	case STMT_ALTER_SYSTEM:
@@ -406,7 +409,7 @@ emit_utility(Compiler* self)
 	// ddl
 	default:	
 	{
-		emit_ddl(self);
+		program->utility_system = emit_ddl(self);
 		break;
 	}
 	}

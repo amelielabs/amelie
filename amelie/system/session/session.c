@@ -206,10 +206,13 @@ session_run_utility(Session* self)
 
 	// prevent client writes on replica
 	auto stmt = compiler_stmt(compiler);
-	auto is_db = stmt_is_utility_db(stmt);
-	auto is_ro = stmt_is_utility_ro(stmt);
-	if (!req->replay && !is_ro && !state_is_primary())
+	auto ro = stmt_is_utility_ro(stmt);
+	if (!req->replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
+
+	// prevent system ddl during execute request
+	if (req->execute && program->utility_system)
+		error("operation is not allowed");
 
 	// todo: take system lock
 
@@ -264,14 +267,14 @@ session_run_utility(Session* self)
 	// wal write
 	if (tr_active(&gtr->tr) && !req->replay)
 	{
-		// handle db ddl as amelie
+		// handle system ddl (database) as amelie
 		auto flags = 0;
 		auto uuid = &req->db->config->id;
 		Uuid uuid_amelie;
 		uuid_init(&uuid_amelie);
-		if (is_db)
+		if (program->utility_system)
 		{
-			flags = RECORD_UTILITY;
+			flags = RECORD_SYSTEM;
 			uuid  = &uuid_amelie;
 		}
 		gtr_write(gtr, uuid, flags);
@@ -285,7 +288,7 @@ session_run_utility(Session* self)
 	}
 
 	// mark for checkpoint
-	if (! is_ro)
+	if (! ro)
 		db_dirty(req->db, true);
 
 	// commit

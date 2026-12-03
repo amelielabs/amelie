@@ -19,6 +19,7 @@ struct Request
 	Lock*    lock;
 	Endpoint endpoint;
 	bool     replay;
+	bool     execute;
 	Local    local;
 	Output   output;
 };
@@ -55,8 +56,9 @@ request_reset(Request* self, bool unlock)
 	if (unlock)
 		request_unlock(self);
 
-	self->db     = NULL;
-	self->replay = false;
+	self->db      = NULL;
+	self->replay  = false;
+	self->execute = false;
 	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
@@ -73,9 +75,10 @@ request_free(Request* self)
 static inline void
 request_init(Request* self)
 {
-	self->db     = NULL;
-	self->lock   = NULL;
-	self->replay = false;
+	self->db      = NULL;
+	self->lock    = NULL;
+	self->replay  = false;
+	self->execute = false;
 	endpoint_init(&self->endpoint);
 	local_init(&self->local);
 	output_init(&self->output);
