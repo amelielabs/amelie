@@ -92,6 +92,29 @@ parse_database_tags(Stmt* self, Buf* tags)
 	}
 
 	encode_array_end(tags);
+
+	// ensure no duplicates
+	auto i = tags->start;
+	unpack_array(&i);
+	while (! unpack_array_end(&i))
+	{
+		Str i_name;
+		unpack_str(&i, &i_name);
+
+		auto count = 0;
+		auto j = tags->start;
+		unpack_array(&j);
+		while (! unpack_array_end(&j))
+		{
+			Str j_name;
+			unpack_str(&j, &j_name);
+			if (str_compare(&i_name, &j_name))
+				count++;
+		}
+		if (count > 1)
+			stmt_error(self, NULL, "tag {str} redefined", &i_name);
+	}
+
 }
 
 void
