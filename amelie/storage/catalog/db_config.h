@@ -134,6 +134,16 @@ db_config_write(DbConfig* self, Buf* buf, int flags)
 	encode_raw(buf, "description", 11);
 	encode_str(buf, &self->description);
 
+	// tags
+	encode_raw(buf, "tags", 4);
+	if (! buf_empty(&self->tags)) {
+		buf_write_buf(buf, &self->tags);
+	} else
+	{
+		encode_array(buf);
+		encode_array_end(buf);
+	}
+
 	if (flags_has(flags, FMINIMAL))
 	{
 		encode_obj_end(buf);
@@ -155,16 +165,6 @@ db_config_write(DbConfig* self, Buf* buf, int flags)
 	// limits
 	encode_raw(buf, "limits", 6);
 	limits_write(&self->limits, buf);
-
-	// tags
-	encode_raw(buf, "tags", 4);
-	if (! buf_empty(&self->tags)) {
-		buf_write_buf(buf, &self->tags);
-	} else
-	{
-		encode_array(buf);
-		encode_array_end(buf);
-	}
 
 	encode_obj_end(buf);
 }
