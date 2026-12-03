@@ -49,14 +49,19 @@ db_free(Db* self, bool drop)
 	unused(drop);
 
 	// unref tags
-	auto tag = (Tag**)self->tags.start;
-	auto end = (Tag**)self->tags.position;
-	while (tag < end)
+	if (! buf_empty(&self->config->tags))
 	{
-		(*tag)->refs--;
-		tag++;
+		auto pos = self->config->tags.start;
+		unpack_array(&pos);
+		while (! unpack_array_end(&pos))
+		{
+			Str name;
+			unpack_str(&pos, &name);
+			auto tag = catalog_find_tag(self->databases, &name, false);
+			if (tag)
+				tag_unref(tag, &self->rel);
+		}
 	}
-	buf_free(&self->tags);
 
 	// undeploy
 	self->databases->iface->detach(self->databases, self);
@@ -107,7 +112,6 @@ db_allocate(Catalog* databases, DbConfig* config)
 	self->databases   = databases;
 	self->next        = NULL;
 	checkpoints_init(&self->checkpoints, &self->config->id);
-	buf_init(&self->tags);
 
 	// prepare arena
 	page_mgr_init(&self->page_mgr);
@@ -154,7 +158,7 @@ db_create(Catalog*  self,
 	// make sure db id is unique
 	auto rel_id = catalog_find_by(self, REL_UNDEF, &config->id, false);
 	if (rel_id)
-		error("db '{str}': conflict by uuid with existing database",
+		error("relation '{str}': conflict by uuid with existing relation",
 		       rel_id->name);
 
 	// create db
@@ -171,8 +175,7 @@ db_create(Catalog*  self,
 			Str name;
 			unpack_str(&pos, &name);
 			auto tag = catalog_find_tag(self, &name, true);
-			buf_write(&db->tags, &tag, sizeof(Tag**));
-			tag->refs++;
+			tag_ref(tag, &db->rel);
 		}
 	}
 

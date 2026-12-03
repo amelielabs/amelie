@@ -19,11 +19,13 @@
 #include <amelie_compute.h>
 
 static void
-apply_execute(Apply* self, Db* db, Action* action)
+apply_record(Apply* self, Db* db, Record* record, bool replay)
 {
 	auto compute  = self->compute;
 	auto req      = &self->req;
 	auto endpoint = &req->endpoint;
+
+	request_reset(req, false);
 
 	// todo: output to none
 	buf_reset(&self->buf);
@@ -31,7 +33,6 @@ apply_execute(Apply* self, Db* db, Action* action)
 	output_set(&req->output, endpoint, &output_json, NULL);
 
 	// restore request
-	auto record = (Record*)action->data;
 	record_read(record,
 	            &endpoint->timezone,
 	            &endpoint->time,
@@ -43,22 +44,55 @@ apply_execute(Apply* self, Db* db, Action* action)
 
 	// assign db
 	request_set(req, db, false);
-
-	if (action->type == ACTION_RECORD)
-		req->replay = true;
+	req->replay = replay;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
 }
 
 static void
-apply_checkpoint(Apply* self, Db* db, Action* action)
+apply_execute(Apply* self, Action* action)
 {
-	unused(self);
-	storage_checkpoint_db(share()->storage, db);
+	// sync
+	if (action->type == ACTION_SYNC)
+		return;
 
-	auto lsn = *(uint64_t**)action->data;
-	*lsn = db->checkpoints.current->id;
+	auto storage = share()->storage;
+	auto catalog = &storage->catalog;
+	auto rel = catalog_find_by(catalog, REL_UNDEF, &action->db, false);
+	if (! rel)
+		return;
+
+	// checkpoint
+	if (action->type == ACTION_CHECKPOINT)
+	{
+		auto db = db_of(rel);
+		storage_checkpoint_db(storage, db);
+		auto lsn = *(uint64_t**)action->data;
+		*lsn = db->checkpoints.current->id;
+		return;
+	}
+	auto record = (Record*)action->data;
+
+	// execute tag
+	if (rel->type == REL_TAG)
+	{
+		auto tag = tag_of(rel);
+		auto pos = (Rel**)tag->refs.start;
+		auto end = (Rel**)tag->refs.position;
+		for (; pos < end; pos++)
+		{
+			auto db = db_of(*pos);
+			if (db->compute == am_task)
+				apply_record(self, db, record, false);
+		}
+		return;
+	}
+
+	// recovery or execute
+	auto db = db_of(rel);
+	auto is_recovery = action->type == ACTION_RECORD;
+	apply_record(self, db, record, is_recovery);
 }
 
 static void
@@ -67,7 +101,6 @@ apply_main(void* arg)
 	Apply* self = arg;
 
 	// main
-	auto catalog = &share()->storage->catalog;
 	auto service = &share()->storage->service;
 	auto sub     = &self->sub;
 	auto req     = &self->req;
@@ -77,28 +110,14 @@ apply_main(void* arg)
 		if (! action)
 			break;
 
-		if (action->type == ACTION_SYNC)
-		{
-			action_complete(action);
-			continue;
-		}
-
-		// storage lock
+		// lock
 		request_lock(req, LOCK_SHARED);
 
-		auto db = catalog_find_db_by(catalog, &action->db, false);
-		if (db && db->compute == &self->compute->task)
-		{
-			auto on_error = error_catch
-			(
-				if (action->type == ACTION_CHECKPOINT)
-					apply_checkpoint(self, db, action);
-				else
-					apply_execute(self, db, action);
-			);
-			if (on_error)
-				service_error(service);
-		}
+		auto on_error = error_catch (
+			apply_execute(self, action)
+		);
+		if (on_error)
+			service_error(service);
 
 		request_reset(req, true);
 		action_complete(action);

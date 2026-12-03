@@ -42,7 +42,7 @@ catalog_drop(Catalog* self, Tr* tr, RelType type, Str* name,
 	if (rel->type == REL_TAG)
 	{
 		auto tag = tag_of(rel);
-		if (tag->refs > 0)
+		if (! buf_empty(&tag->refs))
 			error("tag '{str}': still in use", rel->name);
 	}
 

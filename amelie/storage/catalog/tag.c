@@ -20,6 +20,7 @@ static inline void
 tag_free(Tag* self, bool drop)
 {
 	unused(drop);
+	buf_free(&self->refs);
 	if (self->config)
 		tag_config_free(self->config);
 	am_free(self);
@@ -39,7 +40,7 @@ tag_allocate(TagConfig* config)
 {
 	auto self = (Tag*)am_malloc(sizeof(Tag));
 	self->config = tag_config_copy(config);
-	self->refs   = 0;
+	buf_init(&self->refs);
 
 	// set relation
 	auto rel = &self->rel;

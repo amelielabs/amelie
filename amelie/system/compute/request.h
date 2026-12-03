@@ -50,14 +50,14 @@ request_unlock(Request* self)
 }
 
 static inline void
-request_reset(Request* self, bool with_endpoint)
+request_reset(Request* self, bool unlock)
 {
-	request_unlock(self);
+	if (unlock)
+		request_unlock(self);
 
 	self->db     = NULL;
 	self->replay = false;
-	if (with_endpoint)
-		endpoint_reset(&self->endpoint);
+	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
 }
