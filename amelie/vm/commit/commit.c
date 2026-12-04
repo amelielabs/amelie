@@ -63,7 +63,7 @@ commit(Commit* self, Gtr* gtr)
 	db->commit++;
 
 	task_send(&self->task, &gtr->msg);
-	event_wait(&gtr->on_commit, -1);
+	event_wait(&gtr->commit, -1);
 
 	db->commit--;
 	cancel_resume();

@@ -75,7 +75,7 @@ batch_add(Batch* self, Gtr* gtr)
 	self->list_count++;
 
 	if (! access_ro(gtr->access))
-		iov_add_buf(&self->iov, &gtr->write);
+		iov_add_buf(&self->iov, &gtr->commit_write);
 
 	if (! buf_empty(&gtr->execute))
 	{
@@ -114,6 +114,6 @@ batch_complete(Batch* self, Service* service)
 	for (auto it = 0; it < self->list_count; it++)
 	{
 		auto gtr = batch_at(self, it);
-		event_signal(&gtr->on_commit);
+		event_signal(&gtr->commit);
 	}
 }

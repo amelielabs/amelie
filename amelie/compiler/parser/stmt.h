@@ -183,37 +183,3 @@ stmt_is_utility(Stmt* self)
 	}
 	return false;
 }
-
-static inline bool
-stmt_is_utility_ro(Stmt* self)
-{
-	switch (self->id) {
-	case STMT_SHOW:
-	case STMT_FOLLOW:
-	case STMT_UNFOLLOW:
-	case STMT_CHECKPOINT:
-	case STMT_BACKUP:
-	case STMT_ALTER_SYSTEM:
-		return true;
-	default:
-		break;
-	}
-	return false;
-}
-
-static inline bool
-stmt_is_utility_db(Stmt* self)
-{
-	switch (self->id) {
-	case STMT_CREATE_TAG:
-	case STMT_DROP_TAG:
-	case STMT_ALTER_TAG:
-	case STMT_CREATE_DATABASE:
-	case STMT_DROP_DATABASE:
-	case STMT_ALTER_DATABASE:
-		return true;
-	default:
-		break;
-	}
-	return false;
-}

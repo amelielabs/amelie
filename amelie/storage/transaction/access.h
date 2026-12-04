@@ -82,18 +82,6 @@ access_set_execute(Access* self)
 	self->execute = true;
 }
 
-static inline void
-access_set_utility(Access* self)
-{
-	self->utility = true;
-}
-
-static inline void
-access_set_utility_system(Access* self)
-{
-	self->utility_system = true;
-}
-
 hot static inline void
 access_add(Access* self, Rel* rel, uint32_t perm)
 {

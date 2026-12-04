@@ -314,7 +314,7 @@ emit_utility(Compiler* self)
 	auto data    = &self->code_data->data;
 	auto program = self->program;
 	auto access  = &program->access;
-	access->utility = true;
+	access->utility        = true;
 	access->utility_system = true;
 
 	int r = -1;
@@ -411,6 +411,7 @@ emit_utility(Compiler* self)
 	default:	
 	{
 		access->utility_system = emit_ddl(self);
+		access->ro             = false;
 		break;
 	}
 	}

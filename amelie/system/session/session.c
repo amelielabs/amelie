@@ -156,7 +156,7 @@ session_run(Session* self)
 	);
 	if (on_error)
 	{
-		tr_abort(&gtr->tr);
+		gtr_abort(gtr);
 		rethrow();
 	}
 
@@ -178,12 +178,7 @@ session_run(Session* self)
 		if (!ro || access->execute)
 			commit(share()->commit, gtr);
 	}
-
-	// mark for checkpoint
-	if (! ro)
-		db_dirty(req->db, true);
-
-	tr_commit(&gtr->tr);
+	gtr_commit(gtr);
 
 	// explain profile
 	if (compiler->program_profile)
@@ -207,7 +202,7 @@ session_run_utility(Session* self)
 
 	// prevent client writes on replica
 	auto stmt = compiler_stmt(compiler);
-	auto ro = stmt_is_utility_ro(stmt);
+	auto ro = access_ro(access);
 	if (!req->replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
 
@@ -240,7 +235,7 @@ session_run_utility(Session* self)
 
 	if (unlikely(on_error))
 	{
-		tr_abort(&gtr->tr);
+		gtr_abort(gtr);
 		rethrow();
 	}
 
@@ -282,18 +277,14 @@ session_run_utility(Session* self)
 
 		struct iovec iov =
 		{
-			.iov_base = gtr->write.start,
-			.iov_len  = buf_size(&gtr->write)
+			.iov_base = gtr->commit_write.start,
+			.iov_len  = buf_size(&gtr->commit_write)
 		};
 		storage_write(share()->storage, &iov, 1);
 	}
 
-	// mark for checkpoint
-	if (! ro)
-		db_dirty(req->db, true);
-
 	// commit
-	tr_commit(&gtr->tr);
+	gtr_commit(gtr);
 
 	// profile
 	if (compiler->program_profile)
