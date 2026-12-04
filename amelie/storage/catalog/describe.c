@@ -288,7 +288,7 @@ describe_limits(Limits* self, Buf* buf, bool set)
 		} else {
 			buf_format(buf, ", ");
 		}
-		buf_format(buf, "{s} = {i64}", limits_of(i),
+		buf_format(buf, "{s} {i64}", limits_of(i),
 		           self->limits[i]);
 	}
 	if (limit_clause)
@@ -369,7 +369,7 @@ describe_db(Db* self, Buf* buf, int flags)
 	if (! str_empty(&config->revoked_at))
 		buf_format(buf, "  revoked {qstr}\n", &config->revoked_at);
 
-	// limit name = value, ...
+	// limit name value, ...
 	describe_limits(&config->limits, buf, false);
 
 	// tags

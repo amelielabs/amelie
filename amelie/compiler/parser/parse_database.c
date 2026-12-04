@@ -28,9 +28,6 @@ parse_database_limits(Stmt* self, Limits* limits)
 		if (name->id != KNAME)
 			stmt_error(self, name, "limit name expected");
 
-		// =
-		stmt_expect(self, '=');
-
 		// value
 		auto value = stmt_expect(self, KINT);
 		auto id = limits_find(&name->string);
@@ -187,10 +184,22 @@ parse_database_create(Stmt* self)
 			continue;
 		}
 
-		// LIMIT name = value, ...
+		// LIMIT name value, ...
 		if (str_is_case(&name->string, "limit", 5))
 		{
 			parse_database_limits(self, &config->limits);
+			continue;
+		}
+
+		// MEMORY value
+		if (str_is_case(&name->string, "memory", 6))
+		{
+			// value
+			auto value = stmt_expect(self, KINT);
+			auto id = limits_find(&name->string);
+			if (id == -1)
+				stmt_error(self, name, "failed to find the limit");
+			limits_set(&config->limits, id, value->integer);
 			continue;
 		}
 

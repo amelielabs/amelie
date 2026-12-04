@@ -35,10 +35,8 @@ create database test_limit limit;
 create database test_limit limit name;
 create database test_limit limit name;
 create database test_limit limit name to;
-create database test_limit limit name =;
-create database test_limit limit name = value;
-create database test_limit limit name = 123;
 create database test_limit limit send = 123;
+create database test_limit limit send 123;
 select show('database', 'test_limit', null, "verbose").limits;
 
 # test: drop database statement parsing
@@ -167,10 +165,10 @@ alter database test set 123;
 alter database test set limit;
 alter database test set limit write;
 alter database test set limit write =;
-alter database test set limit write = 123;
+alter database test set limit write 123;
 select show('database', 'test', null, "verbose").limits;
-alter database test set limit write = 123,;
-alter database test set limit write = 123, send = 123;
+alter database test set limit write 123,;
+alter database test set limit write 123, send 123;
 select show('database', 'test', null, "verbose").limits;
 
 # test: alter database unset limit

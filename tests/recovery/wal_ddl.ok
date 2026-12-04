@@ -518,7 +518,7 @@ name
 ────
 "test2"
 # test: alter database set limit
-alter database test2 set limit write = 10000;
+alter database test2 set limit write 10000;
 select show('state').lsn;
 
 lsn
@@ -848,9 +848,9 @@ lsn
 ───
 23
 # test: limit
-alter database amelie set limit tables = 1;
+alter database amelie set limit tables 1;
 create table test (id int primary key);
-alter database amelie set limit tables = 0;
+alter database amelie set limit tables 0;
 create table test2 (id int primary key);
 error: tables: limit reached
 # test: restart

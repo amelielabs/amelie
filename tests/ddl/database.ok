@@ -69,18 +69,14 @@ databases
 create database test_limit limit;
 error: create database test_limit limit❰;❱ ⟵ limit name expected
 create database test_limit limit name;
-error: create database test_limit limit name❰;❱ ⟵ = expected
+error: create database test_limit limit name❰;❱ ⟵ int expected
 create database test_limit limit name;
-error: create database test_limit limit name❰;❱ ⟵ = expected
+error: create database test_limit limit name❰;❱ ⟵ int expected
 create database test_limit limit name to;
-error: create database test_limit limit name ❰to❱ ⟵ = expected
-create database test_limit limit name =;
-error: create database test_limit limit name =❰;❱ ⟵ int expected
-create database test_limit limit name = value;
-error: create database test_limit limit name = ❰value❱ ⟵ int expected
-create database test_limit limit name = 123;
-error: create database test_limit limit ❰name❱ ⟵ failed to find the limit
+error: create database test_limit limit name ❰to❱ ⟵ int expected
 create database test_limit limit send = 123;
+error: create database test_limit limit send ❰=❱ ⟵ int expected
+create database test_limit limit send 123;
 select show('database', 'test_limit', null, "verbose").limits;
 
 limits
@@ -336,10 +332,10 @@ error: alter database test set ❰123❱ ⟵ LIMIT expected
 alter database test set limit;
 error: alter database test set limit❰;❱ ⟵ limit name expected
 alter database test set limit write;
-error: alter database test set limit write❰;❱ ⟵ = expected
+error: alter database test set limit write❰;❱ ⟵ int expected
 alter database test set limit write =;
-error: alter database test set limit write =❰;❱ ⟵ int expected
-alter database test set limit write = 123;
+error: alter database test set limit write ❰=❱ ⟵ int expected
+alter database test set limit write 123;
 select show('database', 'test', null, "verbose").limits;
 
 limits
@@ -349,9 +345,9 @@ limits
   "write": 123,
   "execute": 8
 }
-alter database test set limit write = 123,;
-error: alter database test set limit write = 123,❰;❱ ⟵ limit name expected
-alter database test set limit write = 123, send = 123;
+alter database test set limit write 123,;
+error: alter database test set limit write 123,❰;❱ ⟵ limit name expected
+alter database test set limit write 123, send 123;
 select show('database', 'test', null, "verbose").limits;
 
 limits

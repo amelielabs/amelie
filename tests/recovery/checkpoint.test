@@ -207,8 +207,8 @@ drop table test;
 show rels;
 
 create database x;
-alter database x set limit tables = 0;
-alter database amelie set limit tables = 0;
+alter database x set limit tables 0;
+alter database amelie set limit tables 0;
 
 # test: restart/recover (checkpoint)
 checkpoint;

@@ -11,14 +11,14 @@ limits
 }
 # test: write
 create table test (id int primary key);
-alter database amelie set limit write = 1;
+alter database amelie set limit write 1;
 insert into test values (123);
 insert into test values (124), (125);
 error: write limit reached
 drop table test;
 alter database amelie unset limit write;
 # test: send
-alter database amelie set limit send = 0;
+alter database amelie set limit send 0;
 show limits;
 
 limits
@@ -47,25 +47,25 @@ close E0;
 open E0;
 connect E0 S0 127.0.0.1:3485;
 # test: tables
-alter database amelie set limit tables = 0;
+alter database amelie set limit tables 0;
 create table test (id int primary key);
 error: tables: limit reached
-alter database amelie set limit tables = 1;
+alter database amelie set limit tables 1;
 create table test (id int primary key);
 drop table test;
 # test: indexes
 create table test (id int primary key);
-alter database amelie set limit indexes = 1;
+alter database amelie set limit indexes 1;
 create index i on test (id);
 error: table 'test': indexes limit reached
-alter database amelie set limit indexes = 2;
+alter database amelie set limit indexes 2;
 create index i on test (id);
 drop table test;
 # test: functions
-alter database amelie set limit functions = 0;
+alter database amelie set limit functions 0;
 create function test () begin end;
 error: functions: limit reached
-alter database amelie set limit functions = 1;
+alter database amelie set limit functions 1;
 create function test () begin end;
 select test();
 
@@ -74,35 +74,35 @@ test
 null
 drop function test;
 # test: columns
-alter database amelie set limit columns = 1;
+alter database amelie set limit columns 1;
 create table test (id int primary key);
 create table test2 (id int primary key, data int);
 error: create table test2 (id int primary key, ❰data❱ ⟵ columns limit reached
 drop table test;
 alter database amelie unset limit columns;
 # test: keys
-alter database amelie set limit keys = 1;
+alter database amelie set limit keys 1;
 create table test (id int primary key);
 drop table test;
 create table test (id int, data int, primary key (id, data));
 error: create table test (id int, data int, primary key (id, ❰data❱ ⟵ key limit reached
 alter database amelie unset limit keys;
 # test: args
-alter database amelie set limit args = 0;
+alter database amelie set limit args 0;
 create function test() begin end;
 create function test2(id int) begin end;
 error: create function test2(❰id❱ ⟵ arguments limit reached
 drop function test;
 alter database amelie unset limit args;
 # test: values
-alter database amelie set limit values = 1;
+alter database amelie set limit values 1;
 create table test (id int primary key);
 insert into test values (1);
 insert into test values (2), (3);
 error: insert into test values (2), (3)❰;❱ ⟵ values limit reached
 drop table test;
 # test: vector
-alter database amelie set limit vector = 1;
+alter database amelie set limit vector 1;
 create table test (id int primary key, v vector(1));
 create table test2 (id int primary key, v vector(3));
 error: create table test2 (id int primary key, v vector(❰3❱ ⟵ vector size limit
@@ -117,7 +117,7 @@ limits
   "execute": 8
 }
 # test: compute
-alter database amelie set limit compute = 100;
+alter database amelie set limit compute 100;
 explain while 1 do end;
 
 explain
@@ -175,7 +175,7 @@ memory
   "limit_enabled": false,
   "limit": 0
 }
-alter database amelie set limit memory = 128;
+alter database amelie set limit memory 128;
 show memory;
 
 memory

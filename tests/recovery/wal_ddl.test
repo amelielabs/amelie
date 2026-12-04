@@ -225,7 +225,7 @@ select show('state').lsn;
 select show('database', 'test2').name;
 
 # test: alter database set limit
-alter database test2 set limit write = 10000;
+alter database test2 set limit write 10000;
 select show('state').lsn;
 
 # test: restart
@@ -363,9 +363,9 @@ show functions verbose;
 select show('state').lsn;
 
 # test: limit
-alter database amelie set limit tables = 1;
+alter database amelie set limit tables 1;
 create table test (id int primary key);
-alter database amelie set limit tables = 0;
+alter database amelie set limit tables 0;
 create table test2 (id int primary key);
 
 # test: restart
