@@ -69,6 +69,8 @@ apply_execute(Apply* self, Action* action)
 	if (action->type == ACTION_CHECKPOINT)
 	{
 		auto db = db_of(rel);
+		if (db->compute != am_task)
+			return;
 		storage_checkpoint_db(storage, db);
 		auto lsn = *(uint64_t**)action->data;
 		*lsn = db->checkpoints.current->id;
@@ -93,6 +95,8 @@ apply_execute(Apply* self, Action* action)
 
 	// recovery or execute
 	auto db = db_of(rel);
+	if (db->compute != am_task)
+		return;
 	auto is_replay = action->type == ACTION_RECORD;
 	apply_record(self, db, record, is_replay);
 }
