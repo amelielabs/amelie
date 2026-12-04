@@ -28,6 +28,7 @@ struct Access
 	bool execute;
 	bool utility;
 	bool utility_system;
+	bool utility_db;
 };
 
 static inline AccessRel*
@@ -43,6 +44,7 @@ access_init(Access* self)
 	self->execute        = false;
 	self->utility        = false;
 	self->utility_system = false;
+	self->utility_db     = false;
 	self->count          = 0;
 	buf_init(&self->list);
 }
@@ -60,6 +62,7 @@ access_reset(Access* self)
 	self->execute        = false;
 	self->utility        = false;
 	self->utility_system = false;
+	self->utility_db     = false;
 	self->count          = 0;
 	buf_reset(&self->list);
 }
@@ -116,6 +119,9 @@ access_merge(Access* self, Access* access)
 
 	if (access->utility_system)
 		self->utility_system = true;
+
+	if (access->utility_db)
+		self->utility_db = true;
 
 	for (auto i = 0; i < access->count; i++)
 	{

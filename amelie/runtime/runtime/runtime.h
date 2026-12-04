@@ -34,6 +34,7 @@ struct Runtime
 {
 	Bufs        bufs;
 	Resource    storage;
+	Resource    system;
 	Config      config;
 	State       state;
 	RuntimeIf*  iface;

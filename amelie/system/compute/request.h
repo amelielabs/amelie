@@ -16,39 +16,40 @@ typedef struct Request Request;
 struct Request
 {
 	Db*      db;
-	Lock     lock;
 	Endpoint endpoint;
 	bool     replay;
 	bool     execute;
 	Local    local;
 	Output   output;
+	Lock     lock;
+	Lock     lock_db;
+	Lock     lock_system;
 };
 
 static inline void
-request_lock(Request* self, LockId id)
+request_lock(Request* self)
 {
-	if (lock_active(&self->lock))
-	{
-		if (self->lock.id == id)
-			return;
-		unlock(&self->lock);
-	}
+	assert(! lock_active(&self->lock));
 
-	// take storage lock
-	lock(&self->lock, id);
+	// shared storage lock
+	lock(&self->lock, &runtime()->storage, LOCK_SHARED);
 }
 
 static inline void
 request_unlock(Request* self)
 {
+	unlock(&self->lock_system);
+	unlock(&self->lock_db);
 	unlock(&self->lock);
 }
 
 static inline void
-request_reset(Request* self, bool unlock)
+request_reset(Request* self, bool unlock_storage)
 {
-	if (unlock)
-		request_unlock(self);
+	unlock(&self->lock_system);
+	unlock(&self->lock_db);
+	if (unlock_storage)
+		unlock(&self->lock);
 
 	self->db      = NULL;
 	self->replay  = false;
@@ -72,7 +73,9 @@ request_init(Request* self)
 	self->db      = NULL;
 	self->replay  = false;
 	self->execute = false;
-	lock_init(&self->lock, &runtime()->storage);
+	lock_init(&self->lock);
+	lock_init(&self->lock_db);
+	lock_init(&self->lock_system);
 	endpoint_init(&self->endpoint);
 	local_init(&self->local);
 	output_init(&self->output);
@@ -96,12 +99,20 @@ request_prepare(Request* self)
 hot static inline void
 request_auth(Request* self, Auth* auth, Token* token)
 {
-	// take storage lock
-	request_lock(self, LOCK_SHARED);
+	// take locks and auth
+
+	// db:       shared
+	// storage:  shared
+	// system:   none
+	request_lock(self);
 
 	// authenticate token
 	auto endpoint = &self->endpoint;
-	self->db = auth_run(auth, endpoint, token);
+	auto db = auth_run(auth, endpoint, token);
+
+	// take db shared lock
+	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
+	self->db = db;
 
 	// set execute limit (nested loop max)
 	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_EXECUTE);
@@ -132,6 +143,9 @@ request_set_local(Request* self, bool with_limits)
 hot static inline void
 request_set(Request* self, Db* db, bool with_limits)
 {
+	// take db shared lock
+	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
+
 	// set db
 	self->db = db;
 	str_set_str(&self->endpoint.db, &self->db->config->name);
@@ -143,12 +157,53 @@ request_set(Request* self, Db* db, bool with_limits)
 	output_set_local(&self->output, &self->local);
 }
 
-hot static inline void
+static inline void
 request_bind(Request* self, Str* name)
 {
 	// take storage lock
-	request_lock(self, LOCK_SHARED);
+	request_lock(self);
 
 	auto db = catalog_find_db(&share()->storage->catalog, name, true);
 	request_set(self, db, false);
+}
+
+static inline void
+request_upgrade(Request* self, Access* access)
+{
+	// upgrade locks
+
+	// checkpoint, backup, repl, system
+	if (access->utility_system)
+	{
+		// db:       none
+		// storage:  shared
+		// system:   exclusive
+		request_unlock(self);
+
+		lock(&self->lock_system, &runtime()->system, LOCK_EXCLUSIVE);
+		lock(&self->lock, &runtime()->storage, LOCK_SHARED);
+		self->db = NULL;
+		return;
+	}
+
+	// db, tag
+	if (access->utility_db)
+	{
+		// db:       none
+		// storage:  exclusive
+		// system:   exclusive
+		request_unlock(self);
+
+		lock(&self->lock_system, &runtime()->system, LOCK_EXCLUSIVE);
+		lock(&self->lock, &runtime()->storage, LOCK_EXCLUSIVE);
+		self->db = NULL;
+		return;
+	}
+
+	// ddl (regular path)
+
+	// db:       exclusive
+	// storage:  shared (keeping)
+	// system:   none
+	relock(&self->lock_db, LOCK_EXCLUSIVE);
 }

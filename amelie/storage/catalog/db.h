@@ -24,11 +24,13 @@ struct Db
 
 	uint64_t    inv_revoked;
 	uint32_t    inv_seq;
+
 	int         commit;
 	bool        system;
 	bool        dirty;
-	Task*       compute;
+	Resource    ddl;
 
+	Task*       compute;
 	DbConfig*   config;
 	Db*         next;
 };

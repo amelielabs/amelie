@@ -25,6 +25,7 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 	auto req      = &self->req;
 	auto endpoint = &req->endpoint;
 
+	// reset request (unlock last db but keep storage lock)
 	request_reset(req, false);
 
 	// todo: output to none
@@ -117,7 +118,7 @@ apply_main(void* arg)
 			break;
 
 		// lock
-		request_lock(req, LOCK_SHARED);
+		request_lock(req);
 
 		auto on_error = error_catch (
 			apply_execute(self, action)

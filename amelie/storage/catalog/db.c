@@ -135,6 +135,7 @@ db_allocate(Catalog* databases, DbConfig* config)
 	self->databases   = databases;
 	self->next        = NULL;
 	checkpoints_init(&self->checkpoints, &self->config->id);
+	resource_init(&self->ddl);
 
 	// prepare arena
 	page_mgr_init(&self->page_mgr);

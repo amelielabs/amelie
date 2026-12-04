@@ -21,8 +21,8 @@ test_lock_main0(void* arg)
 {
 	unused(arg);
 	Lock l;
-	lock_init(&l, &runtime()->storage);
-	lock(&l, LOCK_EXCLUSIVE);
+	lock_init(&l);
+	lock(&l, &runtime()->storage, LOCK_EXCLUSIVE);
 	defer(unlock, &l);
 
 	active++;
@@ -68,8 +68,8 @@ test_lock1(void* arg)
 	active = 0;
 
 	Lock l;
-	lock_init(&l, &runtime()->storage);
-	lock(&l, LOCK_SHARED);
+	lock_init(&l);
+	lock(&l, &runtime()->storage, LOCK_SHARED);
 
 	Task task[10];
 	for (auto i = 0; i < 10; i++)
@@ -100,8 +100,8 @@ test_lock2(void* arg)
 	active = 0;
 
 	Lock l;
-	lock_init(&l, &runtime()->storage);
-	lock(&l, LOCK_EXCLUSIVE);
+	lock_init(&l);
+	lock(&l, &runtime()->storage, LOCK_EXCLUSIVE);
 
 	Task task[10];
 	for (auto i = 0; i < 10; i++)

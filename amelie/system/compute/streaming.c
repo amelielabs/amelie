@@ -100,7 +100,7 @@ streaming_main(Link* self, StreamPos* pos, Part* part)
 			event_wait(&event, -1)
 		);
 
-		request_lock(req, LOCK_SHARED); // todo: cancellation point
+		request_lock(req); // todo: cancellation point
 
 		if (stream_detach(&stream))
 			break;

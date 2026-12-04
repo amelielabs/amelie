@@ -99,7 +99,7 @@ emit_ddl(Compiler* self)
 	auto data   = &self->code_data->data;
 	auto offset = 0;
 	auto flags  = 0;
-	int  system = false;
+	int  db     = false;
 	switch (stmt->id) {
 	// tag
 	case STMT_CREATE_TAG:
@@ -107,7 +107,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_tag_create_of(stmt->ast);
 		offset = tag_op_create(data, arg->config);
 		flags = arg->if_not_exists ? DDL_IF_NOT_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 	case STMT_DROP_TAG:
@@ -115,7 +115,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_tag_drop_of(stmt->ast);
 		offset = rel_op_drop(data, REL_TAG, &arg->name, false);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 	case STMT_ALTER_TAG:
@@ -127,7 +127,7 @@ emit_ddl(Compiler* self)
 		if (arg->type == TAG_ALTER_DESCRIPTION)
 			offset = rel_op_describe(data, REL_TAG, &arg->name, &arg->description);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 
@@ -137,7 +137,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_database_create_of(stmt->ast);
 		offset = db_op_create(data, arg->config);
 		flags = arg->if_not_exists ? DDL_IF_NOT_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 	case STMT_DROP_DATABASE:
@@ -145,7 +145,7 @@ emit_ddl(Compiler* self)
 		auto arg = ast_database_drop_of(stmt->ast);
 		offset = db_op_drop(data, &arg->name);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 	case STMT_ALTER_DATABASE:
@@ -169,7 +169,7 @@ emit_ddl(Compiler* self)
 		if (arg->type == DATABASE_ALTER_TAGS)
 			offset = db_op_tags(data, &arg->name, data->start + arg->tags, arg->tags_size);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		system = true;
+		db = true;
 		break;
 	}
 
@@ -260,8 +260,8 @@ emit_ddl(Compiler* self)
 		break;
 	}
 
-	op3(self, CDDL, offset, flags, system);
-	return system;
+	op3(self, CDDL, offset, flags, db);
+	return db;
 }
 
 static int
@@ -316,6 +316,7 @@ emit_utility(Compiler* self)
 	auto access  = &program->access;
 	access->utility        = true;
 	access->utility_system = true;
+	access->utility_db     = false;
 
 	int r = -1;
 	switch (stmt->id) {
@@ -410,8 +411,10 @@ emit_utility(Compiler* self)
 	// ddl
 	default:	
 	{
-		access->utility_system = emit_ddl(self);
-		access->ro             = false;
+		access->utility_system = false;
+		access->utility_db     = emit_ddl(self);
+		if (! access->utility_db)
+			access->ro = false;
 		break;
 	}
 	}

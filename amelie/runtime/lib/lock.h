@@ -23,9 +23,9 @@ struct Lock
 };
 
 static inline void
-lock_init(Lock* self, Resource* res)
+lock_init(Lock* self)
 {
-	self->res     = res;
+	self->res     = NULL;
 	self->id      = LOCK_NONE;
 	self->waiting = false;
 	event_init(&self->event);
@@ -54,17 +54,17 @@ lock_resolve(Lock* self)
 }
 
 hot static inline void
-lock(Lock* self, LockId id)
+lock(Lock* self, Resource* res, LockId id)
 {
 	assert(self->id == LOCK_NONE);
 	if (unlikely(id == LOCK_NONE))
 		return;
 
-	self->id = id;
 	auto event = &self->event;
+	self->id  = id;
+	self->res = res;
 
 	// lock
-	auto res = self->res;
 	spinlock_lock(&res->lock);
 
 	// always wait if there are waiters
@@ -121,5 +121,16 @@ unlock(Lock* self)
 
 	spinlock_unlock(&res->lock);
 
-	self->id = LOCK_NONE;
+	self->res = NULL;
+	self->id  = LOCK_NONE;
+}
+
+hot static inline void
+relock(Lock* self, LockId id)
+{
+	if (!lock_active(self) || self->id == id)
+		return;
+	auto res = self->res;
+	unlock(self);
+	lock(self, res, id);
 }

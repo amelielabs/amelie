@@ -31,12 +31,14 @@ runtime_init(Runtime* self)
 	logger_init(&self->logger);
 	task_init(&self->task);
 	resource_init(&self->storage);
+	resource_init(&self->system);
 }
 
 void
 runtime_free(Runtime* self)
 {
 	resource_free(&self->storage);
+	resource_free(&self->system);
 	task_free(&self->task);
 	workers_free(&self->workers);
 	config_free(&self->config);

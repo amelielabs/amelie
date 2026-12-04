@@ -80,7 +80,8 @@ gtr_begin(Gtr*      self, Local* local, Db* db,
 
 	// set db
 	auto tr = &self->tr;
-	tr_set_db(tr, &db->rel);
+	if (db)
+		tr_set_db(tr, &db->rel);
 	tr_set_local(tr, local);
 	tr_set_limit(tr, &self->usage);
 
@@ -88,23 +89,6 @@ gtr_begin(Gtr*      self, Local* local, Db* db,
 
 	// set access
 	self->access = access;
-}
-
-static inline void
-gtr_commit(Gtr* self)
-{
-	// include db in the next checkpoint
-	if (! self->access->ro)
-		db_dirty(self->db, true);
-
-	// commit
-	tr_commit(&self->tr);
-}
-
-static inline void
-gtr_abort(Gtr* self)
-{
-	tr_abort(&self->tr);
 }
 
 static inline void

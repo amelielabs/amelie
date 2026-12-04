@@ -144,7 +144,9 @@ storage_open(Storage* self, Task* compute)
 		if (db->compute != compute)
 			continue;
 		if (storage_open_schema(self, db))
+		{
 			storage_open_db(db);
-		db_dirty(db, false);
+			db_dirty(db, false);
+		}
 	}
 }

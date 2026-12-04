@@ -78,6 +78,14 @@ storage_checkpoint_db(Storage* self, Db* db)
 	if (! db->dirty)
 		return;
 
+	// take exclusive db lock to serialize client access
+	Lock l;
+	lock_init(&l);
+	lock(&l, &db->ddl, LOCK_EXCLUSIVE);
+	defer(unlock, &l);
+
+	assert(! db->commit);
+
 	// prepare schema
 	auto schema = buf_create();
 	defer_buf(schema);

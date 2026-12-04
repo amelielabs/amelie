@@ -48,8 +48,8 @@ session_reset(Session* self)
 	self->req = NULL;
 	quota_reset(&self->quota);
 	vm_reset(&self->vm);
-	program_reset(self->program, &self->set_cache);
 	gtr_reset(&self->gtr);
+	program_reset(self->program, &self->set_cache);
 	profile_reset(&self->profile);
 }
 
@@ -156,7 +156,7 @@ session_run(Session* self)
 	);
 	if (on_error)
 	{
-		gtr_abort(gtr);
+		tr_abort(&gtr->tr);
 		rethrow();
 	}
 
@@ -178,7 +178,12 @@ session_run(Session* self)
 		if (!ro || access->execute)
 			commit(share()->commit, gtr);
 	}
-	gtr_commit(gtr);
+
+	// include db in the next checkpoint
+	if (! access->ro)
+		db_dirty(req->db, true);
+
+	tr_commit(&gtr->tr);
 
 	// explain profile
 	if (compiler->program_profile)
@@ -207,10 +212,12 @@ session_run_utility(Session* self)
 		error("system is in read-only mode");
 
 	// prevent system ddl during execute request
-	if (req->execute && access->utility_system)
-		error("operation is not allowed");
+	if (req->execute)
+		if (access->utility_system || access->utility_db)
+			error("operation is not allowed");
 
-	// todo: take system lock
+	// upgrade locks
+	request_upgrade(req, access);
 
 	// begin transaction
 	auto endpoint = &req->endpoint;
@@ -235,7 +242,7 @@ session_run_utility(Session* self)
 
 	if (unlikely(on_error))
 	{
-		gtr_abort(gtr);
+		tr_abort(&gtr->tr);
 		rethrow();
 	}
 
@@ -263,12 +270,15 @@ session_run_utility(Session* self)
 	// wal write
 	if (tr_active(&gtr->tr) && !req->replay)
 	{
-		// handle system ddl (database) as amelie
-		auto flags = 0;
-		auto uuid = &req->db->config->id;
-		Uuid uuid_amelie;
+		// handle db ddl as amelie
+		auto  flags = 0;
+		Uuid* uuid;
+		Uuid  uuid_amelie;
 		uuid_init(&uuid_amelie);
-		if (access->utility_system)
+		if (req->db)
+		{
+			uuid = &req->db->config->id;
+		} else
 		{
 			flags = RECORD_SYSTEM;
 			uuid  = &uuid_amelie;
@@ -283,8 +293,11 @@ session_run_utility(Session* self)
 		storage_write(share()->storage, &iov, 1);
 	}
 
-	// commit
-	gtr_commit(gtr);
+	// include db in the next checkpoint
+	if (req->db && !access->ro)
+		db_dirty(req->db, true);
+
+	tr_commit(&gtr->tr);
 
 	// profile
 	if (compiler->program_profile)
