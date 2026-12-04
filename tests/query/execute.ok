@@ -1,0 +1,170 @@
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+# test: execute parsing
+execute;
+error: execute❰;❱ ⟵ invalid target
+execute 123;
+error: execute ❰123❱ ⟵ invalid target
+execute abc;
+error: execute abc; ⟵ invalid statement
+# test: execute on db.rel ()
+create table test (id int);
+execute on amelie.test;
+error: execute on amelie.test❰;❱ ⟵ bad expression
+execute on amelie.test (123);
+execute on amelie.test (1, 2, 3);
+execute on amelie.test (123), (456);
+error: execute on amelie.test (123)❰,❱ ⟵ ; expected
+watch execute;
+select * from test;
+
+id
+──
+123
+execute amelie.test (1);
+execute amelie.test (2);
+execute amelie.test (3);
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+# test: execute on db.rel {}
+execute on amelie.test {"id": 4};
+execute on amelie.test {"xyz": 5};
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+# test: execute on db.rel []
+execute on amelie.test [5, 6, 7];
+execute on amelie.test [5];
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+# test: @db.rel
+@amelie.test (6);
+@amelie.test {"id": 7};
+@amelie.test [8];
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+# test: execute on db stmt
+execute on amelie insert into test values (9);
+@amelie insert into test values (10);
+@amelie insert into test values (11);
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+# test: execute on db stmt (system)
+@amelie checkpoint;
+@amelie create database xyz;
+watch execute;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+show databases;
+
+databases
+─────────
+{
+  "name": "amelie",
+  "description": "",
+  "tags": []
+}
+drop table test;
+# test: execute on tag
+create tag team;
+create database x tags team;
+create database y tags team;
+create database z tags team;
+@team create table test (id int);
+@team insert into test values (123);
+execute on team.test(124);
+@team.test(125);
+@team.test {"id": 126};
+connect E0 S1 127.0.0.1:3485/x;
+select * from test;
+
+id
+──
+123
+124
+125
+126
+disconnect S1;
+connect E0 S1 127.0.0.1:3485/z;
+select * from test;
+
+id
+──
+123
+124
+125
+126
+disconnect S1;
+switch S0;
+drop tag team;
+error: tag 'team': still in use
+drop database x;
+drop database y;
+drop database z;
+drop tag team;
+disconnect S0;
+close E0;
