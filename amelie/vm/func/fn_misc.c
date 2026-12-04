@@ -234,23 +234,6 @@ fn_jwt(Call* self)
 	value_set_string(self->result, &string, buf);
 }
 
-static void
-fn_locks_count(Call* self)
-{
-	auto argv = self->argv;
-	call_expect(self, 1);
-	call_arg(self, 0, TYPE_STRING);
-	auto count = locks_count(&runtime()->locks, &argv[0].string);
-	value_set_int(self->result, count);
-}
-
-static void
-fn_breakpoint(Call* self)
-{
-	call_expect(self, 0);
-	breakpoint(RES_BP_QUERY);
-}
-
 void
 fn_misc_register(Functions* self)
 {
@@ -293,15 +276,5 @@ fn_misc_register(Functions* self)
 
 	// jwt()
 	func = function_allocate(TYPE_STRING, "jwt", fn_jwt);
-	functions_add(self, func);
-
-	// locks_count()
-	func = function_allocate(TYPE_INT, "locks_count", fn_locks_count);
-	function_unset(func, FN_CONST);
-	functions_add(self, func);
-
-	// breakpoint()
-	func = function_allocate(TYPE_NULL, "breakpoint", fn_breakpoint);
-	function_unset(func, FN_CONST);
 	functions_add(self, func);
 }

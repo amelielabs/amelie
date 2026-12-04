@@ -91,15 +91,7 @@ control_state_read(Buf* buf)
 	return runtime()->iface->state_read(runtime()->iface->arg, buf);
 }
 
-// lock manager
-#define lock(resource, id) \
-	locks_lock(&runtime()->locks, (resource), (id), NULL, source_function)
-
-#define lock_system(resource_id, id) \
-	lock(&runtime()->lockables.list[(resource_id)].res, (id))
-
-#define lock_storage(id) lock_system(RES_STORAGE, id)
-
+#if 0
 #define breakpoint(res_id) \
 ({ \
 	auto ref = &runtime()->lockables.list[(res_id)]; \
@@ -108,22 +100,7 @@ control_state_read(Buf* buf)
 		       NULL, \
 		       source_function)); \
 })
-
-hot static inline void
-unlock(Lock* self)
-{
-	locks_unlock(&runtime()->locks, self);
-}
-
-hot static inline void
-unlock_all(void)
-{
-	// unlock all locks taken by the coroutine
-	auto locks = &am_self()->locks;
-	list_foreach_reverse_safe(locks)
-		unlock(list_at(Lock, link));
-	list_init(locks);
-}
+#endif
 
 // execute function in background
 static inline void

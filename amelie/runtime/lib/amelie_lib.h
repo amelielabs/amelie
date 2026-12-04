@@ -43,6 +43,11 @@
 // generalized flags
 #include "lib/flags.h"
 
+// locks
+#include "lib/lock_id.h"
+#include "lib/resource.h"
+#include "lib/lock.h"
+
 // codec
 #include "lib/codec.h"
 #include "lib/codec_cache.h"

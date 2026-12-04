@@ -21,7 +21,6 @@ struct Coroutine
 	ContextStack stack;
 	Exceptions   exceptions;
 	Palloc       palloc;
-	List         locks;
 	bool         cancel;
 	int          cancel_pause;
 	int          cancel_pause_recv;
@@ -53,7 +52,6 @@ coroutine_init(Coroutine* self, Coroutines* coros, BufCache* buf_cache)
 	exceptions_init(&self->exceptions);
 	error_init(&self->error);
 	palloc_init(&self->palloc, buf_cache, 4096);
-	list_init(&self->locks);
 	list_init(&self->link);
 	list_init(&self->link_ready);
 	event_init(&self->on_exit);

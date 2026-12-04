@@ -19,13 +19,11 @@ struct Resource
 	int      lock_set[LOCK_MAX];
 	List     lock_wait;
 	int      lock_wait_count;
-	char*    name;
 };
 
 static inline void
-resource_init(Resource* self, char* name)
+resource_init(Resource* self)
 {
-	self->name            = name;
 	self->lock_wait_count = 0;
 	list_init(&self->lock_wait);
 	spinlock_init(&self->lock);

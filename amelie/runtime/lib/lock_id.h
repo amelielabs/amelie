@@ -42,9 +42,3 @@ lock_id_cstr(LockId self)
 		abort();
 	}
 }
-
-static inline void
-lock_id_encode(Buf* buf, LockId id)
-{
-	encode_cstr(buf, lock_id_cstr(id));
-}

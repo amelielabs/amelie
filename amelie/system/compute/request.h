@@ -16,7 +16,7 @@ typedef struct Request Request;
 struct Request
 {
 	Db*      db;
-	Lock*    lock;
+	Lock     lock;
 	Endpoint endpoint;
 	bool     replay;
 	bool     execute;
@@ -27,27 +27,21 @@ struct Request
 static inline void
 request_lock(Request* self, LockId id)
 {
-	// take storage lock
-	if (self->lock)
+	if (lock_active(&self->lock))
 	{
-		if (self->lock->lock == id)
+		if (self->lock.id == id)
 			return;
-		unlock(self->lock);
-		self->lock = NULL;
+		unlock(&self->lock);
 	}
-	self->lock = lock_storage(id);
-	if (self->lock)
-		lock_detach(self->lock);
+
+	// take storage lock
+	lock(&self->lock, id);
 }
 
 static inline void
 request_unlock(Request* self)
 {
-	if (self->lock)
-	{
-		unlock(self->lock);
-		self->lock = NULL;
-	}
+	unlock(&self->lock);
 }
 
 static inline void
@@ -76,9 +70,9 @@ static inline void
 request_init(Request* self)
 {
 	self->db      = NULL;
-	self->lock    = NULL;
 	self->replay  = false;
 	self->execute = false;
+	lock_init(&self->lock, &runtime()->storage);
 	endpoint_init(&self->endpoint);
 	local_init(&self->local);
 	output_init(&self->output);

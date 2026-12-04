@@ -107,8 +107,5 @@ connect E0 S0 127.0.0.1:3485/?timezone=Asia/Tokyo;
 show all;
 show timezone;
 
-# test: show locks
-show locks;
-
 disconnect S0;
 close E0;

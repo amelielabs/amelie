@@ -379,16 +379,12 @@ session_execute(Session* self, Request* req)
 
 		// parse and execute request
 		session_main(self, req);
-
-		// done
-		unlock_all();
 	);
 
 	if (on_error)
 	{
 		buf_reset(req->output.buf);
 		output_error(&req->output, &am_self()->error);
-		unlock_all();
 	}
 
 	session_reset_compiler(self);

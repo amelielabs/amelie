@@ -20,8 +20,10 @@ static void
 test_lock_main0(void* arg)
 {
 	unused(arg);
-	auto l = lock_storage(LOCK_EXCLUSIVE);
-	defer(unlock, l);
+	Lock l;
+	lock_init(&l, &runtime()->storage);
+	lock(&l, LOCK_EXCLUSIVE);
+	defer(unlock, &l);
 
 	active++;
 
@@ -65,7 +67,9 @@ test_lock1(void* arg)
 	total  = 0;
 	active = 0;
 
-	auto l = lock_storage(LOCK_SHARED);
+	Lock l;
+	lock_init(&l, &runtime()->storage);
+	lock(&l, LOCK_SHARED);
 
 	Task task[10];
 	for (auto i = 0; i < 10; i++)
@@ -77,7 +81,7 @@ test_lock1(void* arg)
 	coroutine_yield();
 	test(total  == 0);
 	test(active == 0);
-	unlock(l);
+	unlock(&l);
 
 	for (auto i = 0; i < 10; i++)
 	{
@@ -95,7 +99,9 @@ test_lock2(void* arg)
 	total  = 0;
 	active = 0;
 
-	auto l = lock_storage(LOCK_EXCLUSIVE);
+	Lock l;
+	lock_init(&l, &runtime()->storage);
+	lock(&l, LOCK_EXCLUSIVE);
 
 	Task task[10];
 	for (auto i = 0; i < 10; i++)
@@ -107,7 +113,7 @@ test_lock2(void* arg)
 	coroutine_yield();
 	test(total  == 0);
 	test(active == 0);
-	unlock(l);
+	unlock(&l);
 
 	for (auto i = 0; i < 10; i++)
 	{
@@ -116,27 +122,4 @@ test_lock2(void* arg)
 	}
 
 	test(total == 10);
-}
-
-void
-test_lock3(void* arg)
-{
-	unused(arg);
-	total  = 0;
-	active = 0;
-
-	// reentrant
-	auto l0 = lock_storage(LOCK_SHARED);
-	auto l1 = lock_storage(LOCK_SHARED);
-	test(l0 == l1);
-
-	unlock(l1);
-	unlock(l0);
-
-	l0 = lock_storage(LOCK_EXCLUSIVE);
-	l1 = lock_storage(LOCK_EXCLUSIVE);
-	test(l0 == l1);
-
-	unlock(l1);
-	unlock(l0);
 }

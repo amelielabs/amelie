@@ -14,7 +14,6 @@
 #include <amelie_io.h>
 #include <amelie_lib.h>
 #include <amelie_data.h>
-#include <amelie_lock.h>
 #include <amelie_runtime.h>
 
 void
@@ -31,15 +30,13 @@ runtime_init(Runtime* self)
 	workers_init(&self->workers);
 	logger_init(&self->logger);
 	task_init(&self->task);
-	locks_init(&self->locks);
-	lockables_init(&self->lockables);
+	resource_init(&self->storage);
 }
 
 void
 runtime_free(Runtime* self)
 {
-	locks_free(&self->locks);
-	lockables_free(&self->lockables);
+	resource_free(&self->storage);
 	task_free(&self->task);
 	workers_free(&self->workers);
 	config_free(&self->config);

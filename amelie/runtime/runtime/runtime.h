@@ -33,8 +33,7 @@ struct RuntimeIf
 struct Runtime
 {
 	Bufs        bufs;
-	Locks       locks;
-	Lockables   lockables;
+	Resource    storage;
 	Config      config;
 	State       state;
 	RuntimeIf*  iface;

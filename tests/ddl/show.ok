@@ -470,16 +470,5 @@ show timezone;
 timezone
 ────────
 Asia/Tokyo
-# test: show locks
-show locks;
-
-locks
-─────
-{
-  "resource": "storage",
-  "lock": "shared",
-  "waiting": false,
-  "function": "request_lock"
-}
 disconnect S0;
 close E0;

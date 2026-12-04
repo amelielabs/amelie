@@ -47,8 +47,7 @@ enum
 	SHOW_RESOURCES,
 	SHOW_STATE,
 	SHOW_ALL,
-	SHOW_CONFIG,
-	SHOW_LOCKS
+	SHOW_CONFIG
 };
 
 enum
@@ -78,7 +77,6 @@ static ShowCmd show_cmds[] =
 	{ SHOW_REPL,          "replication",   11, SHOW_NO,    true  },
 	{ SHOW_WAL,           "wal",           3,  SHOW_NO,    true  },
 	{ SHOW_METRICS,       "metrics",       7,  SHOW_NO,    true  },
-	{ SHOW_LOCKS,         "locks",         5,  SHOW_NO,    false },
 
 	// database
 	{ SHOW_LIMITS,        "limits",        6,  SHOW_NO,    true  },
@@ -272,11 +270,6 @@ fn_show(Call* self)
 	case SHOW_METRICS:
 	{
 		rpc(&runtime()->task, MSG_SHOW_METRICS, &buf);
-		break;
-	}
-	case SHOW_LOCKS:
-	{
-		locks_list(&runtime()->locks, buf);
 		break;
 	}
 	case SHOW_LIMITS:

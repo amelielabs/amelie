@@ -64,7 +64,6 @@ include_directories("${AMELIE_ROOT}/runtime/base")
 include_directories("${AMELIE_ROOT}/runtime/io")
 include_directories("${AMELIE_ROOT}/runtime/lib")
 include_directories("${AMELIE_ROOT}/runtime/data")
-include_directories("${AMELIE_ROOT}/runtime/lock")
 include_directories("${AMELIE_ROOT}/runtime/runtime")
 
 # server
@@ -402,10 +401,9 @@ set(AMELIE_SOURCES_UNIT
 
 # use fast math only for the vectorized processing
 set_source_files_properties(
-	${AMELIE_ROOT}/runtime/lib/vector.c
-	${AMELIE_ROOT}/vm/set/matching.c
-	PROPERTIES COMPILE_OPTIONS "-ffast-math"
-)
+    ${AMELIE_ROOT}/runtime/lib/vector.c
+    ${AMELIE_ROOT}/vm/set/matching.c
+    PROPERTIES COMPILE_OPTIONS "-ffast-math")
 
 # libamelie.a
 add_library(amelie_static STATIC ${AMELIE_SOURCES})
