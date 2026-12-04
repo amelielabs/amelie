@@ -202,6 +202,7 @@ session_run_utility(Session* self)
 	auto req      = self->req;
 	auto compiler = &self->compiler;
 	auto program  = compiler->program;
+	auto access   = &program->access;
 	auto gtr      = &self->gtr;
 
 	// prevent client writes on replica
@@ -211,14 +212,14 @@ session_run_utility(Session* self)
 		error("system is in read-only mode");
 
 	// prevent system ddl during execute request
-	if (req->execute && program->utility_system)
+	if (req->execute && access->utility_system)
 		error("operation is not allowed");
 
 	// todo: take system lock
 
 	// begin transaction
 	auto endpoint = &req->endpoint;
-	gtr_begin(gtr, &req->local, req->db, &program->access, endpoint);
+	gtr_begin(gtr, &req->local, req->db, access, endpoint);
 
 	// [PROFILE]
 	auto profile = &self->profile;
@@ -272,7 +273,7 @@ session_run_utility(Session* self)
 		auto uuid = &req->db->config->id;
 		Uuid uuid_amelie;
 		uuid_init(&uuid_amelie);
-		if (program->utility_system)
+		if (access->utility_system)
 		{
 			flags = RECORD_SYSTEM;
 			uuid  = &uuid_amelie;
@@ -360,7 +361,7 @@ session_main(Session* self, Request* req)
 #endif
 
 	// execute utility, DDL, DML or Query
-	if (program->utility)
+	if (program->access.utility)
 		session_run_utility(self);
 	else
 		session_run(self);

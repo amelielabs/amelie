@@ -313,8 +313,9 @@ emit_utility(Compiler* self)
 	auto stmt    = compiler_stmt(self);
 	auto data    = &self->code_data->data;
 	auto program = self->program;
-	program->utility = true;
-	program->utility_system = true;
+	auto access  = &program->access;
+	access->utility = true;
+	access->utility_system = true;
 
 	int r = -1;
 	switch (stmt->id) {
@@ -322,7 +323,7 @@ emit_utility(Compiler* self)
 	case STMT_SHOW:
 	{
 		r = emit_show(self);
-		program->utility_system = false;
+		access->utility_system = false;
 		break;
 	}
 	case STMT_ALTER_SYSTEM:
@@ -409,7 +410,7 @@ emit_utility(Compiler* self)
 	// ddl
 	default:	
 	{
-		program->utility_system = emit_ddl(self);
+		access->utility_system = emit_ddl(self);
 		break;
 	}
 	}

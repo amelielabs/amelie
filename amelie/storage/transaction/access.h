@@ -26,6 +26,8 @@ struct Access
 	Buf  list;
 	bool ro;
 	bool execute;
+	bool utility;
+	bool utility_system;
 };
 
 static inline AccessRel*
@@ -37,9 +39,11 @@ access_at(Access* self, int order)
 static inline void
 access_init(Access* self)
 {
-	self->ro      = true;
-	self->execute = false;
-	self->count   = 0;
+	self->ro             = true;
+	self->execute        = false;
+	self->utility        = false;
+	self->utility_system = false;
+	self->count          = 0;
 	buf_init(&self->list);
 }
 
@@ -52,9 +56,11 @@ access_free(Access* self)
 static inline void
 access_reset(Access* self)
 {
-	self->ro      = true;
-	self->execute = false;
-	self->count   = 0;
+	self->ro             = true;
+	self->execute        = false;
+	self->utility        = false;
+	self->utility_system = false;
+	self->count          = 0;
 	buf_reset(&self->list);
 }
 
@@ -74,6 +80,18 @@ static inline void
 access_set_execute(Access* self)
 {
 	self->execute = true;
+}
+
+static inline void
+access_set_utility(Access* self)
+{
+	self->utility = true;
+}
+
+static inline void
+access_set_utility_system(Access* self)
+{
+	self->utility_system = true;
 }
 
 hot static inline void
@@ -104,6 +122,12 @@ access_merge(Access* self, Access* access)
 {
 	if (access->execute)
 		self->execute = true;
+
+	if (access->utility)
+		self->utility = true;
+
+	if (access->utility_system)
+		self->utility_system = true;
 
 	for (auto i = 0; i < access->count; i++)
 	{
