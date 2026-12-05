@@ -12,38 +12,38 @@
 //
 
 typedef struct Event     Event;
-typedef struct Bus       Bus;
+typedef struct Channel   Channel;
 typedef struct Coroutine Coroutine;
 
 struct Event
 {
 	Ipc        ipc;
 	bool       signal;
-	Bus*       bus;
+	Channel*   channel;
 	Coroutine* wait;
 	Event*     parent;
 };
 
 static inline void
-event_init_bus(Event* self, Bus* bus)
+event_init_channel(Event* self, Channel* channel)
 {
-	self->signal = false;
-	self->bus    = bus;
-	self->wait   = NULL;
-	self->parent = NULL;
+	self->signal  = false;
+	self->channel = channel;
+	self->wait    = NULL;
+	self->parent  = NULL;
 	ipc_init(&self->ipc, IPC_EVENT);
 }
 
 static inline void
 event_init(Event* self)
 {
-	event_init_bus(self, NULL);
+	event_init_channel(self, NULL);
 }
 
 static inline void
-event_set_bus(Event* self, Bus* bus)
+event_set_channel(Event* self, Channel* channel)
 {
-	self->bus = bus;
+	self->channel = channel;
 }
 
 static inline void
@@ -55,5 +55,5 @@ event_set_parent(Event* self, Event* parent)
 static inline bool
 event_attached(Event* self)
 {
-	return self->bus != NULL;
+	return self->channel != NULL;
 }

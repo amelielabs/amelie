@@ -67,11 +67,11 @@
 #include "base/coroutines.h"
 #include "base/wait.h"
 
-// bus
+// channel
 #include "base/ring.h"
 #include "base/msg.h"
 #include "base/mailbox.h"
-#include "base/bus.h"
+#include "base/channel.h"
 
 // random
 #include "base/random.h"

@@ -19,7 +19,7 @@ struct Task
 	Poller       poller;
 	Coroutines   coroutines;
 	Clock        clock;
-	Bus          bus;
+	Channel      channel;
 	MainFunction main;
 	void*        main_arg;
 	void*        main_arg_runtime;

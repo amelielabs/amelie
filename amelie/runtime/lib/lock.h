@@ -80,7 +80,7 @@ lock(Lock* self, Resource* res, LockId id)
 		list_append(&res->lock_wait, &self->link);
 		res->lock_wait_count++;
 
-		// set bus
+		// set channel
 		event_attach(event);
 	}
 

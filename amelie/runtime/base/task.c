@@ -92,7 +92,7 @@ mainloop(Task* self)
 	auto clock      = &self->clock;
 	auto poller     = &self->poller;
 	auto coroutines = &self->coroutines;
-	auto bus        = &self->bus;
+	auto channel    = &self->channel;
 
 	// set initial time
 	clock_update(clock);
@@ -101,7 +101,7 @@ mainloop(Task* self)
 	for (;;)
 	{
 		// process pending events and msgs
-		bus_step(bus);
+		channel_process(channel);
 
 		// execute pending coroutines
 		coroutines_scheduler(coroutines);
@@ -110,7 +110,7 @@ mainloop(Task* self)
 			break;
 
 		// retry the loop before blocking wait, if some events are ready
-		if (bus_pending(bus) > 0)
+		if (channel_pending(channel) > 0)
 			continue;
 
 		// update time
@@ -137,14 +137,14 @@ mainloop(Task* self)
 		}
 
 		// retry the loop before blocking wait, if some events are ready
-		bus_set_sleep(bus, true);
-		if (bus_pending(bus) > 0)
+		channel_set_sleep(channel, true);
+		if (channel_pending(channel) > 0)
 		{
-			bus_set_sleep(bus, false);
+			channel_set_sleep(channel, false);
 			continue;
 		}
 		poller_step(poller, timeout);
-		bus_set_sleep(bus, false);
+		channel_set_sleep(channel, false);
 	}
 }
 
@@ -212,7 +212,7 @@ task_init(Task* self)
 	coroutines_init(&self->coroutines, 4096 * 32, &self->buf_cache); // 128kb
 	clock_init(&self->clock);
 	poller_init(&self->poller);
-	bus_init(&self->bus);
+	channel_init(&self->channel);
 	cond_init(&self->status);
 	thread_init(&self->thread);
 }
@@ -222,8 +222,8 @@ task_free(Task* self)
 {
 	coroutines_free(&self->coroutines);
 	clock_free(&self->clock);
-	bus_close(&self->bus);
-	bus_free(&self->bus);
+	channel_close(&self->channel);
+	channel_free(&self->channel);
 	poller_free(&self->poller);
 	cond_free(&self->status);
 	task_log_free(&self->log);
@@ -267,8 +267,8 @@ task_create_nothrow(Task*        self,
 	if (unlikely(rc == -1))
 		return -1;
 
-	// prepare bus
-	rc = bus_open(&self->bus, &self->poller);
+	// prepare channel
+	rc = channel_open(&self->channel, &self->poller);
 	if (unlikely(rc == -1))
 		return -1;
 

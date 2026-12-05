@@ -11,9 +11,9 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct Bus Bus;
+typedef struct Channel Channel;
 
-struct Bus
+struct Channel
 {
 	Ring       ring;
 	Mailbox    mailbox;
@@ -22,7 +22,7 @@ struct Bus
 };
 
 static inline void
-bus_init(Bus* self)
+channel_init(Channel* self)
 {
 	self->sleep = 0;
 	ring_init(&self->ring);
@@ -32,37 +32,37 @@ bus_init(Bus* self)
 }
 
 static inline void
-bus_free(Bus* self)
+channel_free(Channel* self)
 {
 	ring_free(&self->ring);
 }
 
 static inline int
-bus_open(Bus* self, Poller* poller)
+channel_open(Channel* self, Poller* poller)
 {
 	return notify_open(&self->notify, poller, NULL, NULL);
 }
 
 static inline void
-bus_close(Bus* self)
+channel_close(Channel* self)
 {
 	notify_close(&self->notify);
 }
 
 static inline void
-bus_set_sleep(Bus* self, int value)
+channel_set_sleep(Channel* self, int value)
 {
 	atomic_u32_set(&self->sleep, value);
 }
 
 static inline void
-bus_attach(Bus* self, Event* event)
+channel_attach(Channel* self, Event* event)
 {
-	event_set_bus(event, self);
+	event_set_channel(event, self);
 }
 
 hot static inline void
-bus_send(Bus* self, Ipc* ipc)
+channel_send(Channel* self, Ipc* ipc)
 {
 	if (! ipc_ref(ipc))
 		return;
@@ -73,7 +73,7 @@ bus_send(Bus* self, Ipc* ipc)
 }
 
 hot static inline void
-bus_step(Bus* self)
+channel_process(Channel* self)
 {
 	Event* event;
 	Ipc* ipc;
@@ -92,7 +92,7 @@ bus_step(Bus* self)
 }
 
 static inline uint64_t
-bus_pending(Bus* self)
+channel_pending(Channel* self)
 {
 	return ring_pending(&self->ring);
 }

@@ -48,14 +48,14 @@ buf_free(Buf* self)
 static inline void
 event_attach(Event* self)
 {
-	bus_attach(&am_task->bus, self);
+	channel_attach(&am_task->channel, self);
 }
 
 hot static inline void
 event_signal(Event* self)
 {
-	if (self->bus)
-		bus_send(self->bus, &self->ipc);
+	if (self->channel)
+		channel_send(self->channel, &self->ipc);
 	else
 		event_signal_local(self);
 }
@@ -168,19 +168,19 @@ task_create(Task*        self,
 static inline Msg*
 task_recv(void)
 {
-	return mailbox_pop(&am_task->bus.mailbox, am_self());
+	return mailbox_pop(&am_task->channel.mailbox, am_self());
 }
 
 static inline Msg*
 task_recv_try(void)
 {
-	return mailbox_pop_nowait(&am_task->bus.mailbox);
+	return mailbox_pop_nowait(&am_task->channel.mailbox);
 }
 
 static inline void
 task_send(Task* dest, Msg* msg)
 {
-	bus_send(&dest->bus, &msg->ipc);
+	channel_send(&dest->channel, &msg->ipc);
 }
 
 // time
