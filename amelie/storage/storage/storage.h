@@ -18,8 +18,8 @@ struct Storage
 	Catalog  catalog;
 	uint64_t catalog_lsn;
 	Wal      wal;
+	Service  service;
 	Columns  execute;
-	Syncer   syncer;
 	EvalIf*  iface;
 	void*    iface_arg;
 };

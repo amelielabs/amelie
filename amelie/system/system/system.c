@@ -303,8 +303,8 @@ system_start(System* self, bool bootstrap)
 	// do parallel recover of catalog and wal
 	system_recover(self, bootstrap);
 
-	// start periodic wal syncer
-	syncer_start(&self->storage.syncer);
+	// start storage service
+	service_start(&self->storage.service);
 
 	// configure system and replicas
 	system_state_read(self);

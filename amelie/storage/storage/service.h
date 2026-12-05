@@ -11,16 +11,16 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct Syncer  Syncer;
+typedef struct Service Service;
 typedef struct Storage Storage;
 
-struct Syncer
+struct Service
 {
 	int      interval_us;
 	int64_t  coroutine_id;
 	Storage* storage;
 };
 
-void syncer_init(Syncer*, Storage*);
-void syncer_start(Syncer*);
-void syncer_stop(Syncer*);
+void service_init(Service*, Storage*);
+void service_start(Service*);
+void service_stop(Service*);

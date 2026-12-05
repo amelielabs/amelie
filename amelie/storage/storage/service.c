@@ -19,10 +19,10 @@
 #include <amelie_storage.h>
 
 static void
-syncer_main(void* arg)
+service_main(void* arg)
 {
-	Syncer* self = arg;
-	coroutine_set_name(am_self(), "syncer");
+	Service* self = arg;
+	coroutine_set_name(am_self(), "service");
 	coroutine_set_cancel_log(am_self(), false);
 	uint64_t lsn_last = 0;
 	for (;;)
@@ -37,7 +37,7 @@ syncer_main(void* arg)
 }
 
 void
-syncer_init(Syncer* self, Storage* storage)
+service_init(Service* self, Storage* storage)
 {
 	self->interval_us  =  0;
 	self->coroutine_id = -1;
@@ -45,7 +45,7 @@ syncer_init(Syncer* self, Storage* storage)
 }
 
 void
-syncer_start(Syncer* self)
+service_start(Service* self)
 {
 	if (! config()->wal_sync_bg)
 		return;
@@ -62,11 +62,11 @@ syncer_start(Syncer* self)
 	// start periodic fsync notification
 	self->interval_us = interval.us / 1000;
 	if (self->interval_us != 0)
-		self->coroutine_id = coroutine_create(syncer_main, self);
+		self->coroutine_id = coroutine_create(service_main, self);
 }
 
 void
-syncer_stop(Syncer* self)
+service_stop(Service* self)
 {
 	if (self->coroutine_id != -1)
 	{

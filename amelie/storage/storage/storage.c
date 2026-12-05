@@ -29,8 +29,8 @@ storage_init(Storage*   self,
 	self->catalog_lsn = 0;
 	catalog_init(&self->catalog, iface, iface_arg, NULL, NULL);
 	wal_init(&self->wal);
+	service_init(&self->service, self);
 	columns_init(&self->execute);
-	syncer_init(&self->syncer, self);
 }
 
 void
@@ -218,8 +218,8 @@ storage_start(Storage* self, bool bootstrap)
 void
 storage_stop(Storage* self)
 {
-	// stop syncer
-	syncer_stop(&self->syncer);
+	// stop service
+	service_stop(&self->service);
 
 	// stop wal
 	wal_close(&self->wal);
