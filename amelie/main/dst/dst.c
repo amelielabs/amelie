@@ -50,7 +50,7 @@ dst_init(Dst* self)
 		{ "sync",       OPT_U32,    OPT_C|OPT_Z, &self->opt_sync,       NULL,      1000       },
 		{ "restart",    OPT_U32,    OPT_C|OPT_Z, &self->opt_restart,    NULL,      3000       },
 		{ "checkpoint", OPT_U32,    OPT_C|OPT_Z, &self->opt_checkpoint, NULL,      9000       },
-		{ "backup",     OPT_U32,    OPT_C|OPT_Z, &self->opt_backup,     NULL,      30000      },
+		{ "backup",     OPT_U32,    OPT_C|OPT_Z, &self->opt_backup,     NULL,      20000      },
 		{ "ddl",        OPT_U32,    OPT_C|OPT_Z, &self->opt_ddl,        NULL,      6000       },
 		{ "ddl_db",     OPT_U32,    OPT_C|OPT_Z, &self->opt_ddl_db,     NULL,      25000      },
 		{ "bp",         OPT_U32,    OPT_C,       &self->opt_bp,         NULL,      UINT32_MAX },
@@ -389,13 +389,9 @@ dst_run(Dst* self)
 			if (self->step % ddl == 0)
 				dst_step_ddl(db);
 
-			(void)backup;
-			(void)dst_backup;
-			/*
 			// backup
 			if (self->step % backup == 0)
 				dst_backup(self);
-				*/
 
 			// checkpoint
 			if (self->step % checkpoint == 0)

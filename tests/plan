@@ -131,7 +131,7 @@ test wal_dml
 test wal_ddl
 test checkpoint
 test checkpoint_flat
-#test backup
+test backup
 
 # tls
 directory tls

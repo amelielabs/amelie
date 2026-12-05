@@ -42,9 +42,7 @@ state
   "directory": "./_output/E0",
   "uuid": "abc00000-0000-0000-0000-000000000000",
   "compute": 1,
-  "lsn": 1,
-  "psn": 0,
-  "checkpoint": 1
+  "lsn": 1
 }
 create table test (id int primary key);
 insert into test values (1), (2), (3);
@@ -62,9 +60,7 @@ state
   "directory": "./_output/E0",
   "uuid": "abc00000-0000-0000-0000-000000000000",
   "compute": 1,
-  "lsn": 7,
-  "psn": 6,
-  "checkpoint": 6
+  "lsn": 7
 }
 # test: backup
 backup id "00000000-0000-0000-0000-000000000001";
@@ -115,9 +111,7 @@ state
   "directory": "./_output/E1",
   "uuid": "abc00000-0000-0000-0000-000000000000",
   "compute": 1,
-  "lsn": 7,
-  "psn": 6,
-  "checkpoint": 6
+  "lsn": 7
 }
 select * from test;
 

@@ -139,6 +139,55 @@ checkpoints_add(Checkpoints* self, uint64_t lsn)
 }
 
 void
+checkpoints_backup(Checkpoints* self, char* path_base)
+{
+	if (! self->current)
+		return;
+
+	// create backup directory
+	char uuid[UUID_SZ];
+	uuid_get(&self->id, uuid, sizeof(uuid));
+
+	char path_to[PATH_MAX];
+	format(path_to, sizeof(path_to), "{s}/storage/{s}", path_base, uuid);
+	fs_mkdir(0755, "{s}", path_to);
+
+	// create hardlinks to the files
+	char path[PATH_MAX];
+	format(path, sizeof(path), "{s}/storage/{s}",
+	       state_directory(), uuid);
+
+	auto dir = opendir(path);
+	if (unlikely(dir == NULL))
+		error_system();
+	defer(fs_closedir_defer, dir);
+	for (;;)
+	{
+		auto entry = readdir(dir);
+		if (entry == NULL)
+			break;
+		if (! strcmp(entry->d_name, "."))
+			continue;
+		if (! strcmp(entry->d_name, ".."))
+			continue;
+
+		format(path, sizeof(path), "{s}/storage/{s}/{s}",
+		       state_directory(), uuid, entry->d_name);
+
+		format(path_to, sizeof(path_to), "{s}/storage/{s}/{s}",
+		       path_base, uuid, entry->d_name);
+
+		auto rc = link(path, path_to);
+		if (rc == -1)
+			error_system();
+	}
+
+	// sync
+	if (config()->storage_sync)
+		fs_syncdir("{s}/storage/{s}", path_base, uuid);
+}
+
+void
 checkpoints_cleanup(Uuid* id)
 {
 	char uuid[UUID_SZ];
