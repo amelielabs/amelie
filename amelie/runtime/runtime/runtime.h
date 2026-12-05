@@ -33,6 +33,7 @@ struct RuntimeIf
 struct Runtime
 {
 	Bufs        bufs;
+	Bus         bus;
 	Resource    storage;
 	Resource    system;
 	Config      config;

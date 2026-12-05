@@ -311,7 +311,7 @@ csync(Vm* self, Op* op)
 	unused(self);
 	unused(op);
 
-	service_sync(&share()->storage->service);
+	bus_sync(&runtime()->bus);
 }
 
 void

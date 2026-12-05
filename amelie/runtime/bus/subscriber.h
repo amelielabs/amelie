@@ -12,16 +12,17 @@
 //
 
 typedef struct Subscriber Subscriber;
+typedef struct BusPage    BusPage;
 
 struct Subscriber
 {
-	Action*      pos;
-	Action*      end;
-	ServicePage* page;
-	Subscriber*  wait_next;
-	Event        event;
-	bool         shutdown;
-	List         link;
+	Action*     pos;
+	Action*     end;
+	BusPage*    page;
+	Subscriber* wait_next;
+	Event       event;
+	bool        shutdown;
+	List        link;
 };
 
 static inline void

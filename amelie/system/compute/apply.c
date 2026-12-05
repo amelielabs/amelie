@@ -108,12 +108,12 @@ apply_main(void* arg)
 	Apply* self = arg;
 
 	// main
-	auto service = &share()->storage->service;
-	auto sub     = &self->sub;
-	auto req     = &self->req;
+	auto bus = &runtime()->bus;
+	auto sub = &self->sub;
+	auto req = &self->req;
 	for (;;)
 	{
-		auto action = service_next(service, sub);
+		auto action = bus_next(bus, sub);
 		if (! action)
 			break;
 
@@ -124,7 +124,7 @@ apply_main(void* arg)
 			apply_execute(self, action)
 		);
 		if (on_error)
-			service_error(service);
+			bus_error(bus);
 
 		request_reset(req, true);
 		action_complete(action);
@@ -157,7 +157,7 @@ apply_free(Apply* self)
 void
 apply_start(Apply* self)
 {
-	service_attach(&share()->storage->service, &self->sub);
+	bus_attach(&runtime()->bus, &self->sub);
 
 	auto compute = self->compute;
 	auto iface   = self->compute->iface;
@@ -170,7 +170,7 @@ apply_start(Apply* self)
 void
 apply_stop(Apply* self)
 {
-	service_detach(&share()->storage->service, &self->sub);
+	bus_detach(&runtime()->bus, &self->sub);
 
 	coroutine_wait(self->worker_id);
 	self->worker_id = -1;

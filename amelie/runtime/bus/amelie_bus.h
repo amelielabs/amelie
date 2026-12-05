@@ -11,8 +11,8 @@
 // AGPL-3.0 Licensed.
 //
 
-#include "service/complete.h"
-#include "service/action.h"
-#include "service/subscriber.h"
-#include "service/service_page.h"
-#include "service/service.h"
+#include "bus/complete.h"
+#include "bus/action.h"
+#include "bus/subscriber.h"
+#include "bus/bus_page.h"
+#include "bus/bus.h"

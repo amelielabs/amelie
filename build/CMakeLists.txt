@@ -64,6 +64,7 @@ include_directories("${AMELIE_ROOT}/runtime/base")
 include_directories("${AMELIE_ROOT}/runtime/io")
 include_directories("${AMELIE_ROOT}/runtime/lib")
 include_directories("${AMELIE_ROOT}/runtime/data")
+include_directories("${AMELIE_ROOT}/runtime/bus")
 include_directories("${AMELIE_ROOT}/runtime/runtime")
 
 # server
@@ -87,7 +88,6 @@ include_directories("${AMELIE_ROOT}/storage")
 include_directories("${AMELIE_ROOT}/storage/transaction")
 include_directories("${AMELIE_ROOT}/storage/part")
 include_directories("${AMELIE_ROOT}/storage/catalog")
-include_directories("${AMELIE_ROOT}/storage/service")
 include_directories("${AMELIE_ROOT}/storage/wal")
 include_directories("${AMELIE_ROOT}/storage/storage")
 
@@ -166,6 +166,7 @@ set(AMELIE_SOURCES_RUNTIME
     ${AMELIE_ROOT}/runtime/lib/histogram.c
     ${AMELIE_ROOT}/runtime/data/json.c
     ${AMELIE_ROOT}/runtime/data/json_export.c
+    ${AMELIE_ROOT}/runtime/bus/bus.c
     ${AMELIE_ROOT}/runtime/runtime/opts.c
     ${AMELIE_ROOT}/runtime/runtime/config.c
     ${AMELIE_ROOT}/runtime/runtime/limit.c
@@ -213,7 +214,6 @@ set(AMELIE_SOURCES_STORAGE
     ${AMELIE_ROOT}/storage/catalog/describe.c
     ${AMELIE_ROOT}/storage/catalog/mcp.c
     ${AMELIE_ROOT}/storage/catalog/execute.c
-    ${AMELIE_ROOT}/storage/service/service.c
     ${AMELIE_ROOT}/storage/wal/wal.c
     ${AMELIE_ROOT}/storage/wal/wal_recovery.c
     ${AMELIE_ROOT}/storage/wal/wal_write.c

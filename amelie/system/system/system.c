@@ -265,7 +265,7 @@ system_recover(System* self, bool bootstrap)
 	info("");
 
 	// wait for compute sync
-	service_sync(&self->storage.service);
+	bus_sync(&runtime()->bus);
 
 	state_recover_set(RECOVER_NONE);
 }
@@ -329,7 +329,7 @@ system_stop(System* self)
 	repl_stop(&self->repl);
 
 	// wait for compute sync
-	service_sync(&self->storage.service);
+	bus_sync(&runtime()->bus);
 
 	// stop computes
 	computes_stop(&self->computes);

@@ -11,8 +11,7 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct Action      Action;
-typedef struct ServicePage ServicePage;
+typedef struct Action Action;
 
 typedef enum
 {

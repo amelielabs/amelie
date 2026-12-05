@@ -85,8 +85,9 @@ batch_add(Batch* self, Gtr* gtr)
 }
 
 hot static inline void
-batch_execute(Batch* self, Service* service)
+batch_execute(Batch* self)
 {
+	auto bus = &runtime()->bus;
 	for (auto it = 0; it < self->execute_count; it++)
 	{
 		auto gtr = batch_at_execute(self, it);
@@ -95,20 +96,20 @@ batch_execute(Batch* self, Service* service)
 		while (pos < end)
 		{
 			auto record = (Record*)pos;
-			service_add(service, ACTION_EXECUTE, &record->id, NULL,
-			            record->size,
-			            record);
+			bus_add(bus, ACTION_EXECUTE, &record->id, NULL,
+			        record->size,
+			        record);
 			pos += record->size;
 		}
 	}
 }
 
 hot static inline void
-batch_complete(Batch* self, Service* service)
+batch_complete(Batch* self)
 {
 	// execute
 	if (self->execute_count > 0)
-		batch_execute(self, service);
+		batch_execute(self);
 
 	// wakeup transactions
 	for (auto it = 0; it < self->list_count; it++)

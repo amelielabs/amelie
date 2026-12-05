@@ -11,7 +11,6 @@
 //
 
 #include <amelie_runtime>
-#include <amelie_server>
 #include <amelie_heap>
 #include <amelie_wal.h>
 

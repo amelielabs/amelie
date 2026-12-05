@@ -10,15 +10,14 @@
 // AGPL-3.0 Licensed.
 //
 
-#include <amelie_runtime>
-#include <amelie_heap>
-#include <amelie_transaction.h>
-#include <amelie_part.h>
-#include <amelie_catalog.h>
-#include <amelie_service.h>
+#include <amelie_base.h>
+#include <amelie_io.h>
+#include <amelie_lib.h>
+#include <amelie_data.h>
+#include <amelie_bus.h>
 
 void
-service_init(Service* self)
+bus_init(Bus* self)
 {
 	self->current    = NULL;
 	self->list       = NULL;
@@ -33,20 +32,20 @@ service_init(Service* self)
 }
 
 void
-service_free(Service* self)
+bus_free(Bus* self)
 {
 	auto page = self->list;
 	while (page)
 	{
 		auto next = page->next;
-		service_page_free(page);
+		bus_page_free(page);
 		page = next;
 	}
 	spinlock_free(&self->lock);
 }
 
 void
-service_attach(Service* self, Subscriber* sub)
+bus_attach(Bus* self, Subscriber* sub)
 {
 	spinlock_lock(&self->lock);
 	list_append(&self->subs, &sub->link);
@@ -55,12 +54,12 @@ service_attach(Service* self, Subscriber* sub)
 }
 
 void
-service_detach(Service* self, Subscriber* sub)
+bus_detach(Bus* self, Subscriber* sub)
 {
 	spinlock_lock(&self->lock);
 
 	if (sub->page)
-		service_page_unref(sub->page);
+		bus_page_unref(sub->page);
 
 	// update subscribers
 	list_unlink(&sub->link);
@@ -93,18 +92,18 @@ service_detach(Service* self, Subscriber* sub)
 }
 
 hot void
-service_add(Service*  self, ActionType type,
-            Uuid*     db,
-            Complete* complete,
-            uint32_t  data_size,
-            void*     data)
+bus_add(Bus*      self, ActionType type,
+        Uuid*     db,
+        Complete* complete,
+        uint32_t  data_size,
+        void*     data)
 {
 	// ensure size can fit the page
 	auto size_page = 2 * 1024 * 1024;
 	auto size = sizeof(Action) + data_size;
 
-	if (unlikely(size > (size_page - sizeof(ServicePage))))
-		error("service: max page capacity {d} exceeded", size_page);
+	if (unlikely(size > (size_page - sizeof(BusPage))))
+		error("bus: max page capacity {d} exceeded", size_page);
 
 	spinlock_lock(&self->lock);
 
@@ -112,7 +111,7 @@ service_add(Service*  self, ActionType type,
 	auto page = self->current;
 	if (unlikely(!page || (page->size - page->position) < size))
 	{
-		page = service_page_allocate(size_page);
+		page = bus_page_allocate(size_page);
 		if (unlikely(! page))
 		{
 			spinlock_unlock(&self->lock);
@@ -158,15 +157,15 @@ service_add(Service*  self, ActionType type,
 	}
 }
 
-static inline ServicePage*
-service_gc(Service* self)
+static inline BusPage*
+bus_gc(Bus* self)
 {
 	if (likely(!self->list || self->list->refs > 0))
 		return NULL;
 
-	ServicePage* head = self->list;
-	ServicePage* page = head;
-	ServicePage* prev = NULL;
+	BusPage* head = self->list;
+	BusPage* page = head;
+	BusPage* prev = NULL;
 	auto count = 0;
 	while (page != self->current && !page->refs)
 	{
@@ -184,7 +183,7 @@ service_gc(Service* self)
 }
 
 Action*
-service_next(Service* self, Subscriber* sub)
+bus_next(Bus* self, Subscriber* sub)
 {
 	// iterate current page slice
 	if (likely(sub->pos < sub->end))
@@ -196,7 +195,7 @@ service_next(Service* self, Subscriber* sub)
 	auto event = &sub->event;
 	event_attach(&sub->event);
 
-	ServicePage* gc = NULL;
+	BusPage* gc = NULL;
 	for (;;)
 	{
 		spinlock_lock(&self->lock);
@@ -225,16 +224,16 @@ service_next(Service* self, Subscriber* sub)
 			// next page
 			if (page->next)
 			{
-				service_page_unref(sub->page);
+				bus_page_unref(sub->page);
 
 				sub->page = page->next;
 				sub->pos  = (Action*)sub->page->data;
 				sub->end  = (Action*)sub->page->last;
 
-				service_page_ref(sub->page);
+				bus_page_ref(sub->page);
 
 				// collect pages ready for gc
-				gc = service_gc(self);
+				gc = bus_gc(self);
 				spinlock_unlock(&self->lock);
 				break;
 			}
@@ -248,7 +247,7 @@ service_next(Service* self, Subscriber* sub)
 				sub->pos  = (Action*)sub->page->data;
 				sub->end  = (Action*)sub->page->last;
 
-				service_page_ref(sub->page);
+				bus_page_ref(sub->page);
 				spinlock_unlock(&self->lock);
 				break;
 			}
@@ -270,7 +269,7 @@ service_next(Service* self, Subscriber* sub)
 		while (gc)
 		{
 			auto next = gc->next;
-			service_page_free(gc);
+			bus_page_free(gc);
 			gc = next;
 		}
 	}

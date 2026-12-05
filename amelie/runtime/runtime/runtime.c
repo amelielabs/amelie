@@ -14,6 +14,7 @@
 #include <amelie_io.h>
 #include <amelie_lib.h>
 #include <amelie_data.h>
+#include <amelie_bus.h>
 #include <amelie_runtime.h>
 
 void
@@ -23,6 +24,7 @@ runtime_init(Runtime* self)
 	self->crc      = crc32_sse_supported() ? crc32_sse : crc32;
 	self->iface    = NULL;
 	bufs_init(&self->bufs);
+	bus_init(&self->bus);
 	config_init(&self->config);
 	state_init(&self->state);
 	timezones_init(&self->timezones);
@@ -45,6 +47,7 @@ runtime_free(Runtime* self)
 	state_free(&self->state);
 	timezones_free(&self->timezones);
 	codec_cache_free(&self->cache_compression);
+	bus_free(&self->bus);
 	bufs_free(&self->bufs);
 	logger_close(&self->logger);
 	tls_lib_free();

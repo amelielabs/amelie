@@ -11,12 +11,10 @@
 //
 
 #include <amelie_runtime>
-#include <amelie_server>
 #include <amelie_heap>
 #include <amelie_transaction.h>
 #include <amelie_part.h>
 #include <amelie_catalog.h>
-#include <amelie_service.h>
 #include <amelie_wal.h>
 #include <amelie_storage.h>
 
@@ -31,7 +29,7 @@ storage_checkpoint(Storage* self)
 			continue;
 
 		uint64_t checkpoint = UINT64_MAX;
-		service_checkpoint(&self->service, rel->id, &checkpoint);
+		bus_checkpoint(&runtime()->bus, rel->id, &checkpoint);
 
 		if (checkpoint < min)
 			min = checkpoint;

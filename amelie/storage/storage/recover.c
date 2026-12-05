@@ -11,12 +11,10 @@
 //
 
 #include <amelie_runtime>
-#include <amelie_server>
 #include <amelie_heap>
 #include <amelie_transaction.h>
 #include <amelie_part.h>
 #include <amelie_catalog.h>
-#include <amelie_service.h>
 #include <amelie_wal.h>
 #include <amelie_storage.h>
 
@@ -37,11 +35,11 @@ recover_free(Recover* self)
 void
 recover_wait(Recover* self)
 {
-	auto service = &self->storage->service;
-	service_sync(service);
+	auto bus = &runtime()->bus;
+	bus_sync(bus);
 
 	// check for errors
-	uint64_t errors = atomic_u64_of(&service->errors);
+	uint64_t errors = atomic_u64_of(&bus->errors);
 	if (unlikely(errors))
 	{
 		if (self->panic)
@@ -54,8 +52,8 @@ recover_wait(Recover* self)
 void
 recover_next(Recover* self, Record* record)
 {
-	auto service = &self->storage->service;
-	auto db = catalog_find_db_by(&self->storage->catalog, &record->id, false);
+	auto bus = &runtime()->bus;
+	auto db  = catalog_find_db_by(&self->storage->catalog, &record->id, false);
 	if (! db)
 		return;
 
@@ -70,9 +68,9 @@ recover_next(Recover* self, Record* record)
 		recover_wait(self);
 
 		// execute (under amelie)
-		service_add(service, ACTION_RECORD, db->rel.id, NULL,
-		            record->size,
-		            record);
+		bus_add(bus, ACTION_RECORD, db->rel.id, NULL,
+		        record->size,
+		        record);
 
 		// sync
 		recover_wait(self);
@@ -87,9 +85,9 @@ recover_next(Recover* self, Record* record)
 		return;
 
 	// execute
-	service_add(service, ACTION_RECORD, db->rel.id, NULL,
-	            record->size,
-	            record);
+	bus_add(bus, ACTION_RECORD, db->rel.id, NULL,
+	        record->size,
+	        record);
 
 	// sync
 	self->processed++;
