@@ -49,7 +49,7 @@ syncer_init(Syncer* self, Storage* storage)
 void
 syncer_start(Syncer* self)
 {
-	if (! config()->wal_service)
+	if (! config()->wal_sync_bg)
 		return;
 
 	// prepare periodic interval

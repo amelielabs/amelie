@@ -51,7 +51,7 @@ config_prepare(Config* self)
 		{ "wal_sync_close",          OPT_BOOL,   OPT_C,                   &self->wal_sync_close,          NULL,             true                },
 		{ "wal_sync_write",          OPT_BOOL,   OPT_C,                   &self->wal_sync_write,          NULL,             false               },
 		{ "wal_sync_interval",       OPT_STRING, OPT_C,                   &self->wal_sync_interval,       "1 sec",          0                   },
-		{ "wal_service",             OPT_BOOL,   OPT_C,                   &self->wal_service,             NULL,             true                },
+		{ "wal_sync_bg",             OPT_BOOL,   OPT_C,                   &self->wal_sync_bg,             NULL,             true                },
 		{ "wal_size",                OPT_U32,    OPT_C,                   &self->wal_size,                NULL,             67108864            },
 		{ "wal_checkpoint",          OPT_U32,    OPT_C,                   &self->wal_checkpoint,          NULL,             100                 },
 		{ "wal_rewind",              OPT_BOOL,   OPT_C|OPT_E,             &self->wal_rewind,              NULL,             false               },

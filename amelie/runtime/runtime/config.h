@@ -35,7 +35,7 @@ struct Config
 	bool     wal_sync_close;
 	bool     wal_sync_write;
 	Str      wal_sync_interval;
-	bool     wal_service;
+	bool     wal_sync_bg;
 	uint32_t wal_size;
 	uint32_t wal_checkpoint;
 	bool     wal_rewind;

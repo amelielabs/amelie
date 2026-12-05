@@ -47,11 +47,11 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 	defer(wal_file_unpin_defer, prev);
 
 	// sync and close previous file
-	auto service = config()->wal_service;
+	auto bg = config()->wal_sync_bg;
 	auto close = true;
 	if (config()->wal_sync_close)
 	{
-		if (service) {
+		if (bg) {
 			context->sync_close = prev->id;
 			close = false;
 		} else {
@@ -64,7 +64,7 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 	// sync new file
 	if (config()->wal_sync_create)
 	{
-		if (service) {
+		if (bg) {
 			context->sync = id;
 		} else
 		{

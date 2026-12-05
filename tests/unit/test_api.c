@@ -36,7 +36,7 @@ test_api_open(void* arg)
 		"--wal_sync_create=false",
 		"--wal_sync_close=false",
 		"--wal_sync_write=false",
-		"--wal_service=false",
+		"--wal_sync_bg=false",
 		"--storage_sync=false",
 		"--compute=1",
 		"--listen=[]"

@@ -131,7 +131,7 @@ dst_open(Dst* self)
 		"--wal_sync_create=false",
 		"--wal_sync_close=false",
 		"--wal_sync_write=false",
-		"--wal_service=false",
+		"--wal_sync_bg=false",
 		"--storage_sync=false"
 	};
 	int rc = runtime_start(&self->runtime, main_runtime, NULL, argc, argv);
