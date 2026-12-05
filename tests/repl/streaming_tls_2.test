@@ -10035,12 +10035,16 @@ insert into test values ( 9998 );
 insert into test values ( 9999 );
 
 # test: wait replica 1 sync
+alter database amelie set limit compute 4;
+
 watch show('replica', "00000000-0000-0000-0000-000000000002").lsn = show('state').lsn;
+show repl;
 
 # test: wait replica 2 sync
 watch show('replica', "00000000-0000-0000-0000-000000000003").lsn = show('state').lsn;
-
 show repl;
+
+alter database amelie unset limit compute;
 
 select show('state').lsn;
 select count(*) from test;

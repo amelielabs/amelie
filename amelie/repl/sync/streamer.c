@@ -22,8 +22,7 @@ streamer_collect(Streamer* self)
 	auto size = config()->repl_readahead;
 	for (;;)
 	{
-		auto lsn_max = state_lsn();
-		auto buf = wal_cursor_readahead(&self->wal_cursor, size, &self->lsn, lsn_max);
+		auto buf = wal_cursor_readahead(&self->wal_cursor, size, &self->lsn);
 		if (buf)
 			return buf;
 

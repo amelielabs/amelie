@@ -10023,7 +10023,29 @@ insert into test values ( 9997 );
 insert into test values ( 9998 );
 insert into test values ( 9999 );
 # test: wait replica 1 sync
+alter database amelie set limit compute 4;
 watch show('replica', "00000000-0000-0000-0000-000000000002").lsn = show('state').lsn;
+show repl;
+
+repl
+────
+{
+  "role": "primary",
+  "primary": null,
+  "replicas": [{
+    "id": "00000000-0000-0000-0000-000000000002",
+    "uri": "amelies://127.0.0.1:3482",
+    "connected": true,
+    "lsn": 10002,
+    "lag": 0
+  }, {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "uri": "amelies://127.0.0.1:3484",
+    "connected": true,
+    "lsn": 10002,
+    "lag": 0
+  }]
+}
 # test: wait replica 2 sync
 watch show('replica', "00000000-0000-0000-0000-000000000003").lsn = show('state').lsn;
 show repl;
@@ -10037,21 +10059,22 @@ repl
     "id": "00000000-0000-0000-0000-000000000002",
     "uri": "amelies://127.0.0.1:3482",
     "connected": true,
-    "lsn": 10001,
+    "lsn": 10002,
     "lag": 0
   }, {
     "id": "00000000-0000-0000-0000-000000000003",
     "uri": "amelies://127.0.0.1:3484",
     "connected": true,
-    "lsn": 10001,
+    "lsn": 10002,
     "lag": 0
   }]
 }
+alter database amelie unset limit compute;
 select show('state').lsn;
 
 lsn
 ───
-10001
+10003
 select count(*) from test;
 
 count
@@ -10072,7 +10095,7 @@ select show('state').lsn;
 
 lsn
 ───
-10001
+10003
 select count(*) from test;
 
 count
@@ -10093,7 +10116,7 @@ select show('state').lsn;
 
 lsn
 ───
-10001
+10003
 select count(*) from test;
 
 count

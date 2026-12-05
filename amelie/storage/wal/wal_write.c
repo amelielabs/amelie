@@ -153,5 +153,7 @@ wal_write(Wal* self, WalContext* context)
 	state_lsn_set(context->lsn);
 
 	// notify subscribers
+	spinlock_lock(&self->lock);
 	wal_subscribe_notify(self, context->lsn);
+	spinlock_unlock(&self->lock);
 }

@@ -150,9 +150,7 @@ wal_cursor_next(WalCursor* self)
 }
 
 Buf*
-wal_cursor_readahead(WalCursor* self, int size,
-                     uint64_t*  lsn,
-                     uint64_t   lsn_max)
+wal_cursor_readahead(WalCursor* self, int size, uint64_t* lsn)
 {
 	auto buf = buf_create();
 	errdefer_buf(buf);
@@ -166,8 +164,6 @@ wal_cursor_readahead(WalCursor* self, int size,
 		auto record = (Record*)(buf->start + offset);
 		*lsn = record->lsn;
 		collected += record->size;
-		if (record->lsn == lsn_max)
-			break;
 	}
 
 	if (buf_empty(buf))
