@@ -38,6 +38,18 @@ atomic_u32_set(atomic_u32* self, uint32_t value)
 	return __sync_lock_test_and_set(self, value);
 }
 
+static inline uint32_t
+atomic_u32_or(atomic_u32* self, uint32_t value)
+{
+	return __sync_fetch_and_or(self, value);
+}
+
+static inline uint32_t
+atomic_u32_and(atomic_u32* self, uint32_t value)
+{
+	return __sync_fetch_and_and(self, value);
+}
+
 static inline uint64_t
 atomic_u64_of(atomic_u64* self)
 {

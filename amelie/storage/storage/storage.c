@@ -255,3 +255,37 @@ storage_state(Storage* self, Buf* buf)
 
 	encode_obj_end(buf);
 }
+
+hot void
+storage_write(Storage* self, struct iovec* iov, int iov_count)
+{
+	WalContext context =
+	{
+		.recover    = false,
+		.iov        = iov,
+		.iov_count  = iov_count,
+		.lsn        = 0,
+		.flags      = 0
+	};
+	wal_write(&self->wal, &context);
+
+	// schedule sync and checkpoint
+	service_request(&self->service, context.flags);
+}
+
+void
+storage_write_recover(Storage* self, struct iovec* iov, int iov_count, uint64_t lsn)
+{
+	WalContext context =
+	{
+		.recover    = true,
+		.iov        = iov,
+		.iov_count  = iov_count,
+		.lsn        = lsn,
+		.flags      = 0
+	};
+	wal_write(&self->wal, &context);
+
+	// schedule sync and checkpoint
+	service_request(&self->service, context.flags);
+}

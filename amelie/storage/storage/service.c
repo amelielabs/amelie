@@ -19,6 +19,27 @@
 #include <amelie_storage.h>
 
 static void
+service_sync_job(intptr_t* argv)
+{
+	auto service = (Service*)argv[0];
+	auto id      = (uint64_t)argv[1];
+	auto close   = (bool)argv[2];
+	auto file = wal_find(&service->storage->wal, id, false);
+	if (! file)
+		return;
+	defer(wal_file_unpin_defer, file);
+	wal_file_sync(file);
+	if (close)
+		wal_file_close(file);
+}
+
+static void
+service_sync(Service* self, uint64_t id, bool close)
+{
+	run(service_sync_job, 3, self, id, close);
+}
+
+static void
 service_main(void* arg)
 {
 	Service* self = arg;
@@ -28,20 +49,44 @@ service_main(void* arg)
 	for (;;)
 	{
 		coroutine_sleep(self->interval_us);
+
+		auto flags = atomic_u32_of(&self->flags);
+		if (flags)
+		{
+			// sync previous wal file
+			if (flags & WAL_SYNC_CLOSE)
+				service_sync(self, UINT64_MAX - 1, true);
+
+			// sync new wal file
+			if (flags & WAL_SYNC)
+			{
+				lsn_last = state_lsn();
+				service_sync(self, UINT64_MAX, false);
+			}
+
+			service_unset(self, flags);
+			if (flags & WAL_SYNC)
+				continue;
+		}
+
+		// sync current file (periodic)
 		auto lsn = state_lsn();
-		if (lsn == lsn_last)
-			continue;
-		storage_sync(self->storage, UINT64_MAX, false);
-		lsn_last = lsn;
+		if (lsn != lsn_last)
+		{
+			service_sync(self, UINT64_MAX, false);
+			lsn_last = lsn;
+		}
 	}
 }
 
 void
 service_init(Service* self, Storage* storage)
 {
+	self->flags        =  0;
 	self->interval_us  =  0;
 	self->coroutine_id = -1;
 	self->storage      = storage;
+	msg_init(&self->checkpoint, MSG_CHECKPOINT);
 }
 
 void
@@ -74,4 +119,28 @@ service_stop(Service* self)
 		self->coroutine_id = -1;
 		coroutine_sleep(0);
 	}
+}
+
+void
+service_checkpoint(Service* self)
+{
+	// take system exclusive lock
+	Lock lock_system;
+	lock_init(&lock_system);
+	lock(&lock_system, &runtime()->system, LOCK_EXCLUSIVE);
+
+	// take storage shared lock
+	Lock lock_storage;
+	lock_init(&lock_storage);
+	lock(&lock_storage, &runtime()->storage, LOCK_SHARED);
+
+	error_catch (
+		storage_checkpoint(self->storage)
+	);
+
+	unlock(&lock_system);
+	unlock(&lock_storage);
+
+	// done
+	service_unset(self, WAL_CHECKPOINT);
 }

@@ -29,3 +29,5 @@ void storage_free(Storage*);
 void storage_start(Storage*, bool);
 void storage_stop(Storage*);
 void storage_state(Storage*, Buf*);
+void storage_write(Storage*, struct iovec*, int);
+void storage_write_recover(Storage*, struct iovec*, int, uint64_t);

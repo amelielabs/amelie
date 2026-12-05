@@ -17,7 +17,6 @@
 // storage
 #include "storage/eval.h"
 #include "storage/storage.h"
-#include "storage/storage_op.h"
 #include "storage/storage_checkpoint.h"
 #include "storage/storage_open.h"
 

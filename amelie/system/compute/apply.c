@@ -72,9 +72,8 @@ apply_execute(Apply* self, Action* action)
 		auto db = db_of(rel);
 		if (db->compute != am_task)
 			return;
-		storage_checkpoint_db(storage, db);
 		auto lsn = *(uint64_t**)action->data;
-		*lsn = db->checkpoints.current->id;
+		*lsn = storage_checkpoint_db(storage, db);
 		return;
 	}
 	auto record = (Record*)action->data;

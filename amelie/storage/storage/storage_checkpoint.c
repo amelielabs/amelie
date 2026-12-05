@@ -34,10 +34,6 @@ storage_checkpoint(Storage* self)
 		if (checkpoint < min)
 			min = checkpoint;
 	}
-	if (min == UINT64_MAX)
-		return;
-
-	// todo: requires global checkpoint lock
 
 	// remove database directories
 	int removed = 0;
@@ -69,12 +65,12 @@ storage_checkpoint(Storage* self)
 	wal_gc(&self->wal, min);
 }
 
-void
+uint64_t
 storage_checkpoint_db(Storage* self, Db* db)
 {
 	unused(self);
 	if (! db->dirty)
-		return;
+		return UINT64_MAX;
 
 	// take exclusive db lock to serialize client access
 	Lock l;
@@ -98,6 +94,7 @@ storage_checkpoint_db(Storage* self, Db* db)
 		checkpoints_add(&db->checkpoints, cp.lsn);
 
 	db_dirty(db, false);
+	return db->checkpoints.current->id;
 }
 
 void

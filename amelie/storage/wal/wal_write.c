@@ -51,7 +51,7 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 	if (config()->wal_sync_close)
 	{
 		if (bg) {
-			context->sync_close = prev->id;
+			context->flags |= WAL_SYNC_CLOSE;
 			close = false;
 		} else {
 			wal_file_sync(prev);
@@ -64,7 +64,7 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 	if (config()->wal_sync_create)
 	{
 		if (bg) {
-			context->sync = id;
+			context->flags |= WAL_SYNC;
 		} else
 		{
 			wal_file_sync(file);
@@ -74,7 +74,7 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 
 	// schedule checkpoint on reaching files threshold
 	if (count >= (int)config()->wal_checkpoint)
-		context->checkpoint = true;
+		context->flags |= WAL_CHECKPOINT;
 }
 
 hot static inline void

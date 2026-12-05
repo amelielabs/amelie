@@ -141,6 +141,21 @@ wal_find(Wal* self, uint64_t lsn, bool next_after)
 		match = self->current;
 		assert(match);
 		break;
+	case UINT64_MAX - 1:
+	{
+		// max (last)
+		WalFile* last = NULL;
+		match = self->files;
+		while (match)
+		{
+			if (match == self->current)
+				break;
+			last  = match;
+			match = match->next;
+		}
+		match = last;
+		break;
+	}
 	default:
 	{
 		// find max file.id <= lsn < file_next.id

@@ -222,7 +222,6 @@ set(AMELIE_SOURCES_STORAGE
     ${AMELIE_ROOT}/storage/wal/wal_subscribe.c
     ${AMELIE_ROOT}/storage/storage/service.c
     ${AMELIE_ROOT}/storage/storage/storage.c
-    ${AMELIE_ROOT}/storage/storage/storage_op.c
     ${AMELIE_ROOT}/storage/storage/storage_checkpoint.c
     ${AMELIE_ROOT}/storage/storage/storage_open.c
     ${AMELIE_ROOT}/storage/storage/recover.c

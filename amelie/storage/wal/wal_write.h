@@ -13,15 +13,20 @@
 
 typedef struct WalContext WalContext;
 
+enum
+{
+	WAL_SYNC       = 1ul << 0,
+	WAL_SYNC_CLOSE = 1ul << 1,
+	WAL_CHECKPOINT = 1ul << 2
+};
+
 struct WalContext
 {
 	bool          recover;
 	struct iovec* iov;
 	int           iov_count;
 	uint64_t      lsn;
-	uint64_t      sync;
-	uint64_t      sync_close;
-	bool          checkpoint;
+	uint32_t      flags;
 };
 
 void wal_write(Wal*, WalContext*);

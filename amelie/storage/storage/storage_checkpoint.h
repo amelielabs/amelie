@@ -11,6 +11,6 @@
 // AGPL-3.0 Licensed.
 //
 
-void storage_checkpoint(Storage*);
-void storage_checkpoint_db(Storage*, Db*);
-void storage_checkpoint_catalog(Storage*);
+void     storage_checkpoint(Storage*);
+uint64_t storage_checkpoint_db(Storage*, Db*);
+void     storage_checkpoint_catalog(Storage*);
