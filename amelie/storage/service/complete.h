@@ -40,5 +40,7 @@ complete_signal(Complete* self)
 static inline void
 complete_wait(Complete* self)
 {
+	cancel_pause();
 	event_wait(&self->event, -1);
+	cancel_resume();
 }

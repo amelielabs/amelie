@@ -295,7 +295,7 @@ system_start(System* self, bool bootstrap)
 
 	// start computes
 	computes_start(&self->computes, &compute_if, self,
-	                config()->compute);
+	               config()->compute);
 
 	// start commit worker
 	commit_start(&self->commit);
@@ -327,6 +327,9 @@ system_stop(System* self)
 
 	// stop replication
 	repl_stop(&self->repl);
+
+	// wait for compute sync
+	service_sync(&self->storage.service);
 
 	// stop computes
 	computes_stop(&self->computes);

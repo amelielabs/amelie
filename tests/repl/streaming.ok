@@ -10235,9 +10235,7 @@ state
   "directory": "./_output/E0",
   "uuid": "00000000-0000-0000-0000-000000000001",
   "compute": 1,
-  "lsn": 10016,
-  "psn": 4,
-  "checkpoint": 1
+  "lsn": 10016
 }
 watch show('replica', "00000000-0000-0000-0000-000000000002").lsn = show('state').lsn;
 show repl;
