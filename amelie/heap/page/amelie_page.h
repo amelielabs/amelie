@@ -11,6 +11,10 @@
 // AGPL-3.0 Licensed.
 //
 
+// compression
+#include "page/encoder.h"
+#include "page/basefile.h"
+
 // retention
 #include "page/retention.h"
 
@@ -18,10 +22,6 @@
 #include "page/page.h"
 #include "page/page_mgr.h"
 #include "page/pages.h"
-
-// compression
-#include "page/encoder.h"
-#include "page/basefile.h"
 
 // checkpoint
 #include "page/checkpoint.h"

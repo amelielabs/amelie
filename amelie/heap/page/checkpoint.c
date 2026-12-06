@@ -74,14 +74,14 @@ checkpoint_create(Checkpoint* self)
 	defer(file_close, &file);
 	file_open_as(&file, path, O_CREAT|O_WRONLY, 0644);
 
-	uint64_t offset = 0;
+	uint32_t offset = 0;
 	auto page_mgr = self->page_mgr;
 	for (auto i = 0; i < page_mgr->count; i++)
 	{
 		auto page = page_mgr_at(page_mgr, i);
 		if (page->free)
 			continue;
-		offset = page_save(page, &file, offset);
+		offset = page_save(page, &file, self->lsn, offset);
 	}
 
 	// sync
@@ -95,6 +95,16 @@ checkpoint_create(Checkpoint* self)
 static void
 checkpoint_abort(Checkpoint* self)
 {
+	// invalidate all pages on checkpoint error
+	auto page_mgr = self->page_mgr;
+	for (auto i = 0; i < page_mgr->count; i++)
+	{
+		auto page = page_mgr_at(page_mgr, i);
+		if (page->free)
+			continue;
+		page->dirty = true;
+	}
+
 	fs_unlink_if_exists("{s}/{u64}.sql", self->path, self->lsn);
 	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);
 }

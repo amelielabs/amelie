@@ -83,9 +83,10 @@ storage_checkpoint_db(Storage* self, Db* db)
 	// prepare schema
 	auto schema = buf_create();
 	defer_buf(schema);
+
 	describe_catalog(&db->catalog, schema);
 
-	// create new checkpoint
+	// create new checkpoint (kept dirty on error)
 	Checkpoint cp;
 	checkpoint_init(&cp);
 	defer(checkpoint_free, &cp);

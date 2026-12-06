@@ -40,7 +40,10 @@ struct Page
 	uint32_t size_compressed;
 	uint32_t position;
 	uint32_t position_last;
-	uint8_t  padding[12];
+
+	// location
+	uint64_t file;
+	uint32_t file_offset;
 	uint8_t  data[];
 } packed;
 
@@ -56,5 +59,5 @@ page_end(Page* self)
 	return (uintptr_t)self + self->position;
 }
 
-uint64_t page_save(Page*, File*, uint64_t);
+uint64_t page_save(Page*, File*, uint64_t, uint32_t);
 uint64_t page_load(Page*, File*, uint64_t);

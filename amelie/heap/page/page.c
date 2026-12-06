@@ -15,7 +15,7 @@
 #include <amelie_page.h>
 
 uint64_t
-page_save(Page* self, File* file, uint64_t offset)
+page_save(Page* self, File* file, uint64_t file_id, uint32_t file_offset)
 {
 	// prepare encoder
 	Encoder ec;
@@ -23,36 +23,33 @@ page_save(Page* self, File* file, uint64_t offset)
 	defer(encoder_free, &ec);
 	encoder_open(&ec, &config()->storage_compression);
 
-	Page header;
-	memcpy(&header, self, sizeof(Page));
-
-	// write header (incomplete)
-	auto start = offset;
-	file_pwrite(file, &header, sizeof(header), offset);
-	offset += sizeof(header);
-
-	// compress page
+	// compress
 	auto page_data = self->data;
 	auto page_size = self->position - sizeof(Page);
 	encoder_add(&ec, page_data, page_size);
 	encoder_encode(&ec);
 	auto iov = encoder_iov(&ec);
 
-	// write page
+	// set header
+	self->dirty           = false;
+	self->file            = file_id;
+	self->file_offset     = file_offset;
+	self->compression     = encoder_compression(&ec);
+	self->size_compressed = iov->iov_len;
+	if (config()->storage_crc)
+		self->crc_data = encoder_iov_crc(&ec);
+	self->crc = runtime()->crc(0, &self->crc_data, sizeof(Page) - sizeof(uint32_t));
+
+	// write header
+	file_pwrite(file, self, sizeof(Page), file_offset);
+	file_offset += sizeof(Page);
+
+	// write data
 	page_data = iov->iov_base;
 	page_size = iov->iov_len;
-	file_pwrite(file, page_data, page_size, offset);
-	offset += page_size;
-
-	// update header
-	header.compression     = encoder_compression(&ec);
-	header.size_compressed = iov->iov_len;
-	if (config()->storage_crc)
-		header.crc_data = encoder_iov_crc(&ec);
-	header.crc = runtime()->crc(0, &header.crc_data, sizeof(header) - sizeof(uint32_t));
-	file_pwrite(file, &header, sizeof(header), start);
-
-	return offset;
+	file_pwrite(file, page_data, page_size, file_offset);
+	file_offset += page_size;
+	return file_offset;
 }
 
 uint64_t
