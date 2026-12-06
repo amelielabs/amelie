@@ -18,6 +18,7 @@ void
 checkpoint_init(Checkpoint* self)
 {
 	self->lsn      = 0;
+	self->is_full  = false;
 	self->path     = NULL;
 	self->id       = NULL;
 	self->schema   = NULL;
@@ -31,9 +32,10 @@ checkpoint_free(Checkpoint* self)
 }
 
 void
-checkpoint_prepare(Checkpoint* self, PageMgr* page_mgr, Uuid* id, Buf* schema)
+checkpoint_prepare(Checkpoint* self, PageMgr* page_mgr, Uuid* id, Buf* schema, bool full)
 {
 	self->lsn      = state_lsn();
+	self->is_full  = full;
 	self->path     = NULL;
 	self->id       = id;
 	self->schema   = schema;
@@ -62,6 +64,19 @@ checkpoint_create_schema(Checkpoint* self)
 }
 
 static void
+checkpoint_set_dirty(Checkpoint* self)
+{
+	auto page_mgr = self->page_mgr;
+	for (auto i = 0; i < page_mgr->count; i++)
+	{
+		auto page = page_mgr_at(page_mgr, i);
+		if (page->free)
+			continue;
+		page->dirty = true;
+	}
+}
+
+static void
 checkpoint_create(Checkpoint* self)
 {
 	// create /storage/<uuid>/<lsn>.incomplete
@@ -81,6 +96,11 @@ checkpoint_create(Checkpoint* self)
 		auto page = page_mgr_at(page_mgr, i);
 		if (page->free)
 			continue;
+
+		// mark page as dirty on full checkpoint
+		if (self->is_full)
+			page->dirty = true;
+
 		offset = page_save(page, &file, self->lsn, offset);
 	}
 
@@ -88,22 +108,19 @@ checkpoint_create(Checkpoint* self)
 	if (config()->storage_sync)
 		file_sync(&file);
 
+	// create /storage/<uuid>/<lsn>
+	// create /storage/<uuid>/<lsn>[.full]
+
 	// rename as completed
-	fs_rename(path, "{s}/{u64}", self->path, self->lsn);
+	fs_rename(path, "{s}/{u64}{s}", self->path, self->lsn,
+	          self->is_full ? ".full" : "");
 }
 
 static void
 checkpoint_abort(Checkpoint* self)
 {
 	// invalidate all pages on checkpoint error
-	auto page_mgr = self->page_mgr;
-	for (auto i = 0; i < page_mgr->count; i++)
-	{
-		auto page = page_mgr_at(page_mgr, i);
-		if (page->free)
-			continue;
-		page->dirty = true;
-	}
+	checkpoint_set_dirty(self);
 
 	fs_unlink_if_exists("{s}/{u64}.sql", self->path, self->lsn);
 	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);

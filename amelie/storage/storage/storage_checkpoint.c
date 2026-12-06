@@ -90,9 +90,9 @@ storage_checkpoint_db(Storage* self, Db* db)
 	Checkpoint cp;
 	checkpoint_init(&cp);
 	defer(checkpoint_free, &cp);
-	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema);
+	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, true);
 	if (checkpoint(&cp))
-		checkpoints_add(&db->checkpoints, cp.lsn);
+		checkpoints_add(&db->checkpoints, cp.lsn, true);
 
 	db_dirty(db, false);
 	return db->checkpoints.current->id;

@@ -15,11 +15,12 @@
 #include <amelie_page.h>
 
 static inline CheckpointsRef*
-checkpoints_ref_allocate(uint64_t id)
+checkpoints_ref_allocate(uint64_t id, bool full)
 {
 	auto self = (CheckpointsRef*)am_malloc(sizeof(CheckpointsRef));
-	self->id   = id;
-	self->refs = 0;
+	self->id      = id;
+	self->is_full = full;
+	self->refs    = 0;
 	list_init(&self->link);
 	return self;
 }
@@ -50,10 +51,15 @@ checkpoints_free(Checkpoints* self)
 }
 
 static inline int
-checkpoint_id_of(const char* name, uint64_t* lsn,  bool* incomplete)
+checkpoint_id_of(const char* name, uint64_t* lsn,
+                 bool* incomplete,
+                 bool* full)
 {
 	// <lsn>[.incomplete]
-	*lsn = 0;
+	// <lsn>[.full]
+	*incomplete = false;
+	*full       = false;
+	*lsn        = 0;
 	while (*name && *name != '.')
 	{
 		if (unlikely(! isdigit(*name)))
@@ -63,11 +69,11 @@ checkpoint_id_of(const char* name, uint64_t* lsn,  bool* incomplete)
 		name++;
 	}
 	if (! *name)
-	{
-		*incomplete = false;
 		return 0;
-	}
 	*incomplete = !strcmp(name, ".incomplete");
+	if (*incomplete)
+		return 0;
+	*full = !strcmp(name, ".full");
 	if (*incomplete)
 		return 0;
 	return -1;
@@ -100,8 +106,9 @@ checkpoints_open(Checkpoints* self)
 		if (entry->d_name[0] == '.')
 			continue;
 		bool incomplete = false;
+		bool full = false;
 		uint64_t lsn;
-		if (checkpoint_id_of(entry->d_name, &lsn, &incomplete) == -1)
+		if (checkpoint_id_of(entry->d_name, &lsn, &incomplete, &full) == -1)
 			continue;
 
 		// remove incomplete checkpoint
@@ -114,7 +121,7 @@ checkpoints_open(Checkpoints* self)
 			continue;
 		}
 
-		checkpoints_add(self, lsn);
+		checkpoints_add(self, lsn, full);
 	}
 }
 
@@ -126,9 +133,9 @@ checkpoints_gc(Checkpoints* self)
 }
 
 void
-checkpoints_add(Checkpoints* self, uint64_t lsn)
+checkpoints_add(Checkpoints* self, uint64_t lsn, bool full)
 {
-	auto ref = checkpoints_ref_allocate(lsn);
+	auto ref = checkpoints_ref_allocate(lsn, full);
 
 	list_append(&self->list, &ref->link);
 	self->list_count++;

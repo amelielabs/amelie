@@ -16,6 +16,7 @@ typedef struct Checkpoint Checkpoint;
 struct Checkpoint
 {
 	uint64_t lsn;
+	bool     is_full;
 	char*    path;
 	Uuid*    id;
 	Buf*     schema;
@@ -24,5 +25,5 @@ struct Checkpoint
 
 void checkpoint_init(Checkpoint*);
 void checkpoint_free(Checkpoint*);
-void checkpoint_prepare(Checkpoint*, PageMgr*, Uuid*, Buf*);
+void checkpoint_prepare(Checkpoint*, PageMgr*, Uuid*, Buf*, bool);
 bool checkpoint(Checkpoint*);
