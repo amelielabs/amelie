@@ -65,8 +65,11 @@ storage_open_db(Db* db)
 	char uuid[UUID_SZ];
 	char path[PATH_MAX];
 	uuid_get(&db->config->id, uuid, sizeof(uuid));
-	format(path, sizeof(path), "{s}/storage/{s}/{u64}", state_directory(),
-	       uuid, db->checkpoints.current->id);
+
+	auto current = db->checkpoints.current;
+	format(path, sizeof(path), "{s}/storage/{s}/{u64}{s}", state_directory(),
+	       uuid, current->id,
+	       current->is_full ? ".full" : "");
 
 	// read pages
 	File file;

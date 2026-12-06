@@ -83,16 +83,20 @@ storage_checkpoint_db(Storage* self, Db* db)
 	// prepare schema
 	auto schema = buf_create();
 	defer_buf(schema);
-
 	describe_catalog(&db->catalog, schema);
+
+	auto full = true;
+	if (! db->checkpoints.current)
+		full = true;
 
 	// create new checkpoint (kept dirty on error)
 	Checkpoint cp;
 	checkpoint_init(&cp);
 	defer(checkpoint_free, &cp);
-	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, true);
+	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, full);
 	if (checkpoint(&cp))
-		checkpoints_add(&db->checkpoints, cp.lsn, true);
+		checkpoints_add(&db->checkpoints, cp.lsn, full);
+	checkpoints_gc(&db->checkpoints);
 
 	db_dirty(db, false);
 	return db->checkpoints.current->id;

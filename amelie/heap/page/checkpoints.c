@@ -74,7 +74,7 @@ checkpoint_id_of(const char* name, uint64_t* lsn,
 	if (*incomplete)
 		return 0;
 	*full = !strcmp(name, ".full");
-	if (*incomplete)
+	if (*full)
 		return 0;
 	return -1;
 }
@@ -128,8 +128,48 @@ checkpoints_open(Checkpoints* self)
 void
 checkpoints_gc(Checkpoints* self)
 {
-	(void)self;
-	// todo: remove all files which has no alive page references
+	// file last full checkpoint
+	CheckpointsRef* full = NULL;
+	list_foreach(&self->list)
+	{
+		auto cp = list_at(CheckpointsRef, link);
+		if (cp->is_full)
+		{
+			if (! full)
+				full = cp;
+			else
+				if (cp->id > full->id)
+					full = cp;
+		}
+	}
+	if (! full)
+		return;
+
+	// remove all checkpoints before last full
+	char uuid[UUID_SZ];
+	char path[PATH_MAX];
+	uuid_get(&self->id, uuid, sizeof(uuid));
+	format(path, sizeof(path), "{s}/storage/{s}",
+	       state_directory(), uuid);
+
+	list_foreach_safe(&self->list)
+	{
+		auto cp = list_at(CheckpointsRef, link);
+		if (cp->id >= full->id)
+			continue;
+
+		assert(cp != self->current);
+		error_catch
+		(
+			fs_unlink("{s}/{u64}{s}", path,
+			          cp->id,
+			          cp->is_full ? ".full" : "");
+			fs_unlink("{s}/{u64}.sql", path, cp->id);
+		);
+		list_unlink(&cp->link);
+		self->list_count--;
+		checkpoints_ref_free(cp);
+	}
 }
 
 void
