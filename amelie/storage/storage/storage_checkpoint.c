@@ -46,7 +46,7 @@ storage_checkpoint(Storage* self)
 		Uuid id = gc->config->id;
 		db_cleanup(gc);
 		error_catch (
-			checkpoints_cleanup(&id);
+			checkpoints_drop(&id);
 		);
 		removed++;
 	}
@@ -85,8 +85,11 @@ storage_checkpoint_db(Storage* self, Db* db)
 	defer_buf(schema);
 	describe_catalog(&db->catalog, schema);
 
-	auto full = true;
+	// incremental or full checkpoint
+	auto full = false;
 	if (! db->checkpoints.current)
+		full = true;
+	if (db->checkpoints.list_count >= (int)config()->checkpoint_full)
 		full = true;
 
 	// create new checkpoint (kept dirty on error)

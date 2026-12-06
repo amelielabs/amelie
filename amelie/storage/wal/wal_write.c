@@ -73,7 +73,7 @@ wal_create(Wal* self, WalContext* context, uint64_t id)
 	}
 
 	// schedule checkpoint on reaching files threshold
-	if (count >= (int)config()->wal_checkpoint)
+	if (count >= (int)config()->checkpoint)
 		context->flags |= WAL_CHECKPOINT;
 }
 

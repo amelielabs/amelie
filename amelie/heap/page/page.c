@@ -17,6 +17,21 @@
 uint64_t
 page_save(Page* self, File* file, uint64_t file_id, uint32_t file_offset)
 {
+	if (! self->dirty)
+	{
+		// reference
+
+		// write page header only as a reference to the
+		// page from previous file
+		Page header = *self;
+		header.reference = true;
+		header.crc = runtime()->crc(0, &header.crc_data, sizeof(Page) - sizeof(uint32_t));
+
+		file_pwrite(file, &header, sizeof(Page), file_offset);
+		file_offset += sizeof(Page);
+		return file_offset;
+	}
+
 	// prepare encoder
 	Encoder ec;
 	encoder_init(&ec);
@@ -66,6 +81,10 @@ page_load(Page* self, File* file, uint64_t offset)
 		error("storage: file '{str}' header crc mismatch", &file->path);
 
 	memcpy(self, &header, sizeof(header));
+
+	// page is a reference to page from other file
+	if (self->reference)
+		return offset;
 
 	// prepare encoder
 	Encoder ec;

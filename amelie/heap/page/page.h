@@ -32,8 +32,11 @@ struct Page
 	uint32_t id_column;
 	uint8_t  type;
 	uint8_t  compression;
-	uint8_t  dirty;
-	uint8_t  free;
+	uint8_t  dirty: 1;
+	uint8_t  free: 1;
+	uint8_t  reference: 1;
+	uint8_t  unused: 5;
+	uint8_t  padding;
 
 	// usage
 	uint32_t size;

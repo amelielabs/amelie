@@ -33,7 +33,7 @@ config_free(Config* self)
 void
 config_prepare(Config* self)
 {
-	OptsDef defs[28] =
+	OptsDef defs[29] =
 	{
 		{ "version",                 OPT_STRING, OPT_C,                   &self->version,                 AMELIE_VERSION,   0                   },
 		{ "uuid",                    OPT_UUID,   OPT_C,                   &self->uuid,                    NULL,             0                   },
@@ -54,13 +54,14 @@ config_prepare(Config* self)
 		{ "wal_sync_interval",       OPT_STRING, OPT_C,                   &self->wal_sync_interval,       "1 sec",          0                   },
 		{ "wal_sync_bg",             OPT_BOOL,   OPT_C,                   &self->wal_sync_bg,             NULL,             true                },
 		{ "wal_size",                OPT_U32,    OPT_C,                   &self->wal_size,                NULL,             67108864            },
-		{ "wal_checkpoint",          OPT_U32,    OPT_C,                   &self->wal_checkpoint,          NULL,             100                 },
 		{ "wal_rewind",              OPT_BOOL,   OPT_C|OPT_E,             &self->wal_rewind,              NULL,             false               },
 		{ "wal_rewind_pos",          OPT_U64,    OPT_C|OPT_E,             &self->wal_rewind_pos,          NULL,             0                   },
 		// storage
 		{ "storage_crc",             OPT_BOOL,   OPT_C,                   &self->storage_crc,             NULL,             true                },
 		{ "storage_compression",     OPT_STRING, OPT_C,                   &self->storage_compression,     "zstd",           0                   },
 		{ "storage_sync",            OPT_BOOL,   OPT_C,                   &self->storage_sync,            NULL,             true                },
+		{ "checkpoint",              OPT_U32,    OPT_C,                   &self->checkpoint,              NULL,             10                  },
+		{ "checkpoint_full",         OPT_U32,    OPT_C,                   &self->checkpoint_full,         NULL,             10                  },
 		// compute
 		{ "compute",                 OPT_U32,    OPT_C|OPT_Z,             &self->compute,                 NULL,             1                   },
 		// replication
@@ -70,7 +71,7 @@ config_prepare(Config* self)
 		{ "recv",                    OPT_U32,    OPT_C,                   &self->recv,                    NULL,             1 * 1024 * 1024     },
 		{ "listen",                  OPT_JSON,   OPT_C|OPT_H,             &self->listen,                  NULL,             0                   },
 	};
-	opts_define(&self->opts, defs, 28);
+	opts_define(&self->opts, defs, 29);
 }
 
 void

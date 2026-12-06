@@ -37,7 +37,6 @@ struct Config
 	Str      wal_sync_interval;
 	bool     wal_sync_bg;
 	uint32_t wal_size;
-	uint32_t wal_checkpoint;
 	bool     wal_rewind;
 	uint64_t wal_rewind_pos;
 
@@ -45,6 +44,8 @@ struct Config
 	bool     storage_crc;
 	Str      storage_compression;
 	bool     storage_sync;
+	uint32_t checkpoint;
+	uint32_t checkpoint_full;
 
 	// compute
 	uint32_t compute;

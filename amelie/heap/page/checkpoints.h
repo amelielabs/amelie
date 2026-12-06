@@ -17,8 +17,8 @@ typedef struct Checkpoints    Checkpoints;
 struct CheckpointsRef
 {
 	uint64_t id;
-	bool     is_full;
-	int      refs;
+	bool     full;
+	File     file;
 	List     link;
 };
 
@@ -33,7 +33,11 @@ struct Checkpoints
 void checkpoints_init(Checkpoints*, Uuid*);
 void checkpoints_free(Checkpoints*);
 void checkpoints_open(Checkpoints*);
+void checkpoints_close(Checkpoints*);
 void checkpoints_gc(Checkpoints*);
-void checkpoints_add(Checkpoints*, uint64_t, bool);
+void checkpoints_drop(Uuid*);
 void checkpoints_backup(Checkpoints*, char*);
-void checkpoints_cleanup(Uuid*);
+CheckpointsRef*
+checkpoints_add(Checkpoints*, uint64_t, bool);
+CheckpointsRef*
+checkpoints_find(Checkpoints*, uint64_t);

@@ -61,27 +61,26 @@ storage_open_schema(Storage* self, Db* db)
 static void
 storage_open_db(Db* db)
 {
-	// open last checkpoint
-	char uuid[UUID_SZ];
-	char path[PATH_MAX];
-	uuid_get(&db->config->id, uuid, sizeof(uuid));
-
-	auto current = db->checkpoints.current;
-	format(path, sizeof(path), "{s}/storage/{s}/{u64}{s}", state_directory(),
-	       uuid, current->id,
-	       current->is_full ? ".full" : "");
+	// read last checkpoint
+	auto checkpoints = &db->checkpoints;
+	auto current = checkpoints->current;
+	auto file = &current->file;
 
 	// read pages
-	File file;
-	file_init(&file);
-	defer(file_close, &file);
-	file_open_as(&file, path, O_RDONLY, 0);
-
 	uint64_t offset = 0;
-	while (offset < file.size)
+	while (offset < file->size)
 	{
 		auto page = page_mgr_pop(&db->page_mgr);
-		offset = page_load(page, &file, offset);
+		offset = page_load(page, file, offset);
+
+		// page is a reference to other page
+		if (page->reference)
+		{
+			auto ref = checkpoints_find(checkpoints, page->file);
+			if (! ref)
+				error("recover: checkpoint file for {u64} is missing", page->file);
+			page_load(page, &ref->file, page->file_offset);
+		}
 
 		auto rel   = catalog_find_by(&db->catalog, REL_TABLE, &page->id_rel, true);
 		auto table = table_of(rel);
@@ -130,6 +129,9 @@ storage_open_db(Db* db)
 		// build indexes
 		part_open(part);
 	}
+
+	// close checkpoints files
+	checkpoints_close(checkpoints);
 }
 
 void

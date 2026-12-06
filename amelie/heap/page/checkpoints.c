@@ -18,9 +18,9 @@ static inline CheckpointsRef*
 checkpoints_ref_allocate(uint64_t id, bool full)
 {
 	auto self = (CheckpointsRef*)am_malloc(sizeof(CheckpointsRef));
-	self->id      = id;
-	self->is_full = full;
-	self->refs    = 0;
+	self->id   = id;
+	self->full = full;
+	file_init(&self->file);
 	list_init(&self->link);
 	return self;
 }
@@ -28,6 +28,7 @@ checkpoints_ref_allocate(uint64_t id, bool full)
 static inline void
 checkpoints_ref_free(CheckpointsRef* self)
 {
+	file_close(&self->file);
 	am_free(self);
 }
 
@@ -121,7 +122,24 @@ checkpoints_open(Checkpoints* self)
 			continue;
 		}
 
-		checkpoints_add(self, lsn, full);
+		// add checkpoint
+		auto ref = checkpoints_add(self, lsn, full);
+
+		// open
+		char path_file[PATH_MAX];
+		format(path_file, sizeof(path_file), "{s}/{u64}{s}",
+		       path, lsn, ref->full ? ".full" : "");
+		file_open_as(&ref->file, path_file, O_RDONLY, 0);
+	}
+}
+
+void
+checkpoints_close(Checkpoints* self)
+{
+	list_foreach(&self->list)
+	{
+		auto cp = list_at(CheckpointsRef, link);
+		file_close(&cp->file);
 	}
 }
 
@@ -133,7 +151,7 @@ checkpoints_gc(Checkpoints* self)
 	list_foreach(&self->list)
 	{
 		auto cp = list_at(CheckpointsRef, link);
-		if (cp->is_full)
+		if (cp->full)
 		{
 			if (! full)
 				full = cp;
@@ -161,28 +179,13 @@ checkpoints_gc(Checkpoints* self)
 		assert(cp != self->current);
 		error_catch
 		(
-			fs_unlink("{s}/{u64}{s}", path,
-			          cp->id,
-			          cp->is_full ? ".full" : "");
+			fs_unlink("{s}/{u64}{s}", path, cp->id, cp->full ? ".full" : "");
 			fs_unlink("{s}/{u64}.sql", path, cp->id);
 		);
 		list_unlink(&cp->link);
 		self->list_count--;
 		checkpoints_ref_free(cp);
 	}
-}
-
-void
-checkpoints_add(Checkpoints* self, uint64_t lsn, bool full)
-{
-	auto ref = checkpoints_ref_allocate(lsn, full);
-
-	list_append(&self->list, &ref->link);
-	self->list_count++;
-
-	// track last checkpoint
-	if (!self->current || ref->id > self->current->id)
-		self->current = ref;
 }
 
 void
@@ -235,7 +238,7 @@ checkpoints_backup(Checkpoints* self, char* path_base)
 }
 
 void
-checkpoints_cleanup(Uuid* id)
+checkpoints_drop(Uuid* id)
 {
 	char uuid[UUID_SZ];
 	uuid_get(id, uuid, sizeof(uuid));
@@ -257,4 +260,31 @@ checkpoints_cleanup(Uuid* id)
 	// sync
 	if (config()->storage_sync)
 		fs_syncdir("{s}/storage", state_directory());
+}
+
+CheckpointsRef*
+checkpoints_add(Checkpoints* self, uint64_t lsn, bool full)
+{
+	auto ref = checkpoints_ref_allocate(lsn, full);
+
+	list_append(&self->list, &ref->link);
+	self->list_count++;
+
+	// track last checkpoint
+	if (!self->current || ref->id > self->current->id)
+		self->current = ref;
+
+	return ref;
+}
+
+CheckpointsRef*
+checkpoints_find(Checkpoints* self, uint64_t id)
+{
+	list_foreach(&self->list)
+	{
+		auto cp = list_at(CheckpointsRef, link);
+		if (cp->id == id)
+			return cp;
+	}
+	return NULL;
 }
