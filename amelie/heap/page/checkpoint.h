@@ -16,6 +16,7 @@ typedef struct Checkpoint Checkpoint;
 struct Checkpoint
 {
 	Volume*  volume;
+	Volume*  volume_archive;
 	uint64_t lsn;
 	char*    path;
 	Buf*     schema;

@@ -35,7 +35,8 @@ struct Page
 	uint8_t  dirty: 1;
 	uint8_t  free: 1;
 	uint8_t  reference: 1;
-	uint8_t  unused: 5;
+	uint8_t  archive: 1;
+	uint8_t  unused: 4;
 	uint8_t  padding;
 
 	// usage

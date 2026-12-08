@@ -17,13 +17,14 @@
 void
 checkpoint_init(Checkpoint* self, Archive* archive)
 {
-	self->volume   = NULL;
-	self->lsn      = 0;
-	self->path     = NULL;
-	self->schema   = NULL;
-	self->full     = false;
-	self->page_mgr = NULL;
-	self->archive  = archive;
+	self->volume         = NULL;
+	self->volume_archive = NULL;
+	self->lsn            = 0;
+	self->path           = NULL;
+	self->schema         = NULL;
+	self->full           = false;
+	self->page_mgr       = NULL;
+	self->archive        = archive;
 }
 
 void
@@ -85,11 +86,14 @@ checkpoint_create(Checkpoint* self)
 	if (! self->full)
 		type = VOLUME_CHECKPOINT_DIFF;
 
-	self->volume = volume_allocate(type, self->lsn, &self->archive->id);
-	auto volume = self->volume;
+	auto volume = volume_allocate(type, self->lsn, &self->archive->id);
+	self->volume = volume;
 	volume_create(volume);
 
 	uint32_t offset = 0;
+	uint32_t offset_archive = 0;
+
+	// save pages to checkpoint or archive
 	auto page_mgr = self->page_mgr;
 	for (auto i = 0; i < page_mgr->count; i++)
 	{
@@ -97,16 +101,42 @@ checkpoint_create(Checkpoint* self)
 		if (page->free)
 			continue;
 
-		// mark page as dirty on full checkpoint
-		if (self->full)
-			page->dirty = true;
+		// page (full or incremental)
+		if (! page->archive)
+		{
+			// mark page as dirty on full checkpoint
+			if (self->full)
+				page->dirty = true;
 
+			offset = page_save(page, &volume->file, self->lsn, offset);
+			continue;
+		}
+
+		// archive page
+		if (! page->reference)
+		{
+			auto archive = self->volume_archive;
+			if (! archive)
+			{
+				self->volume_archive = volume_allocate(VOLUME_ARCHIVE, self->lsn, &self->archive->id);
+				archive = self->volume_archive;
+				volume_create(archive);
+			}
+			offset_archive = page_save(page, &archive->file, self->lsn, offset_archive);
+		}
+
+		// save reference to checkpoint
 		offset = page_save(page, &volume->file, self->lsn, offset);
 	}
 
 	// sync
 	if (config()->storage_sync)
+	{
 		file_sync(&volume->file);
+
+		if (self->volume_archive)
+			file_sync(&self->volume_archive->file);
+	}
 }
 
 static void
@@ -125,6 +155,7 @@ checkpoint_abort(Checkpoint* self)
 	// invalidate all pages on checkpoint error
 	checkpoint_set_dirty(self);
 
+	// checkpoint
 	auto volume = self->volume;
 	if (volume)
 	{
@@ -134,6 +165,16 @@ checkpoint_abort(Checkpoint* self)
 		self->volume = NULL;
 	}
 
+	// archive
+	volume = self->volume_archive;
+	if (volume)
+	{
+		volume_drop(volume);
+		volume_free(volume);
+		self->volume_archive = NULL;
+	}
+
+	// schema
 	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);
 }
 
@@ -185,6 +226,13 @@ checkpoint(Checkpoint* self)
 	// register checkpoint
 	archive_add(self->archive, self->volume);
 	self->volume = NULL;
+
+	// register archive
+	if (self->volume_archive)
+	{
+		archive_add(self->archive, self->volume_archive);
+		self->volume_archive = NULL;
+	}
 
 	// cleanup files
 	archive_gc(self->archive);
