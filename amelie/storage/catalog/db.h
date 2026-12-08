@@ -15,24 +15,24 @@ typedef struct Db Db;
 
 struct Db
 {
-	Rel         rel;
-	Catalog     catalog;
-	Catalog*    databases;
-	Usage       memory;
-	PageMgr     page_mgr;
-	Checkpoints checkpoints;
+	Rel       rel;
+	Catalog   catalog;
+	Catalog*  databases;
+	Usage     memory;
+	PageMgr   page_mgr;
+	Archive   archive;
 
-	uint64_t    inv_revoked;
-	uint32_t    inv_seq;
+	uint64_t  inv_revoked;
+	uint32_t  inv_seq;
 
-	int         commit;
-	bool        system;
-	bool        dirty;
-	Resource    ddl;
+	int       commit;
+	bool      system;
+	bool      dirty;
+	Resource  ddl;
 
-	Task*       compute;
-	DbConfig*   config;
-	Db*         next;
+	Task*     compute;
+	DbConfig* config;
+	Db*       next;
 };
 
 bool db_create(Catalog*, Tr*, DbConfig*, bool);

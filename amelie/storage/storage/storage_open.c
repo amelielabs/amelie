@@ -22,9 +22,9 @@ static bool
 storage_open_schema(Storage* self, Db* db)
 {
 	// read database directory
-	auto cp = &db->checkpoints;
-	checkpoints_open(cp);
-	if (! cp->current)
+	auto archive = &db->archive;
+	archive_open(archive);
+	if (! archive->current)
 		return false;
 
 	// restore last db checkpoint schema
@@ -33,7 +33,7 @@ storage_open_schema(Storage* self, Db* db)
 
 	char path[PATH_MAX];
 	format(path, sizeof(path), "{s}/storage/{s}/{u64}.sql",
-	       state_directory(), uuid, cp->current->id);
+	       state_directory(), uuid, archive->current->id);
 
 	// read file
 	Separator sep;
@@ -62,9 +62,9 @@ static void
 storage_open_db(Db* db)
 {
 	// read last checkpoint
-	auto checkpoints = &db->checkpoints;
-	auto current = checkpoints->current;
-	auto file = &current->file;
+	auto archive = &db->archive;
+	auto current = archive->current;
+	auto file    = &current->file;
 
 	// read pages
 	uint64_t offset = 0;
@@ -76,7 +76,7 @@ storage_open_db(Db* db)
 		// page is a reference to other page
 		if (page->reference)
 		{
-			auto ref = checkpoints_find(checkpoints, page->file);
+			auto ref = archive_find(archive, page->file);
 			if (! ref)
 				error("recover: checkpoint file for {u64} is missing", page->file);
 			page_load(page, &ref->file, page->file_offset);
@@ -131,7 +131,7 @@ storage_open_db(Db* db)
 	}
 
 	// close checkpoints files
-	checkpoints_close(checkpoints);
+	archive_close(archive);
 }
 
 void

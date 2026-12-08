@@ -160,7 +160,7 @@ backup_main(Backup* self)
 		if (rel->type != REL_DB)
 			continue;
 		auto db = db_of(rel);
-		checkpoints_backup(&db->checkpoints, path);
+		archive_backup(&db->archive, path);
 	}
 
 	// create wal files (hardlinks and copy)

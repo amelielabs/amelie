@@ -14,10 +14,10 @@
 #include <amelie_type.h>
 #include <amelie_page.h>
 
-static inline CheckpointsRef*
-checkpoints_ref_allocate(uint64_t id, bool full)
+static inline Volume*
+volume_allocate(uint64_t id, bool full)
 {
-	auto self = (CheckpointsRef*)am_malloc(sizeof(CheckpointsRef));
+	auto self = (Volume*)am_malloc(sizeof(Volume));
 	self->id   = id;
 	self->full = full;
 	file_init(&self->file);
@@ -26,14 +26,14 @@ checkpoints_ref_allocate(uint64_t id, bool full)
 }
 
 static inline void
-checkpoints_ref_free(CheckpointsRef* self)
+volume_free(Volume* self)
 {
 	file_close(&self->file);
 	am_free(self);
 }
 
 void
-checkpoints_init(Checkpoints* self, Uuid* id)
+archive_init(Archive* self, Uuid* id)
 {
 	self->current    = NULL;
 	self->id         = *id;
@@ -42,19 +42,19 @@ checkpoints_init(Checkpoints* self, Uuid* id)
 }
 
 void
-checkpoints_free(Checkpoints* self)
+archive_free(Archive* self)
 {
 	list_foreach_safe(&self->list)
 	{
-		auto cp = list_at(CheckpointsRef, link);
-		checkpoints_ref_free(cp);
+		auto ref = list_at(Volume, link);
+		volume_free(ref);
 	}
 }
 
 static inline int
-checkpoint_id_of(const char* name, uint64_t* lsn,
-                 bool* incomplete,
-                 bool* full)
+id_of(const char* name, uint64_t* lsn,
+      bool* incomplete,
+      bool* full)
 {
 	// <lsn>[.incomplete]
 	// <lsn>[.full]
@@ -81,7 +81,7 @@ checkpoint_id_of(const char* name, uint64_t* lsn,
 }
 
 void
-checkpoints_open(Checkpoints* self)
+archive_open(Archive* self)
 {
 	// create directory
 	char uuid[UUID_SZ];
@@ -94,7 +94,7 @@ checkpoints_open(Checkpoints* self)
 	if (! fs_exists("{s}", path))
 		return;
 
-	// read directory, get a list of checkpoints
+	// read directory
 	auto dir = opendir(path);
 	if (unlikely(dir == NULL))
 		error("db: directory '{s}' open error", path);
@@ -109,7 +109,7 @@ checkpoints_open(Checkpoints* self)
 		bool incomplete = false;
 		bool full = false;
 		uint64_t lsn;
-		if (checkpoint_id_of(entry->d_name, &lsn, &incomplete, &full) == -1)
+		if (id_of(entry->d_name, &lsn, &incomplete, &full) == -1)
 			continue;
 
 		// remove incomplete checkpoint
@@ -123,7 +123,7 @@ checkpoints_open(Checkpoints* self)
 		}
 
 		// add checkpoint
-		auto ref = checkpoints_add(self, lsn, full);
+		auto ref = archive_add(self, lsn, full);
 
 		// open
 		char path_file[PATH_MAX];
@@ -134,30 +134,30 @@ checkpoints_open(Checkpoints* self)
 }
 
 void
-checkpoints_close(Checkpoints* self)
+archive_close(Archive* self)
 {
 	list_foreach(&self->list)
 	{
-		auto cp = list_at(CheckpointsRef, link);
-		file_close(&cp->file);
+		auto ref = list_at(Volume, link);
+		file_close(&ref->file);
 	}
 }
 
 void
-checkpoints_gc(Checkpoints* self)
+archive_gc(Archive* self)
 {
-	// file last full checkpoint
-	CheckpointsRef* full = NULL;
+	// find last full checkpoint
+	Volume* full = NULL;
 	list_foreach(&self->list)
 	{
-		auto cp = list_at(CheckpointsRef, link);
-		if (cp->full)
+		auto ref = list_at(Volume, link);
+		if (ref->full)
 		{
 			if (! full)
-				full = cp;
+				full = ref;
 			else
-				if (cp->id > full->id)
-					full = cp;
+				if (ref->id > full->id)
+					full = ref;
 		}
 	}
 	if (! full)
@@ -172,24 +172,24 @@ checkpoints_gc(Checkpoints* self)
 
 	list_foreach_safe(&self->list)
 	{
-		auto cp = list_at(CheckpointsRef, link);
-		if (cp->id >= full->id)
+		auto ref = list_at(Volume, link);
+		if (ref->id >= full->id)
 			continue;
 
-		assert(cp != self->current);
+		assert(ref != self->current);
 		error_catch
 		(
-			fs_unlink("{s}/{u64}{s}", path, cp->id, cp->full ? ".full" : "");
-			fs_unlink("{s}/{u64}.sql", path, cp->id);
+			fs_unlink("{s}/{u64}{s}", path, ref->id, ref->full ? ".full" : "");
+			fs_unlink("{s}/{u64}.sql", path, ref->id);
 		);
-		list_unlink(&cp->link);
+		list_unlink(&ref->link);
 		self->list_count--;
-		checkpoints_ref_free(cp);
+		volume_free(ref);
 	}
 }
 
 void
-checkpoints_backup(Checkpoints* self, char* path_base)
+archive_backup(Archive* self, char* path_base)
 {
 	if (! self->current)
 		return;
@@ -238,7 +238,7 @@ checkpoints_backup(Checkpoints* self, char* path_base)
 }
 
 void
-checkpoints_drop(Uuid* id)
+archive_drop(Uuid* id)
 {
 	char uuid[UUID_SZ];
 	uuid_get(id, uuid, sizeof(uuid));
@@ -262,10 +262,10 @@ checkpoints_drop(Uuid* id)
 		fs_syncdir("{s}/storage", state_directory());
 }
 
-CheckpointsRef*
-checkpoints_add(Checkpoints* self, uint64_t lsn, bool full)
+Volume*
+archive_add(Archive* self, uint64_t lsn, bool full)
 {
-	auto ref = checkpoints_ref_allocate(lsn, full);
+	auto ref = volume_allocate(lsn, full);
 
 	list_append(&self->list, &ref->link);
 	self->list_count++;
@@ -277,14 +277,14 @@ checkpoints_add(Checkpoints* self, uint64_t lsn, bool full)
 	return ref;
 }
 
-CheckpointsRef*
-checkpoints_find(Checkpoints* self, uint64_t id)
+Volume*
+archive_find(Archive* self, uint64_t id)
 {
 	list_foreach(&self->list)
 	{
-		auto cp = list_at(CheckpointsRef, link);
-		if (cp->id == id)
-			return cp;
+		auto ref = list_at(Volume, link);
+		if (ref->id == id)
+			return ref;
 	}
 	return NULL;
 }

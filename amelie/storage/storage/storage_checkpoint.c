@@ -46,7 +46,7 @@ storage_checkpoint(Storage* self)
 		Uuid id = gc->config->id;
 		db_cleanup(gc);
 		error_catch (
-			checkpoints_drop(&id);
+			archive_drop(&id);
 		);
 		removed++;
 	}
@@ -87,9 +87,9 @@ storage_checkpoint_db(Storage* self, Db* db)
 
 	// incremental or full checkpoint
 	auto full = false;
-	if (! db->checkpoints.current)
+	if (! db->archive.current)
 		full = true;
-	if (db->checkpoints.list_count >= (int)config()->checkpoint_full)
+	if (db->archive.list_count >= (int)config()->checkpoint_full)
 		full = true;
 
 	// create new checkpoint (kept dirty on error)
@@ -98,11 +98,11 @@ storage_checkpoint_db(Storage* self, Db* db)
 	defer(checkpoint_free, &cp);
 	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, full);
 	if (checkpoint(&cp))
-		checkpoints_add(&db->checkpoints, cp.lsn, full);
-	checkpoints_gc(&db->checkpoints);
+		archive_add(&db->archive, cp.lsn, full);
+	archive_gc(&db->archive);
 
 	db_dirty(db, false);
-	return db->checkpoints.current->id;
+	return db->archive.current->id;
 }
 
 void

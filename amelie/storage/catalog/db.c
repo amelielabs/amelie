@@ -93,9 +93,9 @@ db_free(Db* self, bool drop)
 	catalog_free(&self->catalog);
 
 	// free pages
-	auto gc = self->checkpoints.current != NULL;
+	auto gc = self->archive.current != NULL;
 	page_mgr_free(&self->page_mgr);
-	checkpoints_free(&self->checkpoints);
+	archive_free(&self->archive);
 
 	// schedule delayed storage removal,
 	// if the database has checkpoints
@@ -134,7 +134,7 @@ db_allocate(Catalog* databases, DbConfig* config)
 	self->compute     = NULL;
 	self->databases   = databases;
 	self->next        = NULL;
-	checkpoints_init(&self->checkpoints, &self->config->id);
+	archive_init(&self->archive, &self->config->id);
 	resource_init(&self->ddl);
 
 	// prepare arena
