@@ -28,7 +28,6 @@ struct Volume
 	VolumeType type;
 	uint64_t   id;
 	Uuid       id_archive;
-	Uuid       id_rel;
 	File       file;
 	List       link;
 };
@@ -36,17 +35,12 @@ struct Volume
 static inline Volume*
 volume_allocate(VolumeType type,
                 uint64_t   id,
-                Uuid*      id_archive,
-                Uuid*      id_rel)
+                Uuid*      id_archive)
 {
 	auto self = (Volume*)am_malloc(sizeof(Volume));
 	self->type       = type;
 	self->id         = id;
 	self->id_archive = *id_archive;
-	if (id_rel)
-		self->id_rel = *id_rel;
-	else
-		uuid_init(&self->id_rel);
 	file_init(&self->file);
 	list_init(&self->link);
 	return self;
@@ -60,7 +54,7 @@ volume_free(Volume* self)
 }
 
 static inline VolumeType
-volume_id_of(const char* name, uint64_t* id, Uuid* id_rel)
+volume_id_of(const char* name, uint64_t* id)
 {
 	// <id>[.type]
 	*id = 0;
@@ -87,15 +81,9 @@ volume_id_of(const char* name, uint64_t* id, Uuid* id_rel)
 	if (! strcmp(name, ".diff"))
 		return VOLUME_CHECKPOINT_DIFF;
 
-	// <id>.archive.<id_rel>
+	// <id>.archive
 	if (! strncmp(name, ".archive.", 9))
-	{
-		Str str;
-		str_set_cstr(&str, name + 9);
-		if (uuid_set_nothrow(id_rel, &str) == -1)
-			goto error;
 		return VOLUME_ARCHIVE;
-	}
 
 error:
 	return VOLUME_UNDEF;
@@ -109,6 +97,7 @@ volume_type_of(VolumeType type)
 	case VOLUME_SCHEMA_INCOMPLETE: return ".incomplete";
 	case VOLUME_CHECKPOINT:        return ".checkpoint";
 	case VOLUME_CHECKPOINT_DIFF:   return ".diff";
+	case VOLUME_ARCHIVE:           return ".archive";
 	default:
 		break;
 	}
@@ -122,22 +111,11 @@ volume_path(Volume* self, VolumeType type, char* path)
 	char uuid[UUID_SZ];
 	uuid_get(&self->id_archive, uuid, sizeof(uuid));
 
-	// <id>.archive.<id_rel>
-	if (type == VOLUME_ARCHIVE)
-	{
-		char id_rel[UUID_SZ];
-		uuid_get(&self->id_rel, id_rel, sizeof(id_rel));
-		format(path, PATH_MAX, "{s}/storage/{s}/{u64}.archive.{s}",
-		       state_directory(), uuid,
-		       self->id,
-		       id_rel);
-		return;
-	}
-
+	// <id>.incomplete
+	// <id>
 	// <id>.checkpoint
 	// <id>.diff
-	// <id>
-	// <id>.incomplete
+	// <id>.archive
 	format(path, PATH_MAX, "{s}/storage/{s}/{u64}{s}",
 	       state_directory(), uuid,
 	       self->id,
@@ -150,7 +128,16 @@ volume_open(Volume* self)
 	// storage/<id_archive>/<id>[.type]
 	char path[PATH_MAX];
 	volume_path(self, self->type, path);
-	file_open_as(&self->file, path, O_RDONLY, 0);
+	file_open_rdonly(&self->file, path);
+}
+
+static inline void
+volume_create(Volume* self)
+{
+	// storage/<id_archive>/<id>[.type]
+	char path[PATH_MAX];
+	volume_path(self, self->type, path);
+	file_create(&self->file, path);
 }
 
 static inline void
@@ -164,7 +151,7 @@ volume_drop(Volume* self)
 {
 	char path[PATH_MAX];
 	volume_path(self, self->type, path);
-	fs_unlink("{s}", path);
+	fs_unlink_if_exists("{s}", path);
 }
 
 static inline void
@@ -172,5 +159,5 @@ volume_drop_schema(Volume* self)
 {
 	char path[PATH_MAX];
 	volume_path(self, VOLUME_SCHEMA, path);
-	fs_unlink("{s}", path);
+	fs_unlink_if_exists("{s}", path);
 }

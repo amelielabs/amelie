@@ -87,28 +87,20 @@ storage_checkpoint_db(Storage* self, Db* db)
 
 	// incremental or full checkpoint
 	auto full = false;
-	if (! db->archive.current)
+	if (! db->archive.checkpoint)
 		full = true;
 	if (db->archive.list_count >= (int)config()->checkpoint_full)
 		full = true;
 
-	// create new checkpoint (kept dirty on error)
+	// create new checkpoint (pages kept dirty on error)
 	Checkpoint cp;
-	checkpoint_init(&cp);
+	checkpoint_init(&cp, &db->archive);
 	defer(checkpoint_free, &cp);
-	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, full);
-	if (checkpoint(&cp))
-	{
-		auto type = VOLUME_CHECKPOINT_DIFF;
-		if (full)
-			type = VOLUME_CHECKPOINT;
-		auto volume = volume_allocate(type, cp.lsn, &db->archive.id, NULL);
-		archive_add(&db->archive, volume);
-	}
-	archive_gc(&db->archive);
+	checkpoint_prepare(&cp, &db->page_mgr, schema, full);
+	checkpoint(&cp);
 
 	db_dirty(db, false);
-	return db->archive.current->id;
+	return db->archive.checkpoint->id;
 }
 
 void

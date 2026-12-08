@@ -15,7 +15,8 @@ typedef struct Archive Archive;
 
 struct Archive
 {
-	Volume* current;
+	Volume* checkpoint;
+	Volume* archive;
 	List    list;
 	int     list_count;
 	Uuid    id;

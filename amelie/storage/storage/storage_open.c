@@ -24,7 +24,7 @@ storage_open_schema(Storage* self, Db* db)
 	// read database directory
 	auto archive = &db->archive;
 	archive_open(archive);
-	if (! archive->current)
+	if (! archive->checkpoint)
 		return false;
 
 	// restore last db checkpoint schema
@@ -33,7 +33,9 @@ storage_open_schema(Storage* self, Db* db)
 
 	char path[PATH_MAX];
 	format(path, sizeof(path), "{s}/storage/{s}/{u64}",
-	       state_directory(), uuid, archive->current->id);
+	       state_directory(),
+	       uuid,
+	       archive->checkpoint->id);
 
 	// read file
 	Separator sep;
@@ -63,7 +65,7 @@ storage_open_db(Db* db)
 {
 	// read last checkpoint
 	auto archive = &db->archive;
-	auto current = archive->current;
+	auto current = archive->checkpoint;
 	auto file    = &current->file;
 
 	// read pages

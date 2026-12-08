@@ -15,15 +15,16 @@ typedef struct Checkpoint Checkpoint;
 
 struct Checkpoint
 {
+	Volume*  volume;
 	uint64_t lsn;
-	bool     is_full;
 	char*    path;
-	Uuid*    id;
 	Buf*     schema;
+	bool     full;
 	PageMgr* page_mgr;
+	Archive* archive;
 };
 
-void checkpoint_init(Checkpoint*);
+void checkpoint_init(Checkpoint*, Archive*);
 void checkpoint_free(Checkpoint*);
-void checkpoint_prepare(Checkpoint*, PageMgr*, Uuid*, Buf*, bool);
-bool checkpoint(Checkpoint*);
+void checkpoint_prepare(Checkpoint*, PageMgr*, Buf*, bool);
+void checkpoint(Checkpoint*);

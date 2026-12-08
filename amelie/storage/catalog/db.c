@@ -93,7 +93,7 @@ db_free(Db* self, bool drop)
 	catalog_free(&self->catalog);
 
 	// free pages
-	auto gc = self->archive.current != NULL;
+	auto gc = self->archive.checkpoint != NULL;
 	page_mgr_free(&self->page_mgr);
 	archive_free(&self->archive);
 

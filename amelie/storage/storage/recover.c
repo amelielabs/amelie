@@ -80,8 +80,8 @@ recover_next(Recover* self, Record* record)
 	// local (per database)
 
 	// applied (as part of the last checkpoint)
-	if (db->archive.current &&
-	    db->archive.current->id >= record->lsn)
+	if (db->archive.checkpoint &&
+	    db->archive.checkpoint->id >= record->lsn)
 		return;
 
 	// execute

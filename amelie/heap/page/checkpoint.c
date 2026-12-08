@@ -15,14 +15,15 @@
 #include <amelie_page.h>
 
 void
-checkpoint_init(Checkpoint* self)
+checkpoint_init(Checkpoint* self, Archive* archive)
 {
+	self->volume   = NULL;
 	self->lsn      = 0;
-	self->is_full  = false;
 	self->path     = NULL;
-	self->id       = NULL;
 	self->schema   = NULL;
+	self->full     = false;
 	self->page_mgr = NULL;
+	self->archive  = archive;
 }
 
 void
@@ -32,13 +33,12 @@ checkpoint_free(Checkpoint* self)
 }
 
 void
-checkpoint_prepare(Checkpoint* self, PageMgr* page_mgr, Uuid* id, Buf* schema, bool full)
+checkpoint_prepare(Checkpoint* self, PageMgr* page_mgr, Buf* schema, bool full)
 {
 	self->lsn      = state_lsn();
-	self->is_full  = full;
 	self->path     = NULL;
-	self->id       = id;
 	self->schema   = schema;
+	self->full     = full;
 	self->page_mgr = page_mgr;
 }
 
@@ -48,7 +48,7 @@ checkpoint_create_schema(Checkpoint* self)
 	if (! self->schema)
 		return;
 
-	// create /storage/<uuid>/<lsn>.incomplete
+	// create /storage/<id_archive>/<lsn>.incomplete
 	char path[PATH_MAX];
 	format(path, sizeof(path), "{s}/{u64}.incomplete",
 	       self->path, self->lsn);
@@ -80,20 +80,14 @@ checkpoint_set_dirty(Checkpoint* self)
 static void
 checkpoint_create(Checkpoint* self)
 {
-	// create /storage/<uuid>/<lsn>.checkpoint
-	// create /storage/<uuid>/<lsn>.diff
+	// create /storage/<id_archive>/<id>.type
 	auto type = VOLUME_CHECKPOINT;
-	if (! self->is_full)
+	if (! self->full)
 		type = VOLUME_CHECKPOINT_DIFF;
 
-	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/{u64}{s}",
-	       self->path, self->lsn, volume_type_of(type));
-
-	File file;
-	file_init(&file);
-	defer(file_close, &file);
-	file_open_as(&file, path, O_CREAT|O_WRONLY, 0644);
+	self->volume = volume_allocate(type, self->lsn, &self->archive->id);
+	auto volume = self->volume;
+	volume_create(volume);
 
 	uint32_t offset = 0;
 	auto page_mgr = self->page_mgr;
@@ -104,17 +98,22 @@ checkpoint_create(Checkpoint* self)
 			continue;
 
 		// mark page as dirty on full checkpoint
-		if (self->is_full)
+		if (self->full)
 			page->dirty = true;
 
-		offset = page_save(page, &file, self->lsn, offset);
+		offset = page_save(page, &volume->file, self->lsn, offset);
 	}
 
 	// sync
 	if (config()->storage_sync)
-		file_sync(&file);
+		file_sync(&volume->file);
+}
 
+static void
+checkpoint_complete(Checkpoint* self)
+{
 	// rename schema as completed
+	char path[PATH_MAX];
 	format(path, sizeof(path), "{s}/{u64}.incomplete",
 	       self->path, self->lsn);
 	fs_rename(path, "{s}/{u64}", self->path, self->lsn);
@@ -126,23 +125,30 @@ checkpoint_abort(Checkpoint* self)
 	// invalidate all pages on checkpoint error
 	checkpoint_set_dirty(self);
 
+	auto volume = self->volume;
+	if (volume)
+	{
+		volume_drop_schema(volume);
+		volume_drop(volume);
+		volume_free(volume);
+		self->volume = NULL;
+	}
+
 	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);
-	fs_unlink_if_exists("{s}/{u64}.checkpoint", self->path, self->lsn);
-	fs_unlink_if_exists("{s}/{u64}.diff", self->path, self->lsn);
 }
 
-bool
+void
 checkpoint(Checkpoint* self)
 {
 	// set directory
 	char uuid[UUID_SZ];
 	char path[PATH_MAX];
-	uuid_get(self->id, uuid, sizeof(uuid));
+	uuid_get(&self->archive->id, uuid, sizeof(uuid));
 	format(path, sizeof(path), "{s}/storage/{s}",
 	       state_directory(), uuid);
 	self->path = path;
 
-	// create /storage/<uuid>, if not exists
+	// create /storage/<id_archive>, if not exists
 	if (! fs_exists("{s}", path))
 	{
 		fs_mkdir(0755, "{s}", path);
@@ -152,7 +158,7 @@ checkpoint(Checkpoint* self)
 
 	// checkpoint already exists
 	if (fs_exists("{s}/{u64}", path, self->lsn))
-		return true;
+		return;
 
 	auto on_error = error_catch
 	(
@@ -163,12 +169,23 @@ checkpoint(Checkpoint* self)
 		// create lsn.diff
 		checkpoint_create(self);
 
+		// rename lsn
+		checkpoint_complete(self);
+
 		// sync directory
 		if (config()->storage_sync)
 			fs_syncdir("{s}", path);
 	);
 	if (on_error)
+	{
 		checkpoint_abort(self);
+		return;
+	}
 
-	return !on_error;
+	// register checkpoint
+	archive_add(self->archive, self->volume);
+	self->volume = NULL;
+
+	// cleanup files
+	archive_gc(self->archive);
 }
