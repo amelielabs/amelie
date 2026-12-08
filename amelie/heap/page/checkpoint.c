@@ -48,9 +48,10 @@ checkpoint_create_schema(Checkpoint* self)
 	if (! self->schema)
 		return;
 
-	// create /storage/<uuid>/<lsn>.sql
+	// create /storage/<uuid>/<lsn>.incomplete
 	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/{u64}.sql", self->path, self->lsn);
+	format(path, sizeof(path), "{s}/{u64}.incomplete",
+	       self->path, self->lsn);
 
 	File file;
 	file_init(&file);
@@ -79,10 +80,15 @@ checkpoint_set_dirty(Checkpoint* self)
 static void
 checkpoint_create(Checkpoint* self)
 {
-	// create /storage/<uuid>/<lsn>.incomplete
+	// create /storage/<uuid>/<lsn>.checkpoint
+	// create /storage/<uuid>/<lsn>.diff
+	auto type = VOLUME_CHECKPOINT;
+	if (! self->is_full)
+		type = VOLUME_CHECKPOINT_DIFF;
+
 	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/{u64}.incomplete",
-	       self->path, self->lsn);
+	format(path, sizeof(path), "{s}/{u64}{s}",
+	       self->path, self->lsn, volume_type_of(type));
 
 	File file;
 	file_init(&file);
@@ -108,12 +114,10 @@ checkpoint_create(Checkpoint* self)
 	if (config()->storage_sync)
 		file_sync(&file);
 
-	// create /storage/<uuid>/<lsn>
-	// create /storage/<uuid>/<lsn>[.full]
-
-	// rename as completed
-	fs_rename(path, "{s}/{u64}{s}", self->path, self->lsn,
-	          self->is_full ? ".full" : "");
+	// rename schema as completed
+	format(path, sizeof(path), "{s}/{u64}.incomplete",
+	       self->path, self->lsn);
+	fs_rename(path, "{s}/{u64}", self->path, self->lsn);
 }
 
 static void
@@ -122,8 +126,9 @@ checkpoint_abort(Checkpoint* self)
 	// invalidate all pages on checkpoint error
 	checkpoint_set_dirty(self);
 
-	fs_unlink_if_exists("{s}/{u64}.sql", self->path, self->lsn);
 	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);
+	fs_unlink_if_exists("{s}/{u64}.checkpoint", self->path, self->lsn);
+	fs_unlink_if_exists("{s}/{u64}.diff", self->path, self->lsn);
 }
 
 bool
@@ -151,10 +156,11 @@ checkpoint(Checkpoint* self)
 
 	auto on_error = error_catch
 	(
-		// create lsn.sql
+		// create lsn.incomplete
 		checkpoint_create_schema(self);
 
-		// create lsn.incomplete
+		// create lsn.checkpoint
+		// create lsn.diff
 		checkpoint_create(self);
 
 		// sync directory

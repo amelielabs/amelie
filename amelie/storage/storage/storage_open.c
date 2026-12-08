@@ -32,7 +32,7 @@ storage_open_schema(Storage* self, Db* db)
 	uuid_get(&db->config->id, uuid, sizeof(uuid));
 
 	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/storage/{s}/{u64}.sql",
+	format(path, sizeof(path), "{s}/storage/{s}/{u64}",
 	       state_directory(), uuid, archive->current->id);
 
 	// read file

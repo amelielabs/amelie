@@ -99,9 +99,9 @@ storage_checkpoint_db(Storage* self, Db* db)
 	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, full);
 	if (checkpoint(&cp))
 	{
-		auto type = VOLUME_CHECKPOINT;
+		auto type = VOLUME_CHECKPOINT_DIFF;
 		if (full)
-			type = VOLUME_CHECKPOINT_FULL;
+			type = VOLUME_CHECKPOINT;
 		auto volume = volume_allocate(cp.lsn, &db->archive.id, type);
 		archive_add(&db->archive, volume);
 	}

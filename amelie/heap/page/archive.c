@@ -60,26 +60,27 @@ archive_open(Archive* self)
 		if (entry->d_name[0] == '.')
 			continue;
 
-		// <lsn>[.incomplete]
-		// <lsn>[.full]
-		bool     incomplete = false;
-		uint64_t lsn;
-		auto type = volume_id_of(entry->d_name, &lsn, &incomplete);
-		if (type == VOLUME_UNDEF)
+		// <lsn>.incomplete
+		// <lsn>
+		// <lsn>.checkpoint
+		// <lsn>.diff
+		uint64_t id;
+		auto type = volume_id_of(entry->d_name, &id);
+		if (type == VOLUME_UNDEF || type == VOLUME_SCHEMA)
 			continue;
 
-		// remove incomplete volume
-		if (incomplete)
+		// remove incomplete checkpoint
+		if (type == VOLUME_SCHEMA_INCOMPLETE)
 		{
 			info("db: removing incomplete checkpoint: '{s}/{s}'",
 			     path, entry->d_name);
-			fs_unlink_if_exists("{s}/{u64}.incomplete", path, lsn);
-			fs_unlink_if_exists("{s}/{u64}.sql", path, lsn);
+			fs_unlink_if_exists("{s}/{u64}.incomplete", path, id);
+			fs_unlink_if_exists("{s}/{u64}", path, id);
 			continue;
 		}
 
 		// add checkpoint
-		auto volume = volume_allocate(lsn, &self->id, type);
+		auto volume = volume_allocate(id, &self->id, type);
 		archive_add(self, volume);
 
 		// open file
@@ -105,7 +106,7 @@ archive_gc(Archive* self)
 	list_foreach(&self->list)
 	{
 		auto ref = list_at(Volume, link);
-		if (ref->type == VOLUME_CHECKPOINT_FULL)
+		if (ref->type == VOLUME_CHECKPOINT)
 		{
 			if (! full)
 				full = ref;
