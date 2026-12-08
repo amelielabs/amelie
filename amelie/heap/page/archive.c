@@ -14,24 +14,6 @@
 #include <amelie_type.h>
 #include <amelie_page.h>
 
-static inline Volume*
-volume_allocate(uint64_t id, bool full)
-{
-	auto self = (Volume*)am_malloc(sizeof(Volume));
-	self->id   = id;
-	self->full = full;
-	file_init(&self->file);
-	list_init(&self->link);
-	return self;
-}
-
-static inline void
-volume_free(Volume* self)
-{
-	file_close(&self->file);
-	am_free(self);
-}
-
 void
 archive_init(Archive* self, Uuid* id)
 {
@@ -49,35 +31,6 @@ archive_free(Archive* self)
 		auto ref = list_at(Volume, link);
 		volume_free(ref);
 	}
-}
-
-static inline int
-id_of(const char* name, uint64_t* lsn,
-      bool* incomplete,
-      bool* full)
-{
-	// <lsn>[.incomplete]
-	// <lsn>[.full]
-	*incomplete = false;
-	*full       = false;
-	*lsn        = 0;
-	while (*name && *name != '.')
-	{
-		if (unlikely(! isdigit(*name)))
-			return -1;
-		if (unlikely(uint64_mul_add_overflow(lsn, *lsn, 10, *name - '0')))
-			return -1;
-		name++;
-	}
-	if (! *name)
-		return 0;
-	*incomplete = !strcmp(name, ".incomplete");
-	if (*incomplete)
-		return 0;
-	*full = !strcmp(name, ".full");
-	if (*full)
-		return 0;
-	return -1;
 }
 
 void
@@ -106,13 +59,16 @@ archive_open(Archive* self)
 			break;
 		if (entry->d_name[0] == '.')
 			continue;
-		bool incomplete = false;
-		bool full = false;
+
+		// <lsn>[.incomplete]
+		// <lsn>[.full]
+		bool     incomplete = false;
 		uint64_t lsn;
-		if (id_of(entry->d_name, &lsn, &incomplete, &full) == -1)
+		auto type = volume_id_of(entry->d_name, &lsn, &incomplete);
+		if (type == VOLUME_UNDEF)
 			continue;
 
-		// remove incomplete checkpoint
+		// remove incomplete volume
 		if (incomplete)
 		{
 			info("db: removing incomplete checkpoint: '{s}/{s}'",
@@ -123,13 +79,11 @@ archive_open(Archive* self)
 		}
 
 		// add checkpoint
-		auto ref = archive_add(self, lsn, full);
+		auto volume = volume_allocate(lsn, &self->id, type);
+		archive_add(self, volume);
 
-		// open
-		char path_file[PATH_MAX];
-		format(path_file, sizeof(path_file), "{s}/{u64}{s}",
-		       path, lsn, ref->full ? ".full" : "");
-		file_open_as(&ref->file, path_file, O_RDONLY, 0);
+		// open file
+		volume_open(volume);
 	}
 }
 
@@ -139,7 +93,7 @@ archive_close(Archive* self)
 	list_foreach(&self->list)
 	{
 		auto ref = list_at(Volume, link);
-		file_close(&ref->file);
+		volume_close(ref);
 	}
 }
 
@@ -151,7 +105,7 @@ archive_gc(Archive* self)
 	list_foreach(&self->list)
 	{
 		auto ref = list_at(Volume, link);
-		if (ref->full)
+		if (ref->type == VOLUME_CHECKPOINT_FULL)
 		{
 			if (! full)
 				full = ref;
@@ -164,12 +118,6 @@ archive_gc(Archive* self)
 		return;
 
 	// remove all checkpoints before last full
-	char uuid[UUID_SZ];
-	char path[PATH_MAX];
-	uuid_get(&self->id, uuid, sizeof(uuid));
-	format(path, sizeof(path), "{s}/storage/{s}",
-	       state_directory(), uuid);
-
 	list_foreach_safe(&self->list)
 	{
 		auto ref = list_at(Volume, link);
@@ -177,19 +125,20 @@ archive_gc(Archive* self)
 			continue;
 
 		assert(ref != self->current);
-		error_catch
-		(
-			fs_unlink("{s}/{u64}{s}", path, ref->id, ref->full ? ".full" : "");
-			fs_unlink("{s}/{u64}.sql", path, ref->id);
-		);
 		list_unlink(&ref->link);
 		self->list_count--;
+
+		error_catch
+		(
+			volume_drop(ref);
+			volume_drop_schema(ref);
+		);
 		volume_free(ref);
 	}
 }
 
 void
-archive_backup(Archive* self, char* path_base)
+archive_backup(Archive* self, char* path_backup)
 {
 	if (! self->current)
 		return;
@@ -199,7 +148,7 @@ archive_backup(Archive* self, char* path_base)
 	uuid_get(&self->id, uuid, sizeof(uuid));
 
 	char path_to[PATH_MAX];
-	format(path_to, sizeof(path_to), "{s}/storage/{s}", path_base, uuid);
+	format(path_to, sizeof(path_to), "{s}/storage/{s}", path_backup, uuid);
 	fs_mkdir(0755, "{s}", path_to);
 
 	// create hardlinks to the files
@@ -225,7 +174,7 @@ archive_backup(Archive* self, char* path_base)
 		       state_directory(), uuid, entry->d_name);
 
 		format(path_to, sizeof(path_to), "{s}/storage/{s}/{s}",
-		       path_base, uuid, entry->d_name);
+		       path_backup, uuid, entry->d_name);
 
 		auto rc = link(path, path_to);
 		if (rc == -1)
@@ -234,7 +183,7 @@ archive_backup(Archive* self, char* path_base)
 
 	// sync
 	if (config()->storage_sync)
-		fs_syncdir("{s}/storage/{s}", path_base, uuid);
+		fs_syncdir("{s}/storage/{s}", path_backup, uuid);
 }
 
 void
@@ -262,19 +211,15 @@ archive_drop(Uuid* id)
 		fs_syncdir("{s}/storage", state_directory());
 }
 
-Volume*
-archive_add(Archive* self, uint64_t lsn, bool full)
+void
+archive_add(Archive* self, Volume* volume)
 {
-	auto ref = volume_allocate(lsn, full);
-
-	list_append(&self->list, &ref->link);
+	list_append(&self->list, &volume->link);
 	self->list_count++;
 
 	// track last checkpoint
-	if (!self->current || ref->id > self->current->id)
-		self->current = ref;
-
-	return ref;
+	if (!self->current || volume->id > self->current->id)
+		self->current = volume;
 }
 
 Volume*

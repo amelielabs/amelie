@@ -24,6 +24,7 @@
 #include "page/pages.h"
 
 // archive
+#include "page/volume.h"
 #include "page/archive.h"
 
 // checkpoint

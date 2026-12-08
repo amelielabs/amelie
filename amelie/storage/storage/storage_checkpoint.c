@@ -98,7 +98,13 @@ storage_checkpoint_db(Storage* self, Db* db)
 	defer(checkpoint_free, &cp);
 	checkpoint_prepare(&cp, &db->page_mgr, &db->config->id, schema, full);
 	if (checkpoint(&cp))
-		archive_add(&db->archive, cp.lsn, full);
+	{
+		auto type = VOLUME_CHECKPOINT;
+		if (full)
+			type = VOLUME_CHECKPOINT_FULL;
+		auto volume = volume_allocate(cp.lsn, &db->archive.id, type);
+		archive_add(&db->archive, volume);
+	}
 	archive_gc(&db->archive);
 
 	db_dirty(db, false);

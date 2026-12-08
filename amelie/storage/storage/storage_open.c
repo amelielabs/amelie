@@ -130,7 +130,7 @@ storage_open_db(Db* db)
 		part_open(part);
 	}
 
-	// close checkpoints files
+	// close checkpoints
 	archive_close(archive);
 }
 
