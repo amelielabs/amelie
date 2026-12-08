@@ -60,12 +60,16 @@ archive_open(Archive* self)
 		if (entry->d_name[0] == '.')
 			continue;
 
-		// <lsn>.incomplete
-		// <lsn>
-		// <lsn>.checkpoint
-		// <lsn>.diff
+		// <id>.incomplete
+		// <id>
+		// <id>.checkpoint
+		// <id>.diff
+		// <id>.archive.<id_rel>
 		uint64_t id;
-		auto type = volume_id_of(entry->d_name, &id);
+		Uuid     id_rel;
+		uuid_init(&id_rel);
+
+		auto type = volume_id_of(entry->d_name, &id, &id_rel);
 		if (type == VOLUME_UNDEF || type == VOLUME_SCHEMA)
 			continue;
 
@@ -80,7 +84,7 @@ archive_open(Archive* self)
 		}
 
 		// add checkpoint
-		auto volume = volume_allocate(id, &self->id, type);
+		auto volume = volume_allocate(type, id, &self->id, &id_rel);
 		archive_add(self, volume);
 
 		// open file

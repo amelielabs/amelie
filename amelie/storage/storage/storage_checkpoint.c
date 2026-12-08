@@ -102,7 +102,7 @@ storage_checkpoint_db(Storage* self, Db* db)
 		auto type = VOLUME_CHECKPOINT_DIFF;
 		if (full)
 			type = VOLUME_CHECKPOINT;
-		auto volume = volume_allocate(cp.lsn, &db->archive.id, type);
+		auto volume = volume_allocate(type, cp.lsn, &db->archive.id, NULL);
 		archive_add(&db->archive, volume);
 	}
 	archive_gc(&db->archive);
