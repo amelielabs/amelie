@@ -22,10 +22,3 @@
 #include "page/page.h"
 #include "page/page_mgr.h"
 #include "page/pages.h"
-
-// archive
-#include "page/volume.h"
-#include "page/archive.h"
-
-// checkpoint
-#include "page/checkpoint.h"

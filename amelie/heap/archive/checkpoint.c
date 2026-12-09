@@ -13,6 +13,7 @@
 #include <amelie_runtime>
 #include <amelie_type.h>
 #include <amelie_page.h>
+#include <amelie_archive.h>
 
 void
 checkpoint_init(Checkpoint* self, Archive* archive)
@@ -140,7 +141,7 @@ checkpoint_create(Checkpoint* self)
 }
 
 static void
-checkpoint_complete(Checkpoint* self)
+checkpoint_rename(Checkpoint* self)
 {
 	// rename schema as completed
 	char path[PATH_MAX];
@@ -211,7 +212,7 @@ checkpoint(Checkpoint* self)
 		checkpoint_create(self);
 
 		// rename lsn
-		checkpoint_complete(self);
+		checkpoint_rename(self);
 
 		// sync directory
 		if (config()->storage_sync)
@@ -222,6 +223,8 @@ checkpoint(Checkpoint* self)
 		checkpoint_abort(self);
 		return;
 	}
+
+	// todo: complete
 
 	// register checkpoint
 	archive_add(self->archive, self->volume);

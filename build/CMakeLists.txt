@@ -79,6 +79,7 @@ include_directories("${AMELIE_ROOT}/server/server")
 include_directories("${AMELIE_ROOT}/heap")
 include_directories("${AMELIE_ROOT}/heap/type")
 include_directories("${AMELIE_ROOT}/heap/page")
+include_directories("${AMELIE_ROOT}/heap/archive")
 include_directories("${AMELIE_ROOT}/heap/flat")
 include_directories("${AMELIE_ROOT}/heap/heap")
 include_directories("${AMELIE_ROOT}/heap/index")
@@ -188,8 +189,8 @@ set(AMELIE_SOURCES_HEAP
     ${AMELIE_ROOT}/heap/page/page.c
     ${AMELIE_ROOT}/heap/page/page_mgr.c
     ${AMELIE_ROOT}/heap/page/pages.c
-    ${AMELIE_ROOT}/heap/page/archive.c
-    ${AMELIE_ROOT}/heap/page/checkpoint.c
+    ${AMELIE_ROOT}/heap/archive/archive.c
+    ${AMELIE_ROOT}/heap/archive/checkpoint.c
     ${AMELIE_ROOT}/heap/flat/flat.c
     ${AMELIE_ROOT}/heap/heap/heap.c
     ${AMELIE_ROOT}/heap/heap/row_encode.c

@@ -27,16 +27,18 @@ struct Page
 	// 64 bytes (aligned by cache line)
 	uint32_t crc;
 	uint32_t crc_data;
+
 	uint32_t id;
 	Uuid     id_rel;
 	uint32_t id_column;
+
 	uint8_t  type;
 	uint8_t  compression;
-	uint8_t  dirty: 1;
-	uint8_t  free: 1;
+	uint8_t  dirty:     1;
+	uint8_t  free:      1;
 	uint8_t  reference: 1;
-	uint8_t  archive: 1;
-	uint8_t  unused: 4;
+	uint8_t  archive:   1;
+	uint8_t  unused:    4;
 	uint8_t  padding;
 
 	// usage

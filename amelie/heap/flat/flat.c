@@ -13,6 +13,7 @@
 #include <amelie_runtime>
 #include <amelie_type.h>
 #include <amelie_page.h>
+#include <amelie_archive.h>
 #include <amelie_flat.h>
 
 Flat*
