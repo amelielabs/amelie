@@ -17,9 +17,6 @@ struct Row
 {
 	// 16 bytes
 
-	// unused
-	uint64_t unused:      32;
-
 	// row
 	uint64_t columns:     16;
 	uint64_t byte:        1;
@@ -31,7 +28,11 @@ struct Row
 	uint64_t free:        1;
 	uint64_t reserved:    4;
 
-	// heap location (64bit cut)
+	// heap location
+	uint64_t page:        22;
+	uint64_t unused:      10;
+
+	// (64bit cut)
 	uint64_t offset:      16; // 64k
 	uint64_t prev:        22; // 4194304 pages
 	uint64_t prev_offset: 16;
@@ -55,7 +56,6 @@ row_prepare(Row*     self,
             bool     byte,
             int      size)
 {
-	self->unused   = 0;
 	self->columns  = columns;
 	self->byte     = byte;
 	self->deleted  = false;

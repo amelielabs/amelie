@@ -11,7 +11,8 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct Page Page;
+typedef struct Page       Page;
+typedef struct PageHeader PageHeader;
 
 enum
 {
@@ -25,8 +26,7 @@ enum
 struct Page
 {
 	// 64 bytes (aligned by cache line)
-	uint32_t crc;
-	uint32_t crc_data;
+	uint64_t data;
 
 	uint32_t id;
 	Uuid     id_rel;
@@ -50,20 +50,49 @@ struct Page
 	// location
 	uint64_t file;
 	uint32_t file_offset;
-	uint8_t  data[];
 } packed;
+
+struct PageHeader
+{
+	uint32_t crc;
+	uint32_t crc_data;
+	Page     page;
+};
+
+uint64_t page_save(Page*, File*, uint64_t, uint32_t);
+uint64_t page_load(Page*, File*, uint64_t);
+
+static inline void
+page_allocate(Page* self)
+{
+	// allocate page data
+	assert(! self->data);
+	auto prot = PROT_READ|PROT_WRITE;
+	uint8_t* pointer = mmap(NULL, self->size, prot, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+	if (unlikely(pointer == MAP_FAILED))
+		error_system();
+	self->data = (uint64_t)pointer;
+}
+
+static inline void
+page_free(Page* self)
+{
+	if (self->data)
+	{
+		vfs_munmap((void*)self->data, self->size);
+		self->data = 0;
+	}
+}
 
 always_inline static inline uint8_t*
 page_at(Page* self, uint32_t offset)
 {
-	return (uint8_t*)self + offset;
+	assert(self->data != 0);
+	return (uint8_t*)self->data + offset;
 }
 
 always_inline static inline uintptr_t
 page_end(Page* self)
 {
-	return (uintptr_t)self + self->position;
+	return (uintptr_t)self->data + self->position;
 }
-
-uint64_t page_save(Page*, File*, uint64_t, uint32_t);
-uint64_t page_load(Page*, File*, uint64_t);

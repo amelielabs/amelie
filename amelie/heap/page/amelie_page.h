@@ -20,5 +20,6 @@
 
 // page
 #include "page/page.h"
+#include "page/page_arena.h"
 #include "page/page_mgr.h"
 #include "page/pages.h"

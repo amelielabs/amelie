@@ -97,9 +97,9 @@ select * from test;
 
 id  data
 ──────────
-1   2
 2   3
 3   4
+1   2
 drop table test;
 disconnect S0;
 close E0;

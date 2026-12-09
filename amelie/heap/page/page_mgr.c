@@ -17,44 +17,53 @@
 void
 page_mgr_init(PageMgr* self)
 {
-	self->count      = 0;
-	self->count_free = 0;
-	self->size_page  = 64 * 1024;
-	buf_init(&self->list);
+	self->current     = NULL;
+	self->list        = NULL;
+	self->count       = 0;
+	self->count_free  = 0;
+	self->count_arena = 0;
+	self->size_page   = 64 * 1024;
 	buf_init(&self->list_free);
 }
 
 void
 page_mgr_free(PageMgr* self)
 {
-	for (auto i = 0; i < self->count; i++)
+	auto arena = self->list;
+	while (arena)
 	{
-		void* pointer = page_mgr_at(self, i);
-		vfs_munmap(pointer, self->size_page);
+		auto next = arena->next;
+		page_arena_free(arena);
+		arena = next;
 	}
-	buf_free(&self->list);
+	self->current = NULL;
+	self->list = NULL;
 	buf_free(&self->list_free);
 }
 
 static void
 page_mgr_allocate(PageMgr* self)
 {
-	// allocate page
-	auto prot = PROT_READ|PROT_WRITE;
-	uint8_t* pointer = mmap(NULL, self->size_page, prot, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
-	if (unlikely(pointer == MAP_FAILED))
-		error_system();
+	auto current = self->current;
+	if (!current || current->count == current->capacity)
+	{
+		auto arena = page_arena_allocate(1024);
+		if (current)
+			current->next = arena;
+		else
+			self->list = arena;
+		self->current = arena;
+		current = arena;
+		self->count_arena++;
+	}
 
-	auto page = (Page*)(pointer);
+	auto page = &current->list[current->count++];
 	memset(page, 0, sizeof(Page));
-	page->free          = true;
-	page->size          = self->size_page;
-	page->position      = sizeof(Page);
-	page->position_last = page->position;
-
-	buf_write(&self->list, &page, sizeof(Page**));
-	buf_write(&self->list_free, &page, sizeof(Page**));
+	page->free = true;
+	page->size = self->size_page;
 	self->count++;
+
+	buf_write(&self->list_free, &page, sizeof(Page**));
 	self->count_free++;
 }
 
@@ -64,12 +73,15 @@ page_mgr_pop(PageMgr* self)
 	if (unlikely(! self->count_free))
 		page_mgr_allocate(self);
 
-	auto page = page_mgr_at_free(self, self->count_free - 1);
+	auto page = *(Page**)(self->list_free.position - sizeof(Page**));
 	buf_truncate(&self->list_free, sizeof(Page**));
 	self->count_free--;
 
 	page->free  = false;
 	page->dirty = true;
+	if (! page->data)
+		page_allocate(page);
+
 	return page;
 }
 
@@ -81,9 +93,10 @@ page_mgr_push(PageMgr* self, Page* page)
 	page->dirty         = false;
 	page->id            = 0;
 	page->id_column     = UINT32_MAX;
-	page->position      = sizeof(Page);
-	page->position_last = page->position;
+	page->position      = 0;
+	page->position_last = 0;
 
+	// page data kept allocated
 	uuid_init(&page->id_rel);
 	buf_write(&self->list_free, &page, sizeof(Page**));
 	self->count_free++;
@@ -110,6 +123,10 @@ page_mgr_status(PageMgr* self, Buf* buf)
 	// pages_free
 	encode_raw(buf, "pages_free", 10);
 	encode_int(buf, self->count_free);
+
+	// arenas
+	encode_raw(buf, "arenas", 6);
+	encode_int(buf, self->count_arena);
 
 	encode_obj_end(buf);
 }

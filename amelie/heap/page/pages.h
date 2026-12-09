@@ -71,7 +71,7 @@ hot static inline bool
 pages_ensure(Pages* self, uint32_t size)
 {
 	// ensure size can fit the page
-	uint32_t max = self->mgr->size_page - sizeof(Page);
+	uint32_t max = self->mgr->size_page;
 	if (unlikely(size > max))
 		error("storage: max page capacity {u32} exceeded", max);
 

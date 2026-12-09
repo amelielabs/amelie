@@ -21,14 +21,16 @@ page_save(Page* self, File* file, uint64_t file_id, uint32_t file_offset)
 	{
 		// reference
 
-		// write page header only as a reference to the
-		// page from previous file
-		Page header = *self;
-		header.reference = true;
-		header.crc = runtime()->crc(0, &header.crc_data, sizeof(Page) - sizeof(uint32_t));
+		// write page header only as a reference to the page from other file
+		PageHeader header;
+		header.page = *self;
+		header.page.data = 0;
+		header.page.reference = true;
+		header.crc_data = 0;
+		header.crc = runtime()->crc(0, &header.crc_data, sizeof(PageHeader) - sizeof(uint32_t));
 
-		file_pwrite(file, &header, sizeof(Page), file_offset);
-		file_offset += sizeof(Page);
+		file_pwrite(file, &header, sizeof(PageHeader), file_offset);
+		file_offset += sizeof(PageHeader);
 		return file_offset;
 	}
 
@@ -38,26 +40,33 @@ page_save(Page* self, File* file, uint64_t file_id, uint32_t file_offset)
 	defer(encoder_free, &ec);
 	encoder_open(&ec, &config()->storage_compression);
 
-	// compress
-	auto page_data = self->data;
-	auto page_size = self->position - sizeof(Page);
+	// compress data
+	auto page_data = (uint8_t*)self->data;
+	auto page_size = self->position;
 	encoder_add(&ec, page_data, page_size);
 	encoder_encode(&ec);
 	auto iov = encoder_iov(&ec);
 
-	// set header
+	// update page
 	self->dirty           = false;
 	self->file            = file_id;
 	self->file_offset     = file_offset;
 	self->compression     = encoder_compression(&ec);
 	self->size_compressed = iov->iov_len;
+
+	// prepare header
+	PageHeader header;
+	header.page = *self;
+	header.page.data = 0;
 	if (config()->storage_crc)
-		self->crc_data = encoder_iov_crc(&ec);
-	self->crc = runtime()->crc(0, &self->crc_data, sizeof(Page) - sizeof(uint32_t));
+		header.crc_data = encoder_iov_crc(&ec);
+	else
+		header.crc_data = 0;
+	header.crc  = runtime()->crc(0, &header.crc_data, sizeof(PageHeader) - sizeof(uint32_t));
 
 	// write header
-	file_pwrite(file, self, sizeof(Page), file_offset);
-	file_offset += sizeof(Page);
+	file_pwrite(file, &header, sizeof(PageHeader), file_offset);
+	file_offset += sizeof(PageHeader);
 
 	// write data
 	page_data = iov->iov_base;
@@ -71,7 +80,7 @@ uint64_t
 page_load(Page* self, File* file, uint64_t offset)
 {
 	// read header
-	Page header;
+	PageHeader header;
 	file_pread(file, &header, sizeof(header), offset);
 	offset += sizeof(header);
 
@@ -80,7 +89,10 @@ page_load(Page* self, File* file, uint64_t offset)
 	if (crc != header.crc)
 		error("storage: file '{str}' header crc mismatch", &file->path);
 
-	memcpy(self, &header, sizeof(header));
+	// set page
+	auto data = self->data;
+	memcpy(self, &header.page, sizeof(Page));
+	self->data = data;
 
 	// page is a reference to page from other file
 	if (self->reference)
@@ -91,7 +103,7 @@ page_load(Page* self, File* file, uint64_t offset)
 	encoder_init(&ec);
 	defer(encoder_free, &ec);
 	encoder_open(&ec, &config()->storage_compression);
-	encoder_set_compression(&ec, header.compression);
+	encoder_set_compression(&ec, self->compression);
 
 	// decode page or read page as is
 	if (encoder_active(&ec))
@@ -99,8 +111,8 @@ page_load(Page* self, File* file, uint64_t offset)
 		// read into buffer
 		auto buf = buf_create();
 		defer_buf(buf);
-		file_pread_buf(file, buf, header.size_compressed, offset);
-		offset += header.size_compressed;
+		file_pread_buf(file, buf, self->size_compressed, offset);
+		offset += self->size_compressed;
 
 		// validate crc
 		if (config()->storage_crc)
@@ -110,15 +122,15 @@ page_load(Page* self, File* file, uint64_t offset)
 				error("storage: file '{str}' data crc mismatch", &file->path);
 		}
 
-		encoder_decode(&ec, self->data,
-		               self->position - sizeof(Page),
+		encoder_decode(&ec, (uint8_t*)self->data, self->position,
 		               buf->start,
 		               buf_size(buf));
 	} else
 	{
 		// read into page
-		auto page_data = self->data;
-		auto page_size = self->position - sizeof(Page);
+		assert(self->data != 0);
+		auto page_data = (uint8_t*)self->data;
+		auto page_size = self->position;
 		file_pread(file, page_data, page_size, offset);
 		offset += page_size;
 

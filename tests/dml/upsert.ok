@@ -622,10 +622,10 @@ select * from test;
 
 id  data  value
 ─────────────────
-3   2     0
 1   1     0
 2   0     0
 0   2     1
+3   2     0
 select * from test index i;
 
 id  data  value

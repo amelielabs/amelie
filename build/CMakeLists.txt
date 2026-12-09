@@ -347,16 +347,6 @@ set(AMELIE_SOURCES_SYSTEM
     ${AMELIE_ROOT}/system/system/main.c
     ${AMELIE_ROOT}/system/api/amelie.c)
 
-set(AMELIE_SOURCES
-    ${AMELIE_SOURCES_RUNTIME}
-    ${AMELIE_SOURCES_SERVER}
-    ${AMELIE_SOURCES_HEAP}
-    ${AMELIE_SOURCES_STORAGE}
-    ${AMELIE_SOURCES_REPL}
-    ${AMELIE_SOURCES_VM}
-    ${AMELIE_SOURCES_COMPILER}
-    ${AMELIE_SOURCES_SYSTEM})
-
 set(AMELIE_SOURCES_MAIN
     ${AMELIE_ROOT}/main/main/main.c
     ${AMELIE_ROOT}/main/main/main_cmd.c
@@ -399,6 +389,16 @@ set(AMELIE_SOURCES_UNIT
     ${CMAKE_SOURCE_DIR}/tests/unit/test_heap.c
     ${CMAKE_SOURCE_DIR}/tests/unit/test_lock.c
     ${CMAKE_SOURCE_DIR}/tests/unit/test_api.c)
+
+set(AMELIE_SOURCES
+    ${AMELIE_SOURCES_RUNTIME}
+    ${AMELIE_SOURCES_SERVER}
+    ${AMELIE_SOURCES_HEAP}
+    ${AMELIE_SOURCES_STORAGE}
+    ${AMELIE_SOURCES_REPL}
+    ${AMELIE_SOURCES_VM}
+    ${AMELIE_SOURCES_COMPILER}
+    ${AMELIE_SOURCES_SYSTEM})
 
 # use fast math only for the vectorized processing
 set_source_files_properties(

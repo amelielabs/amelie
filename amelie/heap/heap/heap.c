@@ -101,7 +101,7 @@ heap_open(Heap* self)
 {
 	// set header
 	auto pages = &self->pages;
-	auto size = sizeof(Page) + sizeof(HeapHeader) + sizeof(HeapBucket) * 256;
+	auto size = sizeof(HeapHeader) + sizeof(HeapBucket) * 256;
 	unused(size);
 	assert(pages->meta && pages->meta->position == size);
 	self->header  = (HeapHeader*)pages->meta->data;
@@ -233,7 +233,7 @@ heap_add(Heap* self, int size)
 		row->prev           = 0;
 		row->prev_offset    = 0;
 		row->free           = false;
-		heap_page_of(row)->dirty = true;
+		heap_page_of(self, row)->dirty = true;
 
 		// mark bucket as empty
 		if (! bucket->list_offset)
@@ -247,6 +247,7 @@ heap_add(Heap* self, int size)
 		row = (Row*)page_at(page, page->position);
 		row_init(row);
 		row->bucket = bucket->id;
+		row->page   = page->id;
 		row->offset = page->position;
 
 		page->position_last = page->position;
@@ -278,7 +279,7 @@ heap_remove(Heap* self, Row* row)
 	if (! bucket->list_offset)
 		heap_bucket_set(self, bucket);
 
-	auto page = heap_page_of(row);
+	auto page = heap_page_of(self, row);
 	page->dirty = true;
 	bucket->list        = page->id;
 	bucket->list_offset = row->offset;

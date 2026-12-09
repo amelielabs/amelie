@@ -20,6 +20,8 @@ checkpoint_init(Checkpoint* self, Archive* archive)
 {
 	self->volume         = NULL;
 	self->volume_archive = NULL;
+	self->offset         = 0;
+	self->offset_archive = 0;
 	self->lsn            = 0;
 	self->path           = NULL;
 	self->schema         = NULL;
@@ -69,14 +71,51 @@ checkpoint_create_schema(Checkpoint* self)
 static void
 checkpoint_set_dirty(Checkpoint* self)
 {
-	auto page_mgr = self->page_mgr;
-	for (auto i = 0; i < page_mgr->count; i++)
+	auto arena = self->page_mgr->list;
+	for (; arena; arena = arena->next)
 	{
-		auto page = page_mgr_at(page_mgr, i);
-		if (page->free)
-			continue;
-		page->dirty = true;
+		for (auto i = 0; i < arena->count; i++)
+		{
+			auto page = &arena->list[i];
+			if (page->free)
+				continue;
+			page->dirty = true;
+		}
 	}
+}
+
+static void
+checkpoint_page(Checkpoint* self, Page* page)
+{
+	// page (full or incremental)
+	auto volume = self->volume;
+	if (! page->archive)
+	{
+		// mark page as dirty on full checkpoint
+		if (self->full)
+			page->dirty = true;
+
+		self->offset = page_save(page, &volume->file, self->lsn, self->offset);
+		return;
+	}
+
+	// archive page
+	if (! page->reference)
+	{
+		auto archive = self->volume_archive;
+		if (! archive)
+		{
+			// create archive file
+			self->volume_archive = volume_allocate(VOLUME_ARCHIVE, self->lsn, &self->archive->id);
+			archive = self->volume_archive;
+			volume_create(archive);
+		}
+		self->offset_archive =
+			page_save(page, &archive->file, self->lsn, self->offset_archive);
+	}
+
+	// save reference to checkpoint
+	self->offset = page_save(page, &volume->file, self->lsn, self->offset);
 }
 
 static void
@@ -87,53 +126,26 @@ checkpoint_create(Checkpoint* self)
 	if (! self->full)
 		type = VOLUME_CHECKPOINT_DIFF;
 
-	auto volume = volume_allocate(type, self->lsn, &self->archive->id);
-	self->volume = volume;
-	volume_create(volume);
-
-	uint32_t offset = 0;
-	uint32_t offset_archive = 0;
+	// create checkpoint file
+	self->volume = volume_allocate(type, self->lsn, &self->archive->id);
+	volume_create(self->volume);
 
 	// save pages to checkpoint or archive
-	auto page_mgr = self->page_mgr;
-	for (auto i = 0; i < page_mgr->count; i++)
+	auto arena = self->page_mgr->list;
+	for (; arena; arena = arena->next)
 	{
-		auto page = page_mgr_at(page_mgr, i);
-		if (page->free)
-			continue;
-
-		// page (full or incremental)
-		if (! page->archive)
+		for (auto i = 0; i < arena->count; i++)
 		{
-			// mark page as dirty on full checkpoint
-			if (self->full)
-				page->dirty = true;
-
-			offset = page_save(page, &volume->file, self->lsn, offset);
-			continue;
+			auto page = &arena->list[i];
+			if (! page->free)
+				checkpoint_page(self, page);
 		}
-
-		// archive page
-		if (! page->reference)
-		{
-			auto archive = self->volume_archive;
-			if (! archive)
-			{
-				self->volume_archive = volume_allocate(VOLUME_ARCHIVE, self->lsn, &self->archive->id);
-				archive = self->volume_archive;
-				volume_create(archive);
-			}
-			offset_archive = page_save(page, &archive->file, self->lsn, offset_archive);
-		}
-
-		// save reference to checkpoint
-		offset = page_save(page, &volume->file, self->lsn, offset);
 	}
 
 	// sync
 	if (config()->storage_sync)
 	{
-		file_sync(&volume->file);
+		file_sync(&self->volume->file);
 
 		if (self->volume_archive)
 			file_sync(&self->volume_archive->file);

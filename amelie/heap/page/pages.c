@@ -59,7 +59,7 @@ pages_add_meta(Pages* self)
 	page->id        = UINT32_MAX;
 	page->id_rel    = *self->id_rel;
 	page->id_column = self->id_column;
-	page->position  = sizeof(Page);
+	page->position  = 0;
 	self->meta      = page;
 	return page;
 }

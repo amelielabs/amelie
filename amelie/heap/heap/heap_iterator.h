@@ -39,7 +39,7 @@ heap_iterator_next_row(HeapIterator* self)
 		self->page       = pages_at(pages, 0);
 		self->page_order = 0;
 		self->eof        = false;
-		self->current    = heap_at(self->heap, 0, sizeof(Page));
+		self->current    = heap_at(self->heap, 0, 0);
 		return;
 	}
 
@@ -70,7 +70,7 @@ heap_iterator_next_row(HeapIterator* self)
 	self->eof = false;
 	self->page_order++;
 	self->page = pages_at(self->pages, self->page_order);
-	self->current = (Row*)page_at(self->page, sizeof(Page));
+	self->current = (Row*)page_at(self->page, 0);
 }
 
 hot static inline void
@@ -113,7 +113,7 @@ heap_iterator_open(HeapIterator* self, Heap* heap, bool last)
 	self->page       = pages_at(pages, 0);
 	self->page_order = 0;
 	self->eof        = false;
-	self->current    = heap_at(heap, 0, sizeof(Page));
+	self->current    = heap_at(heap, 0, 0);
 	heap_iterator_next_allocated(self);
 }
 
@@ -136,13 +136,11 @@ heap_iterator_set(HeapIterator* self, uint32_t page_id, uint32_t page_offset)
 	auto page = pages_get(pages, page_id);
 	if (page_offset > page->position_last)
 		return false;
-	if (page_offset < sizeof(Page))
-		return false;
 
 	auto row = heap_at(heap, page_id, page_offset);
 	if (row->offset != page_offset || row->free)
 		return false;
-	if (heap_page_of(row)->id != page_id)
+	if (row->page != page_id)
 		return false;
 
 	self->page       = page;

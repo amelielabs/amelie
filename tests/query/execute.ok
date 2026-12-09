@@ -139,6 +139,7 @@ create database z tags team;
 execute on team.test(124);
 @team.test(125);
 @team.test {"id": 126};
+watch execute;
 connect E0 S1 127.0.0.1:3485/x;
 select * from test;
 

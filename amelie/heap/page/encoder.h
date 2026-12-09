@@ -77,7 +77,7 @@ encoder_set_compression(Encoder* self, int id)
 		return;
 	self->compression = compression_create(&runtime()->cache_compression, id, 0);
 	if (! self->compression)
-		error("object: invalid compression id '{d}'", id);
+		error("invalid compression id '{d}'", id);
 }
 
 static inline void

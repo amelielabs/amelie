@@ -35,7 +35,7 @@ flat_allocate(PageMgr* page_mgr, Uuid* id, Column* column)
 		(64 * sizeof(FlatRow)) +   // 64 vectors rows refs
 		(64 * column->size_flat);  // 64 vectors
 
-	auto buckets = (size_page - sizeof(Page)) / size_bucket;
+	auto buckets = size_page / size_bucket;
 	self->page_rows   = buckets * 64;
 	self->page_bitmap = buckets * sizeof(uint64_t);
 
@@ -71,7 +71,7 @@ flat_open(Flat* self)
 {
 	// set header
 	auto pages = &self->pages;
-	assert(pages->meta && pages->meta->position == sizeof(Page) + sizeof(FlatHeader));
+	assert(pages->meta && pages->meta->position == sizeof(FlatHeader));
 	self->header = (FlatHeader*)pages->meta->data;
 }
 
@@ -105,7 +105,7 @@ flat_add(Flat* self, int row_page, int row_offset)
 		// prepare the page bitmap
 		auto current = pages->current;
 		current->position = pages->mgr->size_page;
-		memset(current->data, 0, self->page_bitmap);
+		memset((uint8_t*)current->data, 0, self->page_bitmap);
 	}
 	auto page     = pages->current;
 	auto page_row = page->position_last;

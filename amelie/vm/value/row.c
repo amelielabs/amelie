@@ -164,7 +164,7 @@ row_create_vector(Part*    part,
 	auto flat = flats_at(&part->flats, column);
 
 	auto current = flat->pages.current;
-	auto id = flat_add(flat, heap_page_of(row)->id, row->offset);
+	auto id = flat_add(flat, row->page, row->offset);
 	*(uint32_t*)row_column(row, column) = id;
 	*delta += pages_delta(&flat->pages, current);
 
@@ -397,7 +397,7 @@ row_update(Part*     part,
 			auto flat = flats_at(&part->flats, column);
 
 			auto current = flat->pages.current;
-			auto id = flat_add(flat, heap_page_of(row)->id, row->offset);
+			auto id = flat_add(flat, row->page, row->offset);
 			delta += pages_delta(&flat->pages, current);
 
 			*(uint32_t*)row_column(row, column) = id;

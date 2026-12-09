@@ -15,11 +15,13 @@ typedef struct PageMgr PageMgr;
 
 struct PageMgr
 {
-	int count;
-	int count_free;
-	int size_page;
-	Buf list;
-	Buf list_free;
+	PageArena* current;
+	PageArena* list;
+	Buf        list_free;
+	int        count;
+	int        count_free;
+	int        count_arena;
+	int        size_page;
 };
 
 void  page_mgr_init(PageMgr*);
@@ -27,15 +29,3 @@ void  page_mgr_free(PageMgr*);
 Page* page_mgr_pop(PageMgr*);
 void  page_mgr_push(PageMgr*, Page*);
 void  page_mgr_status(PageMgr*, Buf*);
-
-static inline Page*
-page_mgr_at(PageMgr* self, int order)
-{
-	return ((Page**)self->list.start)[order];
-}
-
-static inline Page*
-page_mgr_at_free(PageMgr* self, int order)
-{
-	return ((Page**)self->list_free.start)[order];
-}
