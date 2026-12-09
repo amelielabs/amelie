@@ -233,7 +233,7 @@ heap_add(Heap* self, int size)
 		row->prev           = 0;
 		row->prev_offset    = 0;
 		row->free           = false;
-		heap_page_of(self, row)->dirty = true;
+		pages_get(&self->pages, row->page)->dirty = true;
 
 		// mark bucket as empty
 		if (! bucket->list_offset)
@@ -279,7 +279,7 @@ heap_remove(Heap* self, Row* row)
 	if (! bucket->list_offset)
 		heap_bucket_set(self, bucket);
 
-	auto page = heap_page_of(self, row);
+	auto page = pages_get(&self->pages, row->page);
 	page->dirty = true;
 	bucket->list        = page->id;
 	bucket->list_offset = row->offset;

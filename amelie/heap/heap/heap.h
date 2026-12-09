@@ -46,12 +46,6 @@ heap_at(Heap* self, int page, int offset)
 	return (Row*)pages_pointer_of(&self->pages, page, offset);
 }
 
-always_inline static inline Page*
-heap_page_of(Heap* self, Row* row)
-{
-	return pages_get(&self->pages, row->page);
-}
-
 Heap* heap_allocate(PageMgr*, Retention*, Uuid*);
 void  heap_free(Heap*);
 void  heap_open(Heap*);
