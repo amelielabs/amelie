@@ -79,8 +79,7 @@ page_mgr_pop(PageMgr* self)
 
 	page->free  = false;
 	page->dirty = true;
-	if (! page->data)
-		page_allocate(page);
+	page_allocate(page);
 
 	return page;
 }
@@ -95,8 +94,8 @@ page_mgr_push(PageMgr* self, Page* page)
 	page->id_column     = UINT32_MAX;
 	page->position      = 0;
 	page->position_last = 0;
+	page_free(page);
 
-	// page data kept allocated
 	uuid_init(&page->id_rel);
 	buf_write(&self->list_free, &page, sizeof(Page**));
 	self->count_free++;

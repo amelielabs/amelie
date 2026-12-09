@@ -19,8 +19,7 @@ typedef enum
 	VOLUME_SCHEMA,
 	VOLUME_SCHEMA_INCOMPLETE,
 	VOLUME_CHECKPOINT,
-	VOLUME_CHECKPOINT_DIFF,
-	VOLUME_ARCHIVE
+	VOLUME_CHECKPOINT_DIFF
 } VolumeType;
 
 struct Volume
@@ -81,10 +80,6 @@ volume_id_of(const char* name, uint64_t* id)
 	if (! strcmp(name, ".diff"))
 		return VOLUME_CHECKPOINT_DIFF;
 
-	// <id>.archive
-	if (! strncmp(name, ".archive.", 9))
-		return VOLUME_ARCHIVE;
-
 error:
 	return VOLUME_UNDEF;
 }
@@ -97,7 +92,6 @@ volume_type_of(VolumeType type)
 	case VOLUME_SCHEMA_INCOMPLETE: return ".incomplete";
 	case VOLUME_CHECKPOINT:        return ".checkpoint";
 	case VOLUME_CHECKPOINT_DIFF:   return ".diff";
-	case VOLUME_ARCHIVE:           return ".archive";
 	default:
 		break;
 	}
@@ -115,7 +109,6 @@ volume_path(Volume* self, VolumeType type, char* path)
 	// <id>
 	// <id>.checkpoint
 	// <id>.diff
-	// <id>.archive
 	format(path, PATH_MAX, "{s}/storage/{s}/{u64}{s}",
 	       state_directory(), uuid,
 	       self->id,

@@ -19,7 +19,6 @@ void
 archive_init(Archive* self, Uuid* id)
 {
 	self->checkpoint = NULL;
-	self->archive    = NULL;
 	self->id         = *id;
 	self->list_count = 0;
 	list_init(&self->list);
@@ -66,7 +65,6 @@ archive_open(Archive* self)
 		// <id>
 		// <id>.checkpoint
 		// <id>.diff
-		// <id>.archive
 		uint64_t id;
 		auto type = volume_id_of(entry->d_name, &id);
 		if (type == VOLUME_UNDEF || type == VOLUME_SCHEMA)
@@ -125,9 +123,6 @@ archive_gc(Archive* self)
 	list_foreach_safe(&self->list)
 	{
 		auto ref = list_at(Volume, link);
-		if (ref->type == VOLUME_ARCHIVE)
-			continue;
-
 		if (ref->id >= full->id)
 			continue;
 
@@ -227,12 +222,6 @@ archive_add(Archive* self, Volume* volume)
 	// track last checkpoint
 	if (!self->checkpoint || volume->id > self->checkpoint->id)
 		self->checkpoint = volume;
-
-	// track last archive
-	if (volume->type != VOLUME_CHECKPOINT)
-		return;
-	if (!self->archive || volume->id > self->archive->id)
-		self->archive = volume;
 }
 
 Volume*
