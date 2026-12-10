@@ -118,7 +118,7 @@ show
 ────
 {
   "send": 3145728,
-  "execute": 8
+  "loop": 8
 }
 # test: memory
 select show('memory');

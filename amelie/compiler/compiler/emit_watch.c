@@ -26,7 +26,7 @@ emit_watch(Compiler* self, Ast* ast)
 {
 	AstWatch* watch = ast_watch_of(ast);
 
-	// WATCH PUBLISH
+	// WATCH SEND
 	if (! watch->expr)
 	{
 		op0(self, CSYNC);

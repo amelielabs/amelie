@@ -19,26 +19,26 @@
 #include <amelie_parser.h>
 
 void
-parse_execute(Stmt* self, bool at)
+parse_send(Stmt* self, bool at)
 {
-	// EXECUTE [ON] db.relation (expr, ...)
-	// EXECUTE [ON] db.relation expr
-	// EXECUTE [ON] db stmt
+	// SEND [TO] db.relation (expr, ...)
+	// SEND [TO] db.relation expr
+	// SEND [TO] db stmt
 	//
 	// @db.relation (expr, ...)
 	// @db.relation expr
 	// @db stmt
 	//
-	auto stmt = ast_execute_allocate(self->block);
+	auto stmt = ast_send_allocate(self->block);
 	self->ast = &stmt->ast;
 
 	// mark for rw
-	access_set_execute(&self->parser->program->access);
+	access_set_send(&self->parser->program->access);
 
-	// [ON]
+	// [TO]
 	if (! at)
 	{
-		stmt_if(self, KON);
+		stmt_if(self, KTO);
 		stmt_if(self, '@');
 	}
 

@@ -18,7 +18,7 @@ struct Request
 	Db*      db;
 	Endpoint endpoint;
 	bool     replay;
-	bool     execute;
+	bool     send;
 	Local    local;
 	Output   output;
 	Lock     lock;
@@ -51,9 +51,9 @@ request_reset(Request* self, bool unlock_storage)
 	if (unlock_storage)
 		unlock(&self->lock);
 
-	self->db      = NULL;
-	self->replay  = false;
-	self->execute = false;
+	self->db     = NULL;
+	self->replay = false;
+	self->send   = false;
 	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
@@ -70,9 +70,9 @@ request_free(Request* self)
 static inline void
 request_init(Request* self)
 {
-	self->db      = NULL;
-	self->replay  = false;
-	self->execute = false;
+	self->db     = NULL;
+	self->replay = false;
+	self->send   = false;
 	lock_init(&self->lock);
 	lock_init(&self->lock_db);
 	lock_init(&self->lock_system);
@@ -114,8 +114,8 @@ request_auth(Request* self, Auth* auth, Token* token)
 	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
 	self->db = db;
 
-	// set execute limit (nested loop max)
-	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_EXECUTE);
+	// set send limit (nested loop max)
+	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_LOOP);
 }
 
 hot static inline void

@@ -22,26 +22,26 @@
 #include <amelie_compiler.h>
 
 hot int
-emit_execute(Compiler* self, Ast* ast)
+emit_send(Compiler* self, Ast* ast)
 {
-	auto execute = ast_execute_of(ast);
+	auto send = ast_send_of(ast);
 
 	// push values
-	auto ref = execute->values.list;
+	auto ref = send->values.list;
 	while (ref)
 	{
-		emit_push(self, &execute->from, ref->ast);
+		emit_push(self, &send->from, ref->ast);
 		ref = ref->next;
 	}
 
 	// data
 	auto data = &self->code_data->data;
 	auto offset = buf_size(data);
-	encode_str(data, &execute->db);
-	encode_str(data, &execute->rel);
-	encode_str(data, &execute->sql);
+	encode_str(data, &send->db);
+	encode_str(data, &send->rel);
+	encode_str(data, &send->sql);
 
-	// CEXECUTE
-	op3(self, CEXECUTE, offset, execute->values.count, execute->values_with);
+	// CSEND
+	op3(self, CSEND, offset, send->values.count, send->values_with);
 	return -1;
 }

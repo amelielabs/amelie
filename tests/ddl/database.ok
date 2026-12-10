@@ -83,7 +83,7 @@ limits
 ──────
 {
   "send": 123,
-  "execute": 8
+  "loop": 8
 }
 # test: drop database statement parsing
 drop database;
@@ -343,7 +343,7 @@ limits
 {
   "send": 3145728,
   "write": 123,
-  "execute": 8
+  "loop": 8
 }
 alter database test set limit write 123,;
 error: alter database test set limit write 123,❰;❱ ⟵ limit name expected
@@ -355,7 +355,7 @@ limits
 {
   "send": 123,
   "write": 123,
-  "execute": 8
+  "loop": 8
 }
 # test: alter database unset limit
 alter database test unset;
@@ -373,7 +373,7 @@ limits
 ──────
 {
   "send": 123,
-  "execute": 8
+  "loop": 8
 }
 alter database test unset limit write,;
 error: alter database test unset limit write,❰;❱ ⟵ limit name expected
@@ -383,7 +383,7 @@ select show('database', 'test', null, "verbose").limits;
 limits
 ──────
 {
-  "execute": 8
+  "loop": 8
 }
 drop database test;
 disconnect S0;

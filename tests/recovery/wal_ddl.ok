@@ -542,7 +542,7 @@ limits
 {
   "send": 3145728,
   "write": 10000,
-  "execute": 8
+  "loop": 8
 }
 # test: alter database unset limit
 alter database test2 unset limit write;
@@ -568,7 +568,7 @@ limits
 ──────
 {
   "send": 3145728,
-  "execute": 8
+  "loop": 8
 }
 # test: drop database
 drop database test2;
@@ -874,7 +874,7 @@ limits
 ──────
 {
   "send": 3145728,
-  "execute": 8,
+  "loop": 8,
   "tables": 0
 }
 drop table test;

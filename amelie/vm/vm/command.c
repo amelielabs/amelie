@@ -216,7 +216,7 @@ cupdate(Vm* self, Op* op)
 }
 
 hot void
-cexecute(Vm* self, Op* op)
+csend(Vm* self, Op* op)
 {
 	// [offset, values, values_with]
 	auto gtr      = self->gtr;
@@ -226,9 +226,9 @@ cexecute(Vm* self, Op* op)
 	if (state_recover())
 		return;
 
-	// check nested execute limit
+	// check nested send limit
 	if (! self->gtr->endpoint->loop)
-		error("EXECUTE loop limit reached");
+		error("SEND loop limit reached");
 
 	// read command
 	Str target;
@@ -242,8 +242,8 @@ cexecute(Vm* self, Op* op)
 	// find database or tag
 	auto rel = catalog_find(&share()->storage->catalog, REL_UNDEF, &target, true);
 
-	// create execute request record
-	auto buf    = &gtr->execute;
+	// create send record
+	auto buf    = &gtr->send;
 	auto offset = record_begin(buf, rel->id, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, 0);

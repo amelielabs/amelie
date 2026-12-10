@@ -371,9 +371,9 @@ parse_stmt(Stmt* self)
 	}
 
 	case '@':
-	case KEXECUTE:
-		self->id = STMT_EXECUTE;
-		parse_execute(self, ast->id == '@');
+	case KSEND:
+		self->id = STMT_SEND;
+		parse_send(self, ast->id == '@');
 		break;
 
 	case KIF:

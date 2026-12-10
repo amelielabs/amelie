@@ -3,41 +3,41 @@
 open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
 connect E0 S0 127.0.0.1:3485;
 
-# test: execute parsing
-execute;
-execute 123;
-execute abc;
+# test: send parsing
+send;
+send 123;
+send abc;
 
-# test: execute on db.rel ()
+# test: send to db.rel ()
 create table test (id int);
 
-execute on amelie.test;
-execute on amelie.test (123);
-execute on amelie.test (1, 2, 3);
-execute on amelie.test (123), (456);
+send to amelie.test;
+send to amelie.test (123);
+send to amelie.test (1, 2, 3);
+send to amelie.test (123), (456);
 
-watch execute;
+watch send;
 select * from test;
 
-execute amelie.test (1);
-execute amelie.test (2);
-execute amelie.test (3);
+send amelie.test (1);
+send amelie.test (2);
+send amelie.test (3);
 
-watch execute;
+watch send;
 select * from test;
 
-# test: execute on db.rel {}
-execute on amelie.test {"id": 4};
-execute on amelie.test {"xyz": 5};
+# test: send to db.rel {}
+send to amelie.test {"id": 4};
+send to amelie.test {"xyz": 5};
 
-watch execute;
+watch send;
 select * from test;
 
-# test: execute on db.rel []
-execute on amelie.test [5, 6, 7];
-execute on amelie.test [5];
+# test: send to db.rel []
+send to amelie.test [5, 6, 7];
+send to amelie.test [5];
 
-watch execute;
+watch send;
 select * from test;
 
 # test: @db.rel
@@ -45,28 +45,28 @@ select * from test;
 @amelie.test {"id": 7};
 @amelie.test [8];
 
-watch execute;
+watch send;
 select * from test;
 
-# test: execute on db stmt
-execute on amelie insert into test values (9);
+# test: send to db stmt
+send to amelie insert into test values (9);
 @amelie insert into test values (10);
 @amelie insert into test values (11);
 
-watch execute;
+watch send;
 select * from test;
 
-# test: execute on db stmt (system)
+# test: send to db stmt (system)
 @amelie checkpoint;
 @amelie create database xyz;
 
-watch execute;
+watch send;
 select * from test;
 
 show databases;
 drop table test;
 
-# test: execute on tag
+# test: send to tag
 create tag team;
 create database x tags team;
 create database y tags team;
@@ -75,10 +75,10 @@ create database z tags team;
 @team create table test (id int);
 @team insert into test values (123);
 
-execute on team.test(124);
+send to team.test(124);
 @team.test(125);
 @team.test {"id": 126};
-watch execute;
+watch send;
 
 connect E0 S1 127.0.0.1:3485/x;
 select * from test;

@@ -47,7 +47,7 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 	request_set(req, db, false);
 	req->replay = replay;
 	if (! replay)
-		req->execute = true;
+		req->send = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
@@ -78,7 +78,7 @@ apply_execute(Apply* self, Action* action)
 	}
 	auto record = (Record*)action->data;
 
-	// execute tag
+	// send to tag
 	if (rel->type == REL_TAG)
 	{
 		auto tag = tag_of(rel);
@@ -93,7 +93,7 @@ apply_execute(Apply* self, Action* action)
 		return;
 	}
 
-	// recovery or execute
+	// recovery or send request
 	auto db = db_of(rel);
 	if (db->compute != am_task)
 		return;

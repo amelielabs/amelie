@@ -78,7 +78,6 @@ Keyword keywords[] =
 	{ KEXPLAIN,               "explain",               7  },
 	{ KEXISTS,                "exists",                6  },
 	{ KEXPIRE,                "expire",                6  },
-	{ KEXECUTE,               "execute",               7  },
 
 	// f
 	{ KFALSE,                 "false",                 5  },
@@ -159,6 +158,7 @@ Keyword keywords[] =
 
 	// s
 	{ KSELECT,                "select",                6  },
+	{ KSEND,                  "send",                  4  },
 	{ KSELF,                  "self",                  4  },
 	{ KSET,                   "set",                   3  },
 	{ KSHOW,                  "show",                  4  },

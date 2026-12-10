@@ -21,7 +21,7 @@ enum
 	// transaction
 	LIMIT_WRITE,
 	LIMIT_COMPUTE,
-	LIMIT_EXECUTE,
+	LIMIT_LOOP,
 
 	// db
 	LIMIT_MEMORY,

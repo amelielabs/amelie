@@ -17,8 +17,8 @@ struct Batch
 {
 	Buf list;
 	int list_count;
-	Buf execute;
-	int execute_count;
+	Buf send;
+	int send_count;
 	Iov iov;
 };
 
@@ -29,18 +29,18 @@ batch_at(Batch* self, int order)
 }
 
 static inline Gtr*
-batch_at_execute(Batch* self, int order)
+batch_at_send(Batch* self, int order)
 {
-	return ((Gtr**)self->execute.start)[order];
+	return ((Gtr**)self->send.start)[order];
 }
 
 static inline void
 batch_init(Batch* self)
 {
 	self->list_count = 0;
-	self->execute_count = 0;
+	self->send_count = 0;
 	buf_init(&self->list);
-	buf_init(&self->execute);
+	buf_init(&self->send);
 	iov_init(&self->iov);
 }
 
@@ -48,7 +48,7 @@ static inline void
 batch_free(Batch* self)
 {
 	buf_free(&self->list);
-	buf_free(&self->execute);
+	buf_free(&self->send);
 	iov_free(&self->iov);
 }
 
@@ -56,9 +56,9 @@ static inline void
 batch_reset(Batch* self)
 {
 	self->list_count = 0;
-	self->execute_count = 0;
+	self->send_count = 0;
 	buf_reset(&self->list);
-	buf_reset(&self->execute);
+	buf_reset(&self->send);
 	iov_reset(&self->iov);
 }
 
@@ -77,26 +77,26 @@ batch_add(Batch* self, Gtr* gtr)
 	if (! access_ro(gtr->access))
 		iov_add_buf(&self->iov, &gtr->commit_write);
 
-	if (! buf_empty(&gtr->execute))
+	if (! buf_empty(&gtr->send))
 	{
-		buf_write(&self->execute, &gtr, sizeof(Gtr**));
-		self->execute_count++;
+		buf_write(&self->send, &gtr, sizeof(Gtr**));
+		self->send_count++;
 	}
 }
 
 hot static inline void
-batch_execute(Batch* self)
+batch_send(Batch* self)
 {
 	auto bus = &runtime()->bus;
-	for (auto it = 0; it < self->execute_count; it++)
+	for (auto it = 0; it < self->send_count; it++)
 	{
-		auto gtr = batch_at_execute(self, it);
-		auto pos = gtr->execute.start;
-		auto end = gtr->execute.position;
+		auto gtr = batch_at_send(self, it);
+		auto pos = gtr->send.start;
+		auto end = gtr->send.position;
 		while (pos < end)
 		{
 			auto record = (Record*)pos;
-			bus_add(bus, ACTION_EXECUTE, &record->id, NULL,
+			bus_add(bus, ACTION_SEND, &record->id, NULL,
 			        record->size,
 			        record);
 			pos += record->size;
@@ -107,9 +107,9 @@ batch_execute(Batch* self)
 hot static inline void
 batch_complete(Batch* self)
 {
-	// execute
-	if (self->execute_count > 0)
-		batch_execute(self);
+	// send
+	if (self->send_count > 0)
+		batch_send(self);
 
 	// wakeup transactions
 	for (auto it = 0; it < self->list_count; it++)

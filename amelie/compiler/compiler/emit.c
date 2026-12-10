@@ -147,8 +147,8 @@ emit_block(Compiler* self, Block* block)
 		case STMT_SELECT:
 			stmt->r = emit_select(self, stmt->ast, false);
 			break;
-		case STMT_EXECUTE:
-			stmt->r = emit_execute(self, stmt->ast);
+		case STMT_SEND:
+			stmt->r = emit_send(self, stmt->ast);
 			break;
 		default:
 			abort();

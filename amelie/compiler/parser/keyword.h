@@ -113,7 +113,6 @@ enum
 	KEXPLAIN,
 	KEXISTS,
 	KEXPIRE,
-	KEXECUTE,
 
 	// f
 	KFALSE,
@@ -196,6 +195,7 @@ enum
 
 	// s
 	KSELECT,
+	KSEND,
 	KSELF,
 	KSET,
 	KSHOW,

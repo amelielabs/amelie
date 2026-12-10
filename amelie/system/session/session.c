@@ -175,7 +175,7 @@ session_run(Session* self)
 	// commit
 	if (! req->replay)
 	{
-		if (!ro || access->execute)
+		if (!ro || access->send)
 			commit(share()->commit, gtr);
 	}
 
@@ -211,8 +211,8 @@ session_run_utility(Session* self)
 	if (!req->replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
 
-	// prevent system ddl during execute request
-	if (req->execute)
+	// prevent system ddl during send request
+	if (req->send)
 		if (access->utility_system || access->utility_db)
 			error("operation is not allowed");
 
