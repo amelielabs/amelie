@@ -14,10 +14,20 @@
 typedef struct AccessRel AccessRel;
 typedef struct Access    Access;
 
+enum
+{
+	ACCESS_NONE   = 0,
+	ACCESS_INSERT = 1ul << 0,
+	ACCESS_UPDATE = 1ul << 1,
+	ACCESS_DELETE = 1ul << 2,
+	ACCESS_SELECT = 1ul << 3,
+	ACCESS_CALL   = 1ul << 4
+};
+
 struct AccessRel
 {
 	Rel*     rel;
-	uint32_t perm;
+	uint32_t access;
 };
 
 struct Access
@@ -85,10 +95,18 @@ access_set_send(Access* self)
 	self->send = true;
 }
 
-hot static inline void
-access_add(Access* self, Rel* rel, uint32_t perm)
+static inline bool
+access_is_dml(uint32_t access)
 {
-	if (permission_is_dml(perm))
+	return (access & ACCESS_INSERT) ||
+	       (access & ACCESS_UPDATE) ||
+	       (access & ACCESS_DELETE);
+}
+
+hot static inline void
+access_add(Access* self, Rel* rel, uint32_t access)
+{
+	if (access_is_dml(access))
 		self->ro = false;
 
 	// add unique relation
@@ -97,14 +115,14 @@ access_add(Access* self, Rel* rel, uint32_t perm)
 		auto ref = access_at(self, i);
 		if (ref->rel == rel)
 		{
-			ref->perm |= perm;
+			ref->access |= access;
 			return;
 		}
 	}
 
 	auto ref  = (AccessRel*)buf_emplace(&self->list, sizeof(AccessRel));
-	ref->rel  = rel;
-	ref->perm = perm;
+	ref->rel    = rel;
+	ref->access = access;
 	self->count++;
 }
 
@@ -126,7 +144,7 @@ access_merge(Access* self, Access* access)
 	for (auto i = 0; i < access->count; i++)
 	{
 		auto rel = access_at(access, i);
-		access_add(self, rel->rel, rel->perm);
+		access_add(self, rel->rel, rel->access);
 	}
 }
 

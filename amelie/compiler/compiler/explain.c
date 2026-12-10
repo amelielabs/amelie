@@ -31,17 +31,45 @@ explain_access(Access* self, Buf* buf)
 		// target
 		buf_format(buf, "  •   {str} [", record->rel->name);
 
-		// permissions
+		// access
 		auto     first = true;
-		uint32_t perm  = record->perm;
-		while (perm > 0)
+		uint32_t mask  = record->access;
+		while (mask > 0)
 		{
-			auto id = permission_next(&perm);
-			if (first)
-				first = false;
-			else
+			if (! first)
 				buf_write(buf, ", ", 2);
-			buf_format(buf, "{s}", permission_name_of(id));
+			else
+				first = false;
+			if (mask & ACCESS_INSERT)
+			{
+				buf_write(buf, "insert", 6);
+				mask &= ~ACCESS_INSERT;
+				continue;
+			}
+			if (mask & ACCESS_UPDATE)
+			{
+				buf_write(buf, "update", 6);
+				mask &= ~ACCESS_UPDATE;
+				continue;
+			}
+			if (mask & ACCESS_DELETE)
+			{
+				buf_write(buf, "delete", 6);
+				mask &= ~ACCESS_DELETE;
+				continue;
+			}
+			if (mask & ACCESS_SELECT)
+			{
+				buf_write(buf, "select", 6);
+				mask &= ~ACCESS_SELECT;
+				continue;
+			}
+			if (mask & ACCESS_CALL)
+			{
+				buf_write(buf, "call", 4);
+				mask &= ~ACCESS_CALL;
+				continue;
+			}
 		}
 		buf_write(buf, "]\n", 2);
 	}
@@ -76,7 +104,7 @@ explain(Compiler* self, Program* program, Udf* udf, bool calls)
 		for (auto i = 0; i < access->count; i++)
 		{
 			auto record = access_at(access, i);
-			if (record->perm & PERM_CALL)
+			if (record->rel->type == REL_UDF)
 			{
 				auto ref = udf_of(record->rel);
 				auto ref_program = (Program*)ref->data;

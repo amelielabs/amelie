@@ -140,7 +140,7 @@ main
  11   ret                 0      0      -
 
 access
-  •   test [insert, update]
+  •   test [insert]
 begin
 	insert into test values(1, 0) on conflict do update set data = id;
 	select error("abort");
@@ -323,7 +323,7 @@ main
  30   ret                 1      0      -
 
 access
-  •   a [insert, update, select]
+  •   a [insert, select]
   •   b [update]
 begin
 	insert into a values (1, 0), (3, 0) on conflict do update set data = id;

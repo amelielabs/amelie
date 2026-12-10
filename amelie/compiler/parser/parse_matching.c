@@ -45,7 +45,7 @@ parse_matching(Stmt* self, From* from, Table* table)
 	target->from_table = table;
 	target->columns    = &table->config->columns;
 	str_set_str(&target->name, &table->config->name);
-	access_add(&self->parser->program->access, &table->rel, PERM_SELECT);
+	access_add(&self->parser->program->access, &table->rel, ACCESS_SELECT);
 	from_add(&stmt->from, target);
 
 	// returning

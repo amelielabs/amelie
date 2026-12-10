@@ -116,7 +116,7 @@ parse_update(Stmt* self)
 	self->ret = &stmt->ret;
 
 	// table
-	parse_from(self, &stmt->from, PERM_UPDATE, false);
+	parse_from(self, &stmt->from, ACCESS_UPDATE, false);
 	if (from_empty(&stmt->from) || from_is_join(&stmt->from))
 		stmt_error(self, NULL, "table name expected");
 	auto target = from_first(&stmt->from);
@@ -149,9 +149,5 @@ parse_update(Stmt* self)
 	{
 		parse_returning(&stmt->ret, self, NULL);
 		parse_returning_resolve(&stmt->ret, self, &stmt->from);
-
-		// require SELECT permission
-		access_add(&self->parser->program->access, &stmt->table->rel,
-		           PERM_SELECT);
 	}
 }

@@ -663,7 +663,7 @@ main
  19   ret                 0      0      -
 
 access
-  •   test [insert, select]
+  •   test [insert]
 begin
 	declare x int := 0;
 	if true then;

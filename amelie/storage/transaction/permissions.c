@@ -41,17 +41,6 @@ static Permission perms[] =
 	{ PERM_CREATE_FUNCTION,     "create_function",     15 },
 	{ PERM_CREATE_API,          "create_api",          10 },
 
-	// DML
-	{ PERM_INSERT,              "insert",              6  },
-	{ PERM_UPDATE,              "update",              6  },
-	{ PERM_DELETE,              "delete",              6  },
-
-	// Query
-	{ PERM_SELECT,              "select",              6  },
-
-	// UDF
-	{ PERM_CALL,                "call",                4  },
-
 	// SQL
 	{ PERM_SQL,                 "sql",                 3  },
 

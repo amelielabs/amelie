@@ -157,7 +157,7 @@ copy_insert(Parser* self, Table* table, uint8_t* args)
 	from_add(&insert->from, target);
 
 	// add table to the access list
-	access_add(&self->program->access, &table->rel, PERM_INSERT);
+	access_add(&self->program->access, &table->rel, ACCESS_INSERT);
 
 	// prepare result set
 	insert->values = set_cache_create(self->set_cache, &self->program->sets);

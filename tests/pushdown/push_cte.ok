@@ -1148,7 +1148,7 @@ main
  24   ret                 0      0      -
 
 access
-  •   test [insert, select]
+  •   test [insert]
 drop table test;
 # test: with(update returning), select * from cte
 create table test (id int primary key, data int);
@@ -1198,7 +1198,7 @@ main
  27   ret                 1      0      -
 
 access
-  •   test [update, select]
+  •   test [update]
 drop table test;
 # test: with(delete returning), select * from cte
 create table test (id int primary key, data int);
@@ -1242,7 +1242,7 @@ main
  21   ret                 1      0      -
 
 access
-  •   test [delete, select]
+  •   test [delete]
 drop table test;
 disconnect S0;
 close E0;

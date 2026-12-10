@@ -504,7 +504,7 @@ main
  16   ret                 0      0      -
 
 access
-  •   test [update, select]
+  •   test [update]
 update test set data = data + 1 returning *;
 
 id  data

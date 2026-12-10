@@ -76,7 +76,7 @@ session_retention(Access* access, Db* db)
 	for (auto i = 0; i < access->count; i++)
 	{
 		auto ref = access_at(access, i);
-		if (! permission_is_dml(ref->perm))
+		if (! access_is_dml(ref->access))
 			continue;
 		auto table = table_of(ref->rel);
 		if (table->config->retention == -1)
@@ -95,7 +95,7 @@ session_streaming_resume(Access* access)
 	for (auto i = 0; i < access->count; i++)
 	{
 		auto ref = access_at(access, i);
-		if (! permission_is_dml(ref->perm))
+		if (! access_is_dml(ref->access))
 			continue;
 		auto subs = &table_of(ref->rel)->part->subs;
 		if (subs_empty(subs))

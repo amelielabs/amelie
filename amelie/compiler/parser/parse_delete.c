@@ -32,7 +32,7 @@ parse_delete(Stmt* self)
 	auto from = stmt_expect(self, KFROM);
 
 	// table
-	parse_from(self, &stmt->from, PERM_DELETE, false);
+	parse_from(self, &stmt->from, ACCESS_DELETE, false);
 	if (from_empty(&stmt->from) || from_is_join(&stmt->from))
 		stmt_error(self, from, "table name expected");
 	auto target = from_first(&stmt->from);
@@ -62,9 +62,5 @@ parse_delete(Stmt* self)
 	{
 		parse_returning(&stmt->ret, self, NULL);
 		parse_returning_resolve(&stmt->ret, self, &stmt->from);
-
-		// require SELECT permission
-		access_add(&self->parser->program->access, &stmt->table->rel,
-		           PERM_SELECT);
 	}
 }

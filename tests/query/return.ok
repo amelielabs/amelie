@@ -1399,7 +1399,7 @@ main
 
 access
   •   test [call]
-  •   src [insert, select]
+  •   src [insert]
 
 FUNCTION test
 
@@ -1421,7 +1421,7 @@ main
  14   ret                 -1     0      -
 
 access
-  •   src [insert, select]
+  •   src [insert]
 select test();
 
 test
@@ -1456,7 +1456,7 @@ main
 
 access
   •   test [call]
-  •   src [insert, select]
+  •   src [insert]
 
 FUNCTION test
 
@@ -1479,7 +1479,7 @@ main
  15   ret                 0      0      -
 
 access
-  •   src [insert, select]
+  •   src [insert]
 select test();
 
 test
@@ -1507,7 +1507,7 @@ main
 
 access
   •   test [call]
-  •   src [insert, select]
+  •   src [insert]
 
 FUNCTION test
 
@@ -1534,7 +1534,7 @@ main
  19   ret                 1      0      -
 
 access
-  •   src [insert, select]
+  •   src [insert]
 select test();
 
 test
@@ -1562,7 +1562,7 @@ main
 
 access
   •   test [call]
-  •   src [insert, select]
+  •   src [insert]
 
 FUNCTION test
 
@@ -1589,7 +1589,7 @@ main
  19   ret                 1      0      -
 
 access
-  •   src [insert, select]
+  •   src [insert]
 select test();
 
 test
