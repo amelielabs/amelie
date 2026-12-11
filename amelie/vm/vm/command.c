@@ -216,17 +216,17 @@ cupdate(Vm* self, Op* op)
 }
 
 hot void
-csend(Vm* self, Op* op)
+cpublish(Vm* self, Op* op)
 {
 	// [offset, values, values_with]
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
-	// do not send events during recovery
+	// do not publish events during recovery
 	if (state_recover())
 		return;
 
-	// check nested send limit
+	// check nested publish limit
 	if (! self->gtr->endpoint->loop)
 		error("SEND loop limit reached");
 
@@ -242,8 +242,8 @@ csend(Vm* self, Op* op)
 	// find database or tag
 	auto rel = catalog_find(&share()->storage->catalog, REL_UNDEF, &target, true);
 
-	// create send record
-	auto buf    = &gtr->send;
+	// create record
+	auto buf    = &gtr->publish;
 	auto offset = record_begin(buf, rel->id, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, 0);

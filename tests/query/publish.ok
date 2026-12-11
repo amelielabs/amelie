@@ -1,0 +1,170 @@
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+# test: publish parsing
+publish;
+error: publish❰;❱ ⟵ invalid target
+publish 123;
+error: publish ❰123❱ ⟵ invalid target
+publish abc;
+error: publish abc; ⟵ invalid statement
+# test: publish db.rel ()
+create table test (id int);
+publish amelie.test;
+error: publish amelie.test❰;❱ ⟵ bad expression
+publish amelie.test (123);
+publish amelie.test (1, 2, 3);
+publish amelie.test (123), (456);
+error: publish amelie.test (123)❰,❱ ⟵ ; expected
+watch publish;
+select * from test;
+
+id
+──
+123
+publish amelie.test (1);
+publish amelie.test (2);
+publish amelie.test (3);
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+# test: publish db.rel {}
+publish amelie.test {"id": 4};
+publish amelie.test {"xyz": 5};
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+# test: publish db.rel []
+publish amelie.test [5, 6, 7];
+publish amelie.test [5];
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+publish amelie.test (6);
+publish amelie.test {"id": 7};
+publish amelie.test [8];
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+# test: publish db stmt
+publish amelie insert into test values (9);
+publish amelie insert into test values (10);
+publish amelie insert into test values (11);
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+# test: publish db stmt (system)
+publish amelie checkpoint;
+publish amelie create database xyz;
+watch publish;
+select * from test;
+
+id
+──
+123
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+show databases;
+
+databases
+─────────
+{
+  "name": "amelie",
+  "description": "",
+  "tags": []
+}
+drop table test;
+# test: publish tag
+create tag team;
+create database x tags team;
+create database y tags team;
+create database z tags team;
+publish team create table test (id int);
+publish team insert into test values (123);
+publish team.test(124);
+publish team.test(125);
+publish team.test {"id": 126};
+watch publish;
+connect E0 S1 127.0.0.1:3485/x;
+select * from test;
+
+id
+──
+123
+124
+125
+126
+disconnect S1;
+connect E0 S1 127.0.0.1:3485/z;
+select * from test;
+
+id
+──
+123
+124
+125
+126
+disconnect S1;
+switch S0;
+drop tag team;
+error: tag 'team': still in use
+drop database x;
+drop database y;
+drop database z;
+drop tag team;
+disconnect S0;
+close E0;

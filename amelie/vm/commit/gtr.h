@@ -19,7 +19,7 @@ struct Gtr
 	Tr        tr;
 	Access*   access;
 	Db*       db;
-	Buf       send;
+	Buf       publish;
 	Buf       commit_write;
 	Event     commit;
 	Usage     usage;
@@ -35,7 +35,7 @@ gtr_init(Gtr* self)
 	self->endpoint = NULL;
 	self->local    = NULL;
 	tr_init(&self->tr);
-	buf_init(&self->send);
+	buf_init(&self->publish);
 	buf_init(&self->commit_write);
 	event_init(&self->commit);
 	usage_init(&self->usage, "write");
@@ -50,7 +50,7 @@ gtr_reset(Gtr* self)
 	self->endpoint = NULL;
 	self->local    = NULL;
 	tr_reset(&self->tr);
-	buf_reset(&self->send);
+	buf_reset(&self->publish);
 	buf_reset(&self->commit_write);
 	usage_reset(&self->usage);
 }
@@ -60,7 +60,7 @@ gtr_free(Gtr* self)
 {
 	gtr_reset(self);
 	tr_free(&self->tr);
-	buf_free(&self->send);
+	buf_free(&self->publish);
 	buf_free(&self->commit_write);
 }
 

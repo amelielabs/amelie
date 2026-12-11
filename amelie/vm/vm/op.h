@@ -302,7 +302,7 @@ enum
 	CUPSERT,
 	CDELETE,
 	CUPDATE,
-	CSEND,
+	CPUBLISH,
 	CSYNC,
 
 	// system

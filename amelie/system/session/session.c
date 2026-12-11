@@ -175,7 +175,7 @@ session_run(Session* self)
 	// commit
 	if (! req->replay)
 	{
-		if (!ro || access->send)
+		if (!ro || access->publish)
 			commit(share()->commit, gtr);
 	}
 

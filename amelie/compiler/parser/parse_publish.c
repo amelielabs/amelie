@@ -19,28 +19,17 @@
 #include <amelie_parser.h>
 
 void
-parse_send(Stmt* self, bool at)
+parse_publish(Stmt* self)
 {
-	// SEND [TO] db.relation (expr, ...)
-	// SEND [TO] db.relation expr
-	// SEND [TO] db stmt
+	// PUBLISH db.relation (expr, ...)
+	// PUBLISH db.relation expr
+	// PUBLISH db stmt
 	//
-	// @db.relation (expr, ...)
-	// @db.relation expr
-	// @db stmt
-	//
-	auto stmt = ast_send_allocate(self->block);
+	auto stmt = ast_publish_allocate(self->block);
 	self->ast = &stmt->ast;
 
 	// mark for rw
-	access_set_send(&self->parser->program->access);
-
-	// [TO]
-	if (! at)
-	{
-		stmt_if(self, KTO);
-		stmt_if(self, '@');
-	}
+	access_set_publish(&self->parser->program->access);
 
 	auto path = stmt_next(self);
 	if (path->id == KNAME)

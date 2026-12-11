@@ -140,6 +140,7 @@ Keyword keywords[] =
 	{ KOUT,                   "out",                   3  },
 
 	// p
+	{ KPUBLISH,               "publish",               7  },
 	{ KPROFILE,               "profile",               7  },
 	{ KPRIMARY,               "primary",               7  },
 	{ KPAUSE,                 "pause",                 5  },
@@ -158,7 +159,6 @@ Keyword keywords[] =
 
 	// s
 	{ KSELECT,                "select",                6  },
-	{ KSEND,                  "send",                  4  },
 	{ KSELF,                  "self",                  4  },
 	{ KSET,                   "set",                   3  },
 	{ KSHOW,                  "show",                  4  },
@@ -222,7 +222,7 @@ Keyword* keywords_alpha[26] =
 	&keywords[KMIN - KKEYWORD - 1],
 	&keywords[KNULL - KKEYWORD - 1],
 	&keywords[KOR - KKEYWORD - 1],
-	&keywords[KPROFILE - KKEYWORD - 1],
+	&keywords[KPUBLISH - KKEYWORD - 1],
 	NULL,
 	&keywords[KRIGHT - KKEYWORD - 1],
 	&keywords[KSELECT - KKEYWORD - 1],

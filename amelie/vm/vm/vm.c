@@ -375,7 +375,7 @@ vm_run(Vm*      self,
 		&&cupsert,
 		&&cdelete,
 		&&cupdate,
-		&&csend,
+		&&cpublish,
 		&&csync,
 
 		// system
@@ -2102,8 +2102,8 @@ cupdate:
 	cupdate(self, op);
 	op_next;
 
-csend:
-	csend(self, op);
+cpublish:
+	cpublish(self, op);
 	op_next;
 
 csync:

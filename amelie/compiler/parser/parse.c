@@ -370,10 +370,9 @@ parse_stmt(Stmt* self)
 		break;
 	}
 
-	case '@':
-	case KSEND:
-		self->id = STMT_SEND;
-		parse_send(self, ast->id == '@');
+	case KPUBLISH:
+		self->id = STMT_PUBLISH;
+		parse_publish(self);
 		break;
 
 	case KIF:

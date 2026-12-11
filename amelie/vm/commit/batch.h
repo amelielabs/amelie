@@ -17,8 +17,8 @@ struct Batch
 {
 	Buf list;
 	int list_count;
-	Buf send;
-	int send_count;
+	Buf publish;
+	int publish_count;
 	Iov iov;
 };
 
@@ -29,18 +29,18 @@ batch_at(Batch* self, int order)
 }
 
 static inline Gtr*
-batch_at_send(Batch* self, int order)
+batch_at_publish(Batch* self, int order)
 {
-	return ((Gtr**)self->send.start)[order];
+	return ((Gtr**)self->publish.start)[order];
 }
 
 static inline void
 batch_init(Batch* self)
 {
 	self->list_count = 0;
-	self->send_count = 0;
+	self->publish_count = 0;
 	buf_init(&self->list);
-	buf_init(&self->send);
+	buf_init(&self->publish);
 	iov_init(&self->iov);
 }
 
@@ -48,7 +48,7 @@ static inline void
 batch_free(Batch* self)
 {
 	buf_free(&self->list);
-	buf_free(&self->send);
+	buf_free(&self->publish);
 	iov_free(&self->iov);
 }
 
@@ -56,9 +56,9 @@ static inline void
 batch_reset(Batch* self)
 {
 	self->list_count = 0;
-	self->send_count = 0;
+	self->publish_count = 0;
 	buf_reset(&self->list);
-	buf_reset(&self->send);
+	buf_reset(&self->publish);
 	iov_reset(&self->iov);
 }
 
@@ -77,22 +77,22 @@ batch_add(Batch* self, Gtr* gtr)
 	if (! access_ro(gtr->access))
 		iov_add_buf(&self->iov, &gtr->commit_write);
 
-	if (! buf_empty(&gtr->send))
+	if (! buf_empty(&gtr->publish))
 	{
-		buf_write(&self->send, &gtr, sizeof(Gtr**));
-		self->send_count++;
+		buf_write(&self->publish, &gtr, sizeof(Gtr**));
+		self->publish_count++;
 	}
 }
 
 hot static inline void
-batch_send(Batch* self)
+batch_publish(Batch* self)
 {
 	auto bus = &runtime()->bus;
-	for (auto it = 0; it < self->send_count; it++)
+	for (auto it = 0; it < self->publish_count; it++)
 	{
-		auto gtr = batch_at_send(self, it);
-		auto pos = gtr->send.start;
-		auto end = gtr->send.position;
+		auto gtr = batch_at_publish(self, it);
+		auto pos = gtr->publish.start;
+		auto end = gtr->publish.position;
 		while (pos < end)
 		{
 			auto record = (Record*)pos;
@@ -107,9 +107,9 @@ batch_send(Batch* self)
 hot static inline void
 batch_complete(Batch* self)
 {
-	// send
-	if (self->send_count > 0)
-		batch_send(self);
+	// publish
+	if (self->publish_count > 0)
+		batch_publish(self);
 
 	// wakeup transactions
 	for (auto it = 0; it < self->list_count; it++)

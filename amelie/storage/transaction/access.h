@@ -35,7 +35,7 @@ struct Access
 	int  count;
 	Buf  list;
 	bool ro;
-	bool send;
+	bool publish;
 	bool utility;
 	bool utility_system;
 	bool utility_db;
@@ -51,7 +51,7 @@ static inline void
 access_init(Access* self)
 {
 	self->ro             = true;
-	self->send           = false;
+	self->publish        = false;
 	self->utility        = false;
 	self->utility_system = false;
 	self->utility_db     = false;
@@ -69,7 +69,7 @@ static inline void
 access_reset(Access* self)
 {
 	self->ro             = true;
-	self->send           = false;
+	self->publish        = false;
 	self->utility        = false;
 	self->utility_system = false;
 	self->utility_db     = false;
@@ -90,9 +90,9 @@ access_ro(Access* self)
 }
 
 static inline void
-access_set_send(Access* self)
+access_set_publish(Access* self)
 {
-	self->send = true;
+	self->publish = true;
 }
 
 static inline bool
@@ -129,8 +129,8 @@ access_add(Access* self, Rel* rel, uint32_t access)
 hot static inline void
 access_merge(Access* self, Access* access)
 {
-	if (access->send)
-		self->send = true;
+	if (access->publish)
+		self->publish = true;
 
 	if (access->utility)
 		self->utility = true;

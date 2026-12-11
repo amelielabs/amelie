@@ -11,9 +11,9 @@
 // AGPL-3.0 Licensed.
 //
 
-typedef struct AstSend AstSend;
+typedef struct AstPublish AstPublish;
 
-struct AstSend
+struct AstPublish
 {
 	Ast     ast;
 	Str     db;
@@ -24,19 +24,19 @@ struct AstSend
 	From    from;
 };
 
-static inline AstSend*
-ast_send_of(Ast* ast)
+static inline AstPublish*
+ast_publish_of(Ast* ast)
 {
-	return (AstSend*)ast;
+	return (AstPublish*)ast;
 }
 
-static inline AstSend*
-ast_send_allocate(Block* block)
+static inline AstPublish*
+ast_publish_allocate(Block* block)
 {
-	AstSend* self;
-	self = ast_allocate(0, sizeof(AstSend));
+	AstPublish* self;
+	self = ast_allocate(0, sizeof(AstPublish));
 	from_init(&self->from, block);
 	return self;
 }
 
-void parse_send(Stmt*, bool);
+void parse_publish(Stmt*);

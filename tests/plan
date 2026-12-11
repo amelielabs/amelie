@@ -92,7 +92,7 @@ test for
 test while
 test return
 test call
-test send
+test publish
 #test matching
 
 # pushdown

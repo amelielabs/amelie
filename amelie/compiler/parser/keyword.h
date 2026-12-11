@@ -175,6 +175,7 @@ enum
 	KOUT,
 
 	// p
+	KPUBLISH,
 	KPROFILE,
 	KPRIMARY,
 	KPAUSE,
@@ -195,7 +196,6 @@ enum
 
 	// s
 	KSELECT,
-	KSEND,
 	KSELF,
 	KSET,
 	KSHOW,

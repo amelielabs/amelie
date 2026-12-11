@@ -310,7 +310,7 @@ OpDesc ops[] =
 	{ CUPSERT, "upsert" },
 	{ CDELETE, "delete" },
 	{ CUPDATE, "update" },
-	{ CSEND, "send" },
+	{ CPUBLISH, "publish" },
 	{ CSYNC, "sync" },
 
 	// system
@@ -460,7 +460,7 @@ op_dump(Program* self, Code* code, Buf* buf)
 			         "{str}", &table->config->name);
 			break;
 		}
-		case CSEND:
+		case CPUBLISH:
 		{
 			op_write(buf, op, false, false, false, NULL);
 			break;
