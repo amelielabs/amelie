@@ -65,9 +65,13 @@ db_invalidate(Db* self)
 static inline void
 db_check_ownership(Tr* self, Db* on)
 {
-	// todo: use tr->grants to check if the ddl access
-	unused(self);
-	unused(on);
+	// only parent or system db (amelie)
+	auto db = db_of(self->db);
+	if (uuid_is(db->rel.id, &on->config->id_parent))
+		return;
+
+	if (! uuid_empty(db->rel.id))
+		error("{str}: permission denied", on->rel.name);
 }
 
 static inline void

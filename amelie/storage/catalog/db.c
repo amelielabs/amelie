@@ -182,7 +182,6 @@ db_drop_cascade(Catalog* self,
 		// recursive drop
 		for (;;)
 		{
-			// recursive drop
 			Db* drop = NULL;
 			list_foreach(&self->rels.list)
 			{

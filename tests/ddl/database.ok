@@ -142,6 +142,7 @@ current_database
 ────────────────
 test
 drop database test;
+error: test: permission denied
 disconnect S1;
 switch S0;
 select current_database;
@@ -158,8 +159,12 @@ databases
   "description": "",
   "channels": []
 }
+{
+  "name": "test",
+  "description": "",
+  "channels": []
+}
 drop database test;
-error: db 'test': not exists
 drop database if exists test;
 # test: alter database statment parsing
 alter database;
