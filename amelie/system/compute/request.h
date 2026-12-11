@@ -186,7 +186,7 @@ request_upgrade(Request* self, Access* access)
 		return;
 	}
 
-	// db, tag
+	// db
 	if (access->utility_db)
 	{
 		// db:       none
@@ -196,7 +196,9 @@ request_upgrade(Request* self, Access* access)
 
 		lock(&self->lock_system, &runtime()->system, LOCK_EXCLUSIVE);
 		lock(&self->lock, &runtime()->storage, LOCK_EXCLUSIVE);
-		self->db = NULL;
+
+		// update database
+		self->db = catalog_find_db(&share()->storage->catalog, &self->endpoint.db, true);
 		return;
 	}
 

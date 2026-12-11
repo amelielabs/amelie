@@ -67,7 +67,7 @@ recover_next(Recover* self, Record* record)
 		// sync
 		recover_wait(self);
 
-		// execute (under amelie)
+		// execute
 		bus_add(bus, ACTION_RECORD, db->rel.id, NULL,
 		        record->size,
 		        record);

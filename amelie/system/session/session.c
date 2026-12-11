@@ -271,19 +271,10 @@ session_run_utility(Session* self)
 	if (tr_active(&gtr->tr) && !req->replay)
 	{
 		// handle db ddl as amelie
-		auto  flags = 0;
-		Uuid* uuid;
-		Uuid  uuid_amelie;
-		uuid_init(&uuid_amelie);
-		if (req->db)
-		{
-			uuid = &req->db->config->id;
-		} else
-		{
+		auto flags = 0;
+		if (access->utility_db)
 			flags = RECORD_SYSTEM;
-			uuid  = &uuid_amelie;
-		}
-		gtr_write(gtr, uuid, flags);
+		gtr_write(gtr, &req->db->config->id, flags);
 
 		struct iovec iov =
 		{

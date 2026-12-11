@@ -36,7 +36,7 @@ struct Db
 };
 
 bool db_create(Catalog*, Tr*, DbConfig*, bool);
-bool db_drop(Catalog*, Tr*, Str*, bool);
+bool db_drop(Catalog*, Tr*, Str*, bool, bool);
 bool db_rename(Catalog*, Tr*, Str*, Str*, bool);
 bool db_revoke_token(Catalog*, Tr*, Str*, Str*, bool);
 bool db_describe(Catalog*, Tr*, Str*, Str*, bool);

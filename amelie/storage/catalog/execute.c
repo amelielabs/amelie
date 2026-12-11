@@ -34,11 +34,12 @@ catalog_execute(Catalog* self, Tr* tr, uint8_t* op, int flags)
 	}
 	case DDL_DB_DROP:
 	{
-		Str name;
-		db_op_drop_read(op, &name);
+		Str  name;
+		bool cascade;
+		db_op_drop_read(op, &name, &cascade);
 
 		auto if_exists = ddl_if_exists(flags);
-		write = db_drop(self, tr, &name, if_exists);
+		write = db_drop(self, tr, &name, if_exists, cascade);
 		break;
 	}
 	case DDL_DB_RENAME:

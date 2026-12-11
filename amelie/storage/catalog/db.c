@@ -147,6 +147,10 @@ db_create(Catalog*  self,
 		error("relation '{str}': conflict by uuid with existing relation",
 		       rel_id->name);
 
+	// ensure sure parent exists
+	if (! str_is(&config->name, "amelie", 6))
+		catalog_find_by(self, REL_UNDEF, &config->id_parent, true);
+
 	// create db
 	auto db = db_allocate(self, config);
 	rels_create(&self->rels, tr, &db->rel);
@@ -167,11 +171,59 @@ db_create(Catalog*  self,
 	return true;
 }
 
+static void
+db_drop_cascade(Catalog* self,
+                Tr*      tr,
+                Db*      db,
+                bool     cascade)
+{
+	if (cascade)
+	{
+		// recursive drop
+		for (;;)
+		{
+			// recursive drop
+			Db* drop = NULL;
+			list_foreach(&self->rels.list)
+			{
+				auto rel = list_at(Rel, link);
+				auto ref = db_of(rel);
+				if (uuid_is(&ref->config->id_parent, &db->config->id))
+				{
+					drop = ref;
+					break;
+				}
+			}
+			if (! drop)
+				break;
+			db_drop_cascade(self, tr, drop, true);
+		}
+
+	} else
+	{
+		// ensure no deps
+		list_foreach(&self->rels.list)
+		{
+			auto rel = list_at(Rel, link);
+			auto ref = db_of(rel);
+			if (uuid_is(&ref->config->id_parent, &db->config->id))
+				error("db '{str}': has children", &db->config->name);
+		}
+	}
+
+	// invalidate tokens
+	db_invalidate(db);
+
+	// drop db by object
+	rels_drop(&self->rels, tr, &db->rel);
+}
+
 bool
 db_drop(Catalog* self,
         Tr*      tr,
         Str*     name,
-        bool     if_exists)
+        bool     if_exists,
+        bool     cascade)
 {
 	auto db = catalog_find_db(self, name, false);
 	if (! db)
@@ -188,11 +240,7 @@ db_drop(Catalog* self,
 	if (db->system)
 		error("db '{str}': system db cannot be dropped", name);
 
-	// invalidate tokens
-	db_invalidate(db);
-
-	// drop db by object
-	rels_drop(&self->rels, tr, &db->rel);
+	db_drop_cascade(self, tr, db, cascade);
 	return true;
 }
 

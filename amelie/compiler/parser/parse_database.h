@@ -27,6 +27,7 @@ struct AstDatabaseDrop
 	Ast  ast;
 	bool if_exists;
 	Str  name;
+	bool cascade;
 };
 
 enum

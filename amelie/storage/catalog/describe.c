@@ -324,12 +324,16 @@ describe_db(Db* self, Buf* buf, int flags)
 	// create database
 	buf_format(buf, "create database {str}\n", &config->name);
 
-	// id
 	if (verbose)
 	{
+		// id
 		char id[UUID_SZ];
 		uuid_get(&config->id, id, sizeof(id));
 		buf_format(buf, "  id {qs}\n", id);
+
+		// id_parent
+		uuid_get(&config->id_parent, id, sizeof(id));
+		buf_format(buf, "  id_parent {qs}\n", id);
 	}
 
 	// description

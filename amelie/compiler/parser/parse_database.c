@@ -122,8 +122,9 @@ parse_database_create(Stmt* self)
 	// CREATE DATABASE [IF NOT EXISTS] name
 	// [ID]
 	// [DESCRIPTION]
+	// [PARENT]
 	// [LIMIT]
-	// [TAGS]
+	// [CHANNELS]
 	auto stmt = ast_database_create_allocate();
 	self->ast = &stmt->ast;
 
@@ -144,6 +145,7 @@ parse_database_create(Stmt* self)
 	auto local = self->parser->local;
 	uuid_generate(&id, &local->random, local->time_ms);
 	db_config_set_id(config, &id);
+	db_config_set_id_parent(config, &self->parser->db->config->id);
 
 	// set timestamp
 	char ts[64];
@@ -173,6 +175,21 @@ parse_database_create(Stmt* self)
 			if (uuid_set_nothrow(&id, &value->string) == -1)
 				stmt_error(self, value, "failed to parse uuid");
 			db_config_set_id(config, &id);
+			continue;
+		}
+
+		// ID_PARENT string
+		if (str_is_case(&name->string, "id_parent", 9))
+		{
+			if (state_recover() == RECOVER_NONE)
+				stmt_error(self, name, "parent id cannot be changed");
+
+			auto value = stmt_expect(self, KSTRING);
+			Uuid id;
+			uuid_init(&id);
+			if (uuid_set_nothrow(&id, &value->string) == -1)
+				stmt_error(self, value, "failed to parse uuid");
+			db_config_set_id_parent(config, &id);
 			continue;
 		}
 
@@ -245,7 +262,7 @@ parse_database_create(Stmt* self)
 void
 parse_database_drop(Stmt* self)
 {
-	// DROP DATABASE [IF EXISTS] name
+	// DROP DATABASE [IF EXISTS] name [CASCADE]
 	auto stmt = ast_database_drop_allocate();
 	self->ast = &stmt->ast;
 
@@ -257,7 +274,7 @@ parse_database_drop(Stmt* self)
 	stmt->name = name->string;
 
 	// [CASCADE]
-	stmt_if(self, KCASCADE);
+	stmt->cascade = stmt_if(self, KCASCADE);
 }
 
 void
@@ -268,7 +285,7 @@ parse_database_alter(Stmt* self)
 	// ALTER DATABASE [IF EXISTS] name DESCRIPTION value
 	// ALTER DATABASE [IF EXISTS] name SET LIMIT name = value, ...
 	// ALTER DATABASE [IF EXISTS] name UNSET LIMIT name, ...
-	// ALTER DATABASE [IF EXISTS] name TAGS name, ...
+	// ALTER DATABASE [IF EXISTS] name CHANNELS name, ...
 	auto stmt = ast_database_alter_allocate();
 	self->ast = &stmt->ast;
 
