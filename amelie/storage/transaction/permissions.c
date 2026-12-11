@@ -25,27 +25,14 @@ struct Permission
 
 static Permission perms[] =
 {
-	{ PERM_NONE,                "none",                4  },
-
-	// System
-	{ PERM_SYSTEM,              "system",              6  },
-
-	// Grants
-	{ PERM_GRANT,               "grant",               5  },
-
-	// DDL
-	{ PERM_CREATE_TAG,          "create_tag",          10 },
-	{ PERM_CREATE_DATABASE,     "create_database",     15 },
-	{ PERM_CREATE_TOKEN,        "create_token",        12 },
-	{ PERM_CREATE_TABLE,        "create_table",        12 },
-	{ PERM_CREATE_FUNCTION,     "create_function",     15 },
-	{ PERM_CREATE_API,          "create_api",          10 },
-
-	// SQL
-	{ PERM_SQL,                 "sql",                 3  },
-
-	// all
-	{ PERM_ALL,                 "all",                 3  },
+	{ PERM_NONE,     "none",     4 },
+	{ PERM_SYSTEM,   "system",   6 },
+	{ PERM_TOKEN,    "token",    5 },
+	{ PERM_DATABASE, "database", 8 },
+	{ PERM_TAG,      "tag"     , 3 },
+	{ PERM_API,      "api",      3 },
+	{ PERM_SQL,      "sql",      3 },
+	{ PERM_ALL,      "all",      3 }
 };
 
 int

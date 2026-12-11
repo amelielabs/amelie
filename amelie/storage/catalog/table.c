@@ -103,9 +103,6 @@ table_create(Catalog*     self,
              TableConfig* config,
              bool         if_not_exists)
 {
-	// PERM_CREATE_TABLE
-	check_permission(tr, PERM_CREATE_TABLE);
-
 	// make sure table does not exists
 	auto rel = catalog_find(self, REL_UNDEF, &config->name, false);
 	if (rel)

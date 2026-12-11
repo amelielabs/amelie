@@ -167,8 +167,8 @@ db_create(Catalog*  self,
           DbConfig* config,
           bool      if_not_exists)
 {
-	// PERM_CREATE_DATABASE
-	check_permission(tr, PERM_CREATE_DATABASE);
+	// PERM_DATABASE
+	check_permission(tr, PERM_DATABASE);
 
 	// make sure db does not exists
 	auto rel = catalog_find(self, REL_UNDEF, &config->name, false);

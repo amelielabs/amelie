@@ -13,27 +13,14 @@
 
 enum
 {
-	PERM_NONE                = 0,
-
-	// System
-	PERM_SYSTEM              = 1ul << 0,
-
-	// Grants
-	PERM_GRANT               = 1ul << 1,
-
-	// DDL
-	PERM_CREATE_TAG          = 1ul << 2,
-	PERM_CREATE_DATABASE     = 1ul << 3,
-	PERM_CREATE_TOKEN        = 1ul << 4,
-	PERM_CREATE_TABLE        = 1ul << 5,
-	PERM_CREATE_FUNCTION     = 1ul << 6,
-	PERM_CREATE_API          = 1ul << 7,
-
-	// SQL
-	PERM_SQL                 = 1ul << 8,
-
-	// all
-	PERM_ALL                 = UINT32_MAX
+	PERM_NONE     = 0,
+	PERM_SYSTEM   = 1ul << 0,
+	PERM_TOKEN    = 1ul << 1,
+	PERM_DATABASE = 1ul << 2,
+	PERM_TAG      = 1ul << 3,
+	PERM_API      = 1ul << 4,
+	PERM_SQL      = 1ul << 5,
+	PERM_ALL      = PERM_SQL + PERM_API
 };
 
 int      permission_of(Str*, uint32_t*);

@@ -160,9 +160,6 @@ udf_create(Catalog*   self,
            UdfConfig* config,
            bool       or_replace)
 {
-	// PERM_CREATE_FUNCTION
-	check_permission(tr, PERM_CREATE_FUNCTION);
-
 	// find existing udf
 	auto udf = catalog_find_udf(self, &config->name, false);
 	if (udf)

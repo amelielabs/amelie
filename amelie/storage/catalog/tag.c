@@ -59,8 +59,8 @@ tag_create(Catalog*   self,
            TagConfig* config,
            bool       if_not_exists)
 {
-	// PERM_CREATE_TAG
-	check_permission(tr, PERM_CREATE_TAG);
+	// PERM_TAG
+	check_permission(tr, PERM_TAG);
 
 	// make sure tag does not exists
 	auto rel = catalog_find(self, REL_UNDEF, &config->name, false);

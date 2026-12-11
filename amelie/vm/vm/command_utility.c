@@ -43,7 +43,7 @@ void
 ccreate_token(Vm* self, Op* op)
 {
 	// PERM_CREATE_TOKEN
-	check_permission(&self->gtr->tr, PERM_CREATE_TOKEN);
+	check_permission(&self->gtr->tr, PERM_TOKEN);
 
 	// [result, options_offset]
 	auto pos = code_data_at(&self->program->code_data, op->b);
