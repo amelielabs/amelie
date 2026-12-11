@@ -89,6 +89,7 @@ enum
 	KCASCADE,
 	KCOLUMN,
 	KCONTINUE,
+	KCHANNELS,
 
 	// d
 	KDELETE,

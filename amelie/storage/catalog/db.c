@@ -151,12 +151,12 @@ db_create(Catalog*  self,
 	auto db = db_allocate(self, config);
 	rels_create(&self->rels, tr, &db->rel);
 
-	// set tags
-	auto tags = &db->config->tags;
-	if (buf_empty(tags))
+	// set channels
+	auto channels = &db->config->channels;
+	if (buf_empty(channels))
 	{
-		encode_array(tags);
-		encode_array_end(tags);
+		encode_array(channels);
+		encode_array_end(channels);
 	}
 
 	// update timestamps
@@ -475,38 +475,37 @@ db_limit_unset(Catalog* self,
 }
 
 static void
-tags_if_commit(Log* self, LogOp* op)
+channels_if_commit(Log* self, LogOp* op)
 {
 	unused(self);
 	unused(op);
 }
 
 static void
-tags_if_abort(Log* self, LogOp* op)
+channels_if_abort(Log* self, LogOp* op)
 {
-	// unref tags
 	auto db = db_of(op->rel);
-	buf_reset(&db->config->tags);
+	buf_reset(&db->config->channels);
 
-	// set previous tags
-	uint8_t* tags = log_data_of(self, op);
-	auto tags_end = tags;
-	data_skip(&tags_end);
-	buf_write(&db->config->tags, tags, tags_end - tags);
+	// set previous channels
+	uint8_t* channels = log_data_of(self, op);
+	auto channels_end = channels;
+	data_skip(&channels_end);
+	buf_write(&db->config->channels, channels, channels_end - channels);
 }
 
-static LogIf tags_if =
+static LogIf channels_if =
 {
-	.commit = tags_if_commit,
-	.abort  = tags_if_abort
+	.commit = channels_if_commit,
+	.abort  = channels_if_abort
 };
 
 bool
-db_tags(Catalog* self,
-        Tr*      tr,
-        Str*     name,
-        uint8_t* tags,
-        bool     if_exists)
+db_channels(Catalog* self,
+            Tr*      tr,
+            Str*     name,
+            uint8_t* channels,
+            bool     if_exists)
 {
 	auto db = catalog_find_db(self, name, false);
 	if (! db)
@@ -520,14 +519,14 @@ db_tags(Catalog* self,
 	db_check_ownership(tr, db);
 
 	// update db
-	log_ddl(&tr->log, &tags_if, NULL, &db->rel);
+	log_ddl(&tr->log, &channels_if, NULL, &db->rel);
 
-	// save previous tags
-	buf_write_buf(&tr->log.data, &db->config->tags);
+	// save previous channels
+	buf_write_buf(&tr->log.data, &db->config->channels);
 
-	auto tags_end = tags;
-	data_skip(&tags_end);
-	buf_reset(&db->config->tags);
-	buf_write(&db->config->tags, tags, tags_end - tags);
+	auto channels_end = channels;
+	data_skip(&channels_end);
+	buf_reset(&db->config->channels);
+	buf_write(&db->config->channels, channels, channels_end - channels);
 	return true;
 }

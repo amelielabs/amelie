@@ -186,27 +186,27 @@ db_op_limit_unset_read(uint8_t* op, Str* name, uint64_t* mask)
 }
 
 static inline int
-db_op_tags(Buf* self, Str* name, uint8_t* tags, int tags_size)
+db_op_channels(Buf* self, Str* name, uint8_t* data, int data_size)
 {
-	// [op, name, tags]
+	// [op, name, channels]
 	auto offset = buf_size(self);
 	encode_array(self);
-	encode_int(self, DDL_DB_TAGS);
+	encode_int(self, DDL_DB_CHANNELS);
 	encode_str(self, name);
-	buf_write(self, tags, tags_size);
+	buf_write(self, data, data_size);
 	encode_array_end(self);
 	return offset;
 }
 
 static inline void
-db_op_tags_read(uint8_t* op, Str* name, uint8_t** tags)
+db_op_channels_read(uint8_t* op, Str* name, uint8_t** data)
 {
 	int64_t cmd;
 	unpack_array(&op);
 	unpack_int(&op, &cmd);
-	assert(cmd == DDL_DB_TAGS);
+	assert(cmd == DDL_DB_CHANNELS);
 	unpack_str(&op, name);
-	*tags = op;
+	*data = op;
 	data_skip(&op);
 	unpack_array_end(&op);
 }

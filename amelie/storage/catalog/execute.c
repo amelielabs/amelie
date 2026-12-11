@@ -92,14 +92,14 @@ catalog_execute(Catalog* self, Tr* tr, uint8_t* op, int flags)
 		write = db_limit_unset(self, tr, &name, mask, if_exists);
 		break;
 	}
-	case DDL_DB_TAGS:
+	case DDL_DB_CHANNELS:
 	{
 		Str      name;
-		uint8_t* tags;
-		db_op_tags_read(op, &name, &tags);
+		uint8_t* channels;
+		db_op_channels_read(op, &name, &channels);
 
 		auto if_exists = ddl_if_exists(flags);
-		write = db_tags(self, tr, &name, tags, if_exists);
+		write = db_channels(self, tr, &name, channels, if_exists);
 		break;
 	}
 	case DDL_DROP:

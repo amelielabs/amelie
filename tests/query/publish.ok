@@ -125,7 +125,7 @@ databases
 {
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }
 drop table test;
 disconnect S0;

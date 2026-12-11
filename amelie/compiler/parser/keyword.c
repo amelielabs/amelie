@@ -54,6 +54,7 @@ Keyword keywords[] =
 	{ KCASCADE,               "cascade",               7  },
 	{ KCOLUMN ,               "column",                6  },
 	{ KCONTINUE,              "continue",              8  },
+	{ KCHANNELS,              "channels",              8  },
 
 	// d
 	{ KDELETE,                "delete",                6  },

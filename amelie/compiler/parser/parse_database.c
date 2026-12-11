@@ -68,13 +68,13 @@ parse_database_limits_mask(Stmt* self)
 }
 
 static void
-parse_database_tags(Stmt* self, Buf* tags)
+parse_database_channels(Stmt* self, Buf* buf)
 {
-	encode_array(tags);
+	encode_array(buf);
 	auto ast = stmt_if(self, KNAME);
 	if (! ast)
 	{
-		encode_array_end(tags);
+		encode_array_end(buf);
 		return;
 	}
 	stmt_push(self, ast);
@@ -83,7 +83,7 @@ parse_database_tags(Stmt* self, Buf* tags)
 	for (;;)
 	{
 		auto name = stmt_expect(self, KNAME);
-		encode_str(tags, &name->string);
+		encode_str(buf, &name->string);
 
 		if (stmt_if(self, ','))
 			continue;
@@ -91,10 +91,10 @@ parse_database_tags(Stmt* self, Buf* tags)
 		break;
 	}
 
-	encode_array_end(tags);
+	encode_array_end(buf);
 
 	// ensure no duplicates
-	auto i = tags->start;
+	auto i = buf->start;
 	unpack_array(&i);
 	while (! unpack_array_end(&i))
 	{
@@ -102,7 +102,7 @@ parse_database_tags(Stmt* self, Buf* tags)
 		unpack_str(&i, &i_name);
 
 		auto count = 0;
-		auto j = tags->start;
+		auto j = buf->start;
 		unpack_array(&j);
 		while (! unpack_array_end(&j))
 		{
@@ -203,10 +203,10 @@ parse_database_create(Stmt* self)
 			continue;
 		}
 
-		// TAGS name, ...
-		if (str_is_case(&name->string, "tags", 4))
+		// CHANNELS name, ...
+		if (str_is_case(&name->string, "channels", 8))
 		{
-			parse_database_tags(self, &config->tags);
+			parse_database_channels(self, &config->channels);
 			continue;
 		}
 
@@ -327,13 +327,13 @@ parse_database_alter(Stmt* self)
 		stmt->type = DATABASE_ALTER_LIMIT_UNSET;
 		stmt->limits_mask = parse_database_limits_mask(self);
 	} else
-	if (stmt_if(self, KTAGS))
+	if (stmt_if(self, KCHANNELS))
 	{
 		auto data = &self->parser->program->code_data;
-		stmt->type = DATABASE_ALTER_TAGS;
-		stmt->tags = code_data_offset(data);
-		parse_database_tags(self, &data->data);
-		stmt->tags_size = code_data_offset(data) - stmt->tags;
+		stmt->type = DATABASE_ALTER_CHANNELS;
+		stmt->channels = code_data_offset(data);
+		parse_database_channels(self, &data->data);
+		stmt->channels_size = code_data_offset(data) - stmt->channels;
 	} else
 	{
 		stmt_error(self, NULL, "operation name expected");

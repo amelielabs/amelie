@@ -65,11 +65,10 @@ select * from test;
 show databases;
 drop table test;
 
-## test: publish tag
-#create tag team;
-#create database x tags team;
-#create database y tags team;
-#create database z tags team;
+## test: publish channel
+#create database x channels team;
+#create database y channels team;
+#create database z channels team;
 
 #publish team create table test (id int);
 #publish team insert into test values (123);
@@ -89,13 +88,9 @@ drop table test;
 
 #switch S0;
 
-#drop tag team;
-
 #drop database x;
 #drop database y;
 #drop database z;
-
-#drop tag team;
 
 disconnect S0;
 close E0;

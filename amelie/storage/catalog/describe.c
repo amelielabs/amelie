@@ -296,7 +296,7 @@ describe_limits(Limits* self, Buf* buf, bool set)
 }
 
 static void
-describe_tags(Buf* self, Buf* buf)
+describe_channels(Buf* self, Buf* buf)
 {
 	if (buf_empty(self))
 		return;
@@ -310,7 +310,7 @@ describe_tags(Buf* self, Buf* buf)
 		if (! first)
 			buf_format(buf, ", {str}", &name);
 		else
-			buf_format(buf, "  tags {str}", &name);
+			buf_format(buf, "  channels {str}", &name);
 		first = false;
 	}
 }
@@ -350,8 +350,8 @@ describe_db(Db* self, Buf* buf, int flags)
 	// limit name value, ...
 	describe_limits(&config->limits, buf, false);
 
-	// tags
-	describe_tags(&config->tags, buf);
+	// channels
+	describe_channels(&config->channels, buf);
 
 	if (buf->position[-1] != '\n')
 		buf_write(buf, "\n", 1);

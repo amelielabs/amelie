@@ -36,7 +36,7 @@ enum
 	DATABASE_ALTER_REVOKE_TOKEN,
 	DATABASE_ALTER_LIMIT_SET,
 	DATABASE_ALTER_LIMIT_UNSET,
-	DATABASE_ALTER_TAGS
+	DATABASE_ALTER_CHANNELS
 };
 
 struct AstDatabaseAlter
@@ -50,8 +50,8 @@ struct AstDatabaseAlter
 	Str      description;
 	Limits   limits;
 	uint64_t limits_mask;
-	int      tags;
-	int      tags_size;
+	int      channels;
+	int      channels_size;
 };
 
 static inline AstDatabaseCreate*

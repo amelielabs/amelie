@@ -70,7 +70,7 @@ show
 [{
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }]
 select select (show('databases'));
 
@@ -79,7 +79,7 @@ col1
 [{
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }]
 # test: select (select {})
 select (select {});

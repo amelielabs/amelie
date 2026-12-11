@@ -53,17 +53,17 @@ databases
 {
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }
 {
   "name": "test",
   "description": "",
-  "tags": []
+  "channels": []
 }
 {
   "name": "test_with_desc",
   "description": "test test!",
-  "tags": []
+  "channels": []
 }
 # test: create database limit
 create database test_limit limit;
@@ -156,7 +156,7 @@ databases
 {
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }
 drop database test;
 error: db 'test': not exists
@@ -300,12 +300,12 @@ databases
 {
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }
 {
   "name": "test",
   "description": "test test",
-  "tags": []
+  "channels": []
 }
 alter database test description '';
 show databases;
@@ -315,12 +315,12 @@ databases
 {
   "name": "amelie",
   "description": "",
-  "tags": []
+  "channels": []
 }
 {
   "name": "test",
   "description": "",
-  "tags": []
+  "channels": []
 }
 drop database test;
 # test: alter database set limit
