@@ -65,37 +65,37 @@ select * from test;
 show databases;
 drop table test;
 
-# test: publish tag
-create tag team;
-create database x tags team;
-create database y tags team;
-create database z tags team;
+## test: publish tag
+#create tag team;
+#create database x tags team;
+#create database y tags team;
+#create database z tags team;
 
-publish team create table test (id int);
-publish team insert into test values (123);
+#publish team create table test (id int);
+#publish team insert into test values (123);
 
-publish team.test(124);
-publish team.test(125);
-publish team.test {"id": 126};
-watch publish;
+#publish team.test(124);
+#publish team.test(125);
+#publish team.test {"id": 126};
+#watch publish;
 
-connect E0 S1 127.0.0.1:3485/x;
-select * from test;
-disconnect S1;
+#connect E0 S1 127.0.0.1:3485/x;
+#select * from test;
+#disconnect S1;
 
-connect E0 S1 127.0.0.1:3485/z;
-select * from test;
-disconnect S1;
+#connect E0 S1 127.0.0.1:3485/z;
+#select * from test;
+#disconnect S1;
 
-switch S0;
+#switch S0;
 
-drop tag team;
+#drop tag team;
 
-drop database x;
-drop database y;
-drop database z;
+#drop database x;
+#drop database y;
+#drop database z;
 
-drop tag team;
+#drop tag team;
 
 disconnect S0;
 close E0;

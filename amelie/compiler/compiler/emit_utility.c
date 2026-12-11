@@ -101,36 +101,6 @@ emit_ddl(Compiler* self)
 	auto flags  = 0;
 	int  db     = false;
 	switch (stmt->id) {
-	// tag
-	case STMT_CREATE_TAG:
-	{
-		auto arg = ast_tag_create_of(stmt->ast);
-		offset = tag_op_create(data, arg->config);
-		flags = arg->if_not_exists ? DDL_IF_NOT_EXISTS : 0;
-		db = true;
-		break;
-	}
-	case STMT_DROP_TAG:
-	{
-		auto arg = ast_tag_drop_of(stmt->ast);
-		offset = rel_op_drop(data, REL_TAG, &arg->name, false);
-		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
-		break;
-	}
-	case STMT_ALTER_TAG:
-	{
-		auto arg = ast_tag_alter_of(stmt->ast);
-		if (arg->type == TAG_ALTER_RENAME)
-			offset = rel_op_rename(data, REL_TAG, &arg->name, &arg->name_new);
-		else
-		if (arg->type == TAG_ALTER_DESCRIPTION)
-			offset = rel_op_describe(data, REL_TAG, &arg->name, &arg->description);
-		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
-		db = true;
-		break;
-	}
-
 	// db
 	case STMT_CREATE_DATABASE:
 	{

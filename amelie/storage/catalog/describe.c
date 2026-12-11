@@ -316,28 +316,6 @@ describe_tags(Buf* self, Buf* buf)
 }
 
 static void
-describe_tag(Tag* self, Buf* buf, int flags)
-{
-	auto verbose = !flags_has(flags, FMINIMAL);
-	auto config = self->config;
-
-	// create tag
-	buf_format(buf, "create tag {str}\n", &config->name);
-
-	// id
-	if (verbose)
-	{
-		char id[UUID_SZ];
-		uuid_get(&config->id, id, sizeof(id));
-		buf_format(buf, "  id {qs}\n", id);
-	}
-
-	// description
-	if (! str_empty(&config->description))
-		buf_format(buf, "  description {qstr}\n", &config->description);
-}
-
-static void
 describe_db(Db* self, Buf* buf, int flags)
 {
 	auto verbose = !flags_has(flags, FMINIMAL);
@@ -451,26 +429,15 @@ describe_amelie(Db* db, Buf* buf)
 void
 describe_catalog_global(Catalog* self, Buf* schema)
 {
-	// tags, databases
+	// databases
 	list_foreach(&self->rels.list)
 	{
 		auto rel = list_at(Rel, link);
-		if (rel->type == REL_TAG)
-		{
-			auto tag = tag_of(rel);
-			describe_tag(tag, schema, 0);
-			if (!buf_empty(schema) && schema->position[-1] == '\n')
-				buf_truncate(schema, 1);
-			buf_write(schema, ";", 1);
-		} else
-		if (rel->type == REL_DB)
-		{
-			auto db = db_of(rel);
-			if (db->system)
-				describe_amelie(db, schema);
-			else
-				describe_text(&db->rel, schema, 0);
-		}
+		auto db = db_of(rel);
+		if (db->system)
+			describe_amelie(db, schema);
+		else
+			describe_text(&db->rel, schema, 0);
 		buf_write(schema, "\n\n", 2);
 	}
 }

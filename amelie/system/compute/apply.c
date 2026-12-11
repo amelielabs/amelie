@@ -78,21 +78,6 @@ apply_execute(Apply* self, Action* action)
 	}
 	auto record = (Record*)action->data;
 
-	// send to tag
-	if (rel->type == REL_TAG)
-	{
-		auto tag = tag_of(rel);
-		auto pos = (Rel**)tag->refs.start;
-		auto end = (Rel**)tag->refs.position;
-		for (; pos < end; pos++)
-		{
-			auto db = db_of(*pos);
-			if (db->compute == am_task)
-				apply_record(self, db, record, false);
-		}
-		return;
-	}
-
 	// recovery or send request
 	auto db = db_of(rel);
 	if (db->compute != am_task)

@@ -177,7 +177,6 @@ Keyword keywords[] =
 	{ KTRUNCATE,              "truncate",              8  },
 	{ KTOKEN,                 "token",                 5  },
 	{ KTOP,                   "top",                   3  },
-	{ KTAG,                   "tag",                   3  },
 	{ KTAGS,                  "tags",                  4  },
 
 	// u

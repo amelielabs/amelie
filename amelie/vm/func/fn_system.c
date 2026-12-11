@@ -31,8 +31,6 @@ enum
 	SHOW_LIMITS,
 	SHOW_MEMORY,
 	SHOW_PAGES,
-	SHOW_TAGS,
-	SHOW_TAG,
 	SHOW_DATABASES,
 	SHOW_DATABASE,
 	SHOW_TABLES,
@@ -84,8 +82,6 @@ static ShowCmd show_cmds[] =
 	{ SHOW_PAGES,         "pages",         5,  SHOW_NO,    true  },
 
 	// relations
-	{ SHOW_TAGS,          "tags",          4,  SHOW_NO,    false },
-	{ SHOW_TAG,           "tag",           3,  SHOW_YES,   true  },
 	{ SHOW_DATABASES,     "databases",     9,  SHOW_NO,    false },
 	{ SHOW_DATABASE,      "database",      8,  SHOW_YES,   true  },
 	{ SHOW_DATABASES,     "dbs",           3,  SHOW_NO,    false },
@@ -285,16 +281,6 @@ fn_show(Call* self)
 	case SHOW_PAGES:
 	{
 		page_mgr_status(&db->page_mgr, buf);
-		break;
-	}
-	case SHOW_TAGS:
-	{
-		rels_list(&share()->storage->catalog.rels, REL_TAG, buf, NULL, flags);
-		break;
-	}
-	case SHOW_TAG:
-	{
-		rels_list(&share()->storage->catalog.rels, REL_TAG, buf, &name, flags);
 		break;
 	}
 	case SHOW_DATABASES:

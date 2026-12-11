@@ -17,41 +17,6 @@
 #include <amelie_part.h>
 #include <amelie_catalog.h>
 
-static inline void
-db_ref(Db* self, uint8_t* pos)
-{
-	// add tags
-	unpack_array(&pos);
-	while (! unpack_array_end(&pos))
-	{
-		Str name;
-		unpack_str(&pos, &name);
-		auto tag = catalog_find_tag(self->databases, &name, true);
-		tag_ref(tag, &self->rel);
-	}
-}
-
-static inline void
-db_unref(Db* self)
-{
-	// unref tags
-	if (buf_empty(&self->config->tags))
-		return;
-
-	auto pos = self->config->tags.start;
-	unpack_array(&pos);
-	while (! unpack_array_end(&pos))
-	{
-		Str name;
-		unpack_str(&pos, &name);
-		auto tag = catalog_find_tag(self->databases, &name, false);
-		if (tag)
-			tag_unref(tag, &self->rel);
-	}
-
-	buf_reset(&self->config->tags);
-}
-
 static void
 db_sync_limits(Db* self)
 {
@@ -82,9 +47,6 @@ static inline void
 db_free(Db* self, bool drop)
 {
 	unused(drop);
-
-	// unref tags
-	db_unref(self);
 
 	// undeploy
 	self->databases->iface->detach(self->databases, self);
@@ -195,8 +157,6 @@ db_create(Catalog*  self,
 	{
 		encode_array(tags);
 		encode_array_end(tags);
-	} else {
-		db_ref(db, tags->start);
 	}
 
 	// update timestamps
@@ -526,15 +486,13 @@ tags_if_abort(Log* self, LogOp* op)
 {
 	// unref tags
 	auto db = db_of(op->rel);
-	db_unref(db);
+	buf_reset(&db->config->tags);
 
 	// set previous tags
 	uint8_t* tags = log_data_of(self, op);
 	auto tags_end = tags;
 	data_skip(&tags_end);
 	buf_write(&db->config->tags, tags, tags_end - tags);
-
-	db_ref(db, tags);
 }
 
 static LogIf tags_if =
@@ -567,13 +525,9 @@ db_tags(Catalog* self,
 	// save previous tags
 	buf_write_buf(&tr->log.data, &db->config->tags);
 
-	// update tags
-	db_unref(db);
-
 	auto tags_end = tags;
 	data_skip(&tags_end);
+	buf_reset(&db->config->tags);
 	buf_write(&db->config->tags, tags, tags_end - tags);
-
-	db_ref(db, tags);
 	return true;
 }

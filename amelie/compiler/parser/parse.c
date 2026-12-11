@@ -29,13 +29,6 @@ parse_stmt_free(Stmt* stmt)
 			replica_config_free(ast->config);
 		break;
 	}
-	case STMT_CREATE_TAG:
-	{
-		auto ast = ast_tag_create_of(stmt->ast);
-		if (ast->config)
-			tag_config_free(ast->config);
-		break;
-	}
 	case STMT_CREATE_DATABASE:
 	{
 		auto ast = ast_database_create_of(stmt->ast);
@@ -231,11 +224,6 @@ parse_stmt(Stmt* self)
 			self->id = STMT_CREATE_REPLICA;
 			parse_replica_create(self);
 		} else
-		if (stmt_if(self, KTAG))
-		{
-			self->id = STMT_CREATE_TAG;
-			parse_tag_create(self);
-		} else
 		if (stmt_if(self, KDATABASE))
 		{
 			self->id = STMT_CREATE_DATABASE;
@@ -270,11 +258,6 @@ parse_stmt(Stmt* self)
 			self->id = STMT_DROP_REPLICA;
 			parse_replica_drop(self);
 		} else
-		if (stmt_if(self, KTAG))
-		{
-			self->id = STMT_DROP_TAG;
-			parse_tag_drop(self);
-		} else
 		if (stmt_if(self, KDATABASE))
 		{
 			self->id = STMT_DROP_DATABASE;
@@ -308,11 +291,6 @@ parse_stmt(Stmt* self)
 		{
 			self->id = STMT_ALTER_SYSTEM;
 			parse_system_alter(self);
-		} else
-		if (stmt_if(self, KTAG))
-		{
-			self->id = STMT_ALTER_TAG;
-			parse_tag_alter(self);
 		} else
 		if (stmt_if(self, KDATABASE))
 		{

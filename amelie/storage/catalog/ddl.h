@@ -18,9 +18,6 @@ enum
 	DDL_RENAME,
 	DDL_DESCRIBE,
 
-	// tag
-	DDL_TAG_CREATE,
-
 	// database
 	DDL_DB_CREATE,
 	DDL_DB_DROP,

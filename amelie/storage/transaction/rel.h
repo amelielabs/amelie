@@ -19,7 +19,6 @@ typedef void (*RelShow)(Rel*, Buf*, int);
 typedef enum
 {
 	REL_UNDEF,
-	REL_TAG,
 	REL_DB,
 	REL_TABLE,
 	REL_UDF
@@ -43,7 +42,6 @@ rel_type_of(RelType type)
 {
 	switch (type) {
 	case REL_UNDEF: return "relation";
-	case REL_TAG:   return "tag";
 	case REL_DB:    return "database";
 	case REL_TABLE: return "table";
 	case REL_UDF:   return "function";

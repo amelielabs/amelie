@@ -15,11 +15,6 @@
 #include "catalog/ddl.h"
 #include "catalog/catalog.h"
 
-// tag
-#include "catalog/tag_config.h"
-#include "catalog/tag_op.h"
-#include "catalog/tag.h"
-
 // database
 #include "catalog/db_config.h"
 #include "catalog/db_op.h"

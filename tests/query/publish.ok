@@ -128,43 +128,5 @@ databases
   "tags": []
 }
 drop table test;
-# test: publish tag
-create tag team;
-create database x tags team;
-create database y tags team;
-create database z tags team;
-publish team create table test (id int);
-publish team insert into test values (123);
-publish team.test(124);
-publish team.test(125);
-publish team.test {"id": 126};
-watch publish;
-connect E0 S1 127.0.0.1:3485/x;
-select * from test;
-
-id
-──
-123
-124
-125
-126
-disconnect S1;
-connect E0 S1 127.0.0.1:3485/z;
-select * from test;
-
-id
-──
-123
-124
-125
-126
-disconnect S1;
-switch S0;
-drop tag team;
-error: tag 'team': still in use
-drop database x;
-drop database y;
-drop database z;
-drop tag team;
 disconnect S0;
 close E0;
