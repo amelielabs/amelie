@@ -218,7 +218,7 @@ cupdate(Vm* self, Op* op)
 hot void
 cpublish(Vm* self, Op* op)
 {
-	// [offset, values, values_with]
+	// [offset, values, values_with, children]
 	auto gtr      = self->gtr;
 	auto endpoint = gtr->endpoint;
 
@@ -241,10 +241,17 @@ cpublish(Vm* self, Op* op)
 	int   flags;
 	if (str_empty(&target))
 	{
-		// PUBLISH rel
+		// PUBLISH [CHILDREN] rel
 		flags   = RECORD_PUBLISH;
 		auto db = db_of(gtr->tr.db);
-		uuid    = &db->config->id_parent;
+
+		// execute on the database children or on the
+		// current parent group
+		//
+		if (op->d)
+			uuid = &db->config->id;
+		else
+			uuid = &db->config->id_parent;
 	} else
 	{
 		// PUBLISH db.rel

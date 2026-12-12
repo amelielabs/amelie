@@ -21,14 +21,17 @@
 void
 parse_publish(Stmt* self)
 {
-	// PUBLISH [db.]relation (expr, ...)
-	// PUBLISH [db.]relation expr
+	// PUBLISH [CHILDREN] [db.]relation (expr, ...)
+	// PUBLISH [CHILDREN] [db.]relation expr
 	//
 	auto stmt = ast_publish_allocate(self->block);
 	self->ast = &stmt->ast;
 
 	// mark for rw
 	access_set_publish(&self->parser->program->access);
+
+	// [CHILDREN]
+	stmt->children = stmt_if(self, KCHILDREN) != NULL;
 
 	// [db.]rel
 	auto path = stmt_next(self);
@@ -39,6 +42,9 @@ parse_publish(Stmt* self)
 	} else
 	if (path->id == KNAME_COMPOUND)
 	{
+		if (stmt->children)
+			stmt_error(self, path, "CHILDREN cannot be used like this");
+
 		// db.rel
 		Str db;
 		Str rel = path->string;

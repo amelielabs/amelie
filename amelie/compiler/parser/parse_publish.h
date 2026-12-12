@@ -18,6 +18,7 @@ struct AstPublish
 	Ast     ast;
 	Str     db;
 	Str     rel;
+	bool    children;
 	bool    values_with;
 	AstList values;
 	From    from;

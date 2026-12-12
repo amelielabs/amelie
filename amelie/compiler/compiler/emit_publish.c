@@ -41,6 +41,9 @@ emit_publish(Compiler* self, Ast* ast)
 	encode_str(data, &publish->rel);
 
 	// CPUBLISH
-	op3(self, CPUBLISH, offset, publish->values.count, publish->values_with);
+	op4(self, CPUBLISH, offset,
+	    publish->values.count,
+	    publish->values_with,
+	    publish->children);
 	return -1;
 }

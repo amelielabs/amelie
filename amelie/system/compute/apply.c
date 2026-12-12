@@ -86,7 +86,7 @@ apply_publish(Apply* self, Db* parent, Record* record)
 			continue;
 
 		// parent or child
-		if (db != parent && uuid_is(&db->config->id_parent, &parent->config->id))
+		if (db != parent && !uuid_is(&db->config->id_parent, &parent->config->id))
 			continue;
 
 		// skip if target relation does not exists
