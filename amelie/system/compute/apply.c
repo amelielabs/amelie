@@ -48,14 +48,14 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 	if (replay)
 		req->replay = true;
 	else
-		req->publish = true;
+		req->action = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
 }
 
 static void
-apply_publish(Apply* self, Db* parent, Record* record)
+apply_group(Apply* self, Db* parent, bool parent_include, Record* record)
 {
 	auto compute  = self->compute;
 	auto req      = &self->req;
@@ -64,7 +64,7 @@ apply_publish(Apply* self, Db* parent, Record* record)
 	// todo: output to none
 	output_set_buf(&req->output, &self->buf);
 	output_set(&req->output, endpoint, &output_json, NULL);
-	req->publish = true;
+	req->action = true;
 
 	// restore request
 	record_read(record,
@@ -85,14 +85,25 @@ apply_publish(Apply* self, Db* parent, Record* record)
 		if (db->compute != am_task)
 			continue;
 
-		// parent or child
-		if (db != parent && !uuid_is(&db->config->id_parent, &parent->config->id))
-			continue;
+		if (db == parent)
+		{
+			// db is a parent
+			if (! parent_include)
+				continue;
+		} else
+		{
+			// db is a child
+			if (! uuid_is(&db->config->id_parent, &parent->config->id))
+				continue;
+		}
 
 		// skip if target relation does not exists
-		auto ref = catalog_find(&db->catalog, REL_UNDEF, &endpoint->rel, false);
-		if (! ref)
-			continue;
+		if (! str_empty(&endpoint->rel))
+		{
+			auto ref = catalog_find(&db->catalog, REL_UNDEF, &endpoint->rel, false);
+			if (! ref)
+				continue;
+		}
 
 		// reset request
 		buf_reset(&self->buf);
@@ -137,8 +148,11 @@ apply_execute(Apply* self, Action* action)
 		return;
 	}
 
-	// PUBLISH db.rel
-	if (record->flags & RECORD_PUBLISH_TO)
+	// PUBLISH, DEPLOY
+
+	// db
+	if (record->flags & RECORD_PUBLISH_TO ||
+	    record->flags & RECORD_DEPLOY_ON)
 	{
 		if (db->compute != am_task)
 			return;
@@ -146,8 +160,11 @@ apply_execute(Apply* self, Action* action)
 		return;
 	}
 
-	// PUBLISH rel
-	apply_publish(self, db, record);
+	// children (with or without parent)
+	auto db_include = true;
+	if (record->flags & RECORD_DEPLOY)
+		db_include = false;
+	apply_group(self, db, db_include, record);
 }
 
 static void

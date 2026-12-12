@@ -69,6 +69,7 @@ Keyword keywords[] =
 	{ KDEFAULT,               "default",               7  },
 	{ KDATE,                  "date",                  4  },
 	{ KDATABASE,              "database",              8  },
+	{ KDEPLOY,                "deploy",                6  },
 
 	// e
 	{ KEXTRACT,               "extract",               7  },

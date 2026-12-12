@@ -376,6 +376,7 @@ vm_run(Vm*      self,
 		&&cdelete,
 		&&cupdate,
 		&&cpublish,
+		&&cdeploy,
 		&&csync,
 
 		// system
@@ -2104,6 +2105,10 @@ cupdate:
 
 cpublish:
 	cpublish(self, op);
+	op_next;
+
+cdeploy:
+	cdeploy(self, op);
 	op_next;
 
 csync:

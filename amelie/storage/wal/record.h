@@ -17,7 +17,9 @@ enum
 {
 	RECORD_SYSTEM     = 1,
 	RECORD_PUBLISH    = 2,
-	RECORD_PUBLISH_TO = 4
+	RECORD_PUBLISH_TO = 4,
+	RECORD_DEPLOY     = 8,
+	RECORD_DEPLOY_ON  = 16
 };
 
 struct Record

@@ -104,6 +104,7 @@ enum
 	KDEFAULT,
 	KDATE,
 	KDATABASE,
+	KDEPLOY,
 
 	// e
 	KEXTRACT,

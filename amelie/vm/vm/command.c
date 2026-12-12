@@ -266,7 +266,7 @@ cpublish(Vm* self, Op* op)
 	                           endpoint->time,
 	                           endpoint->seed, flags);
 
-	// derive loop limit
+	// loop limit
 	record_loop(buf, self->gtr->endpoint->loop - 1);
 
 	// rel
@@ -310,6 +310,60 @@ cpublish(Vm* self, Op* op)
 	stack_popn(&self->stack, op->b);
 
 	// write end
+	record_end(buf, offset);
+}
+
+hot void
+cdeploy(Vm* self, Op* op)
+{
+	// [offset]
+	auto gtr      = self->gtr;
+	auto endpoint = gtr->endpoint;
+
+	// do not publish events during recovery
+	if (state_recover())
+		return;
+
+	// check nested limit
+	if (! self->gtr->endpoint->loop)
+		error("DEPLOY loop limit reached");
+
+	// target
+	Str target;
+	Str stmt;
+	auto pos = code_data_at(&self->program->code_data, op->a);
+	unpack_str(&pos, &target);
+	unpack_str(&pos, &stmt);
+
+	Uuid* uuid;
+	int   flags;
+	if (str_empty(&target))
+	{
+		// DEPLOY stmt
+		flags   = RECORD_DEPLOY;
+		auto db = db_of(gtr->tr.db);
+
+		// execute on the database children
+		uuid = &db->config->id;
+	} else
+	{
+		// DEPLOY ON db
+		flags   = RECORD_DEPLOY_ON;
+		auto db = catalog_find_db(&share()->storage->catalog, &target, true);
+		uuid    = &db->config->id;
+	}
+
+	// create record
+	auto buf    = &gtr->publish;
+	auto offset = record_begin(buf, uuid, &endpoint->timezone,
+	                           endpoint->time,
+	                           endpoint->seed, flags);
+
+	// loop limit
+	record_loop(buf, self->gtr->endpoint->loop - 1);
+
+	// content
+	record_content(buf, &stmt);
 	record_end(buf, offset);
 }
 

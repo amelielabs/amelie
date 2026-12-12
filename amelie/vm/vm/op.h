@@ -303,6 +303,7 @@ enum
 	CDELETE,
 	CUPDATE,
 	CPUBLISH,
+	CDEPLOY,
 	CSYNC,
 
 	// system

@@ -353,6 +353,11 @@ parse_stmt(Stmt* self)
 		parse_publish(self);
 		break;
 
+	case KDEPLOY:
+		self->id = STMT_DEPLOY;
+		parse_deploy(self);
+		break;
+
 	case KIF:
 	{
 		self->id = STMT_IF;

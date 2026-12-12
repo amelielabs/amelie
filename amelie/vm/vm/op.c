@@ -311,6 +311,7 @@ OpDesc ops[] =
 	{ CDELETE, "delete" },
 	{ CUPDATE, "update" },
 	{ CPUBLISH, "publish" },
+	{ CDEPLOY, "deploy" },
 	{ CSYNC, "sync" },
 
 	// system
@@ -461,6 +462,7 @@ op_dump(Program* self, Code* code, Buf* buf)
 			break;
 		}
 		case CPUBLISH:
+		case CDEPLOY:
 		{
 			op_write(buf, op, false, false, false, NULL);
 			break;

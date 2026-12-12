@@ -150,6 +150,9 @@ emit_block(Compiler* self, Block* block)
 		case STMT_PUBLISH:
 			stmt->r = emit_publish(self, stmt->ast);
 			break;
+		case STMT_DEPLOY:
+			stmt->r = emit_deploy(self, stmt->ast);
+			break;
 		default:
 			abort();
 			break;

@@ -81,6 +81,7 @@
 #include "parser/parse_update.h"
 #include "parser/parse_delete.h"
 #include "parser/parse_publish.h"
+#include "parser/parse_deploy.h"
 
 // query
 #include "parser/parse_order.h"

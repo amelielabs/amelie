@@ -36,6 +36,7 @@ struct Access
 	Buf  list;
 	bool ro;
 	bool publish;
+	bool deploy;
 	bool utility;
 	bool utility_system;
 	bool utility_db;
@@ -52,6 +53,7 @@ access_init(Access* self)
 {
 	self->ro             = true;
 	self->publish        = false;
+	self->deploy         = false;
 	self->utility        = false;
 	self->utility_system = false;
 	self->utility_db     = false;
@@ -70,6 +72,7 @@ access_reset(Access* self)
 {
 	self->ro             = true;
 	self->publish        = false;
+	self->deploy         = false;
 	self->utility        = false;
 	self->utility_system = false;
 	self->utility_db     = false;
@@ -93,6 +96,12 @@ static inline void
 access_set_publish(Access* self)
 {
 	self->publish = true;
+}
+
+static inline void
+access_set_deploy(Access* self)
+{
+	self->deploy = true;
 }
 
 static inline bool
@@ -131,6 +140,9 @@ access_merge(Access* self, Access* access)
 {
 	if (access->publish)
 		self->publish = true;
+
+	if (access->deploy)
+		self->deploy = true;
 
 	if (access->utility)
 		self->utility = true;
