@@ -52,18 +52,15 @@ databases
 ─────────
 {
   "name": "amelie",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 {
   "name": "test",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 {
   "name": "test_with_desc",
-  "description": "test test!",
-  "channels": []
+  "description": "test test!"
 }
 # test: create database limit
 create database test_limit limit;
@@ -156,13 +153,11 @@ databases
 ─────────
 {
   "name": "amelie",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 {
   "name": "test",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 drop database test;
 drop database if exists test;
@@ -304,13 +299,11 @@ databases
 ─────────
 {
   "name": "amelie",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 {
   "name": "test",
-  "description": "test test",
-  "channels": []
+  "description": "test test"
 }
 alter database test description '';
 show databases;
@@ -319,13 +312,11 @@ databases
 ─────────
 {
   "name": "amelie",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 {
   "name": "test",
-  "description": "",
-  "channels": []
+  "description": ""
 }
 drop database test;
 # test: alter database set limit

@@ -21,9 +21,8 @@
 void
 parse_publish(Stmt* self)
 {
-	// PUBLISH channel.relation (expr, ...)
-	// PUBLISH channel.relation expr
-	// PUBLISH channel stmt
+	// PUBLISH [db.]relation (expr, ...)
+	// PUBLISH [db.]relation expr
 	//
 	auto stmt = ast_publish_allocate(self->block);
 	self->ast = &stmt->ast;
@@ -31,50 +30,28 @@ parse_publish(Stmt* self)
 	// mark for rw
 	access_set_publish(&self->parser->program->access);
 
+	// [db.]rel
 	auto path = stmt_next(self);
 	if (path->id == KNAME)
 	{
-		stmt->channel = path->string;
-
-		// stmt [;]
-		Ast* end = NULL;
-		for (;;)
-		{
-			auto ast = stmt_next(self);
-			if (ast->id == ';' || ast->id == KEOF)
-			{
-				end = ast;
-				break;
-			}
-		}
-
-		auto lex = self->lex;
-		if (end->id == KEOF)
-			end->pos_start = (lex->end - lex->start);
-
-		str_set(&stmt->sql, lex->start + path->pos_end,
-		        end->pos_start - path->pos_end);
-		str_shrink(&stmt->sql);
-		if (str_empty(&stmt->sql))
-			stmt_error(self, NULL, "invalid statement");
-		return;
+		// rel
+		stmt->rel = path->string;
+	} else
+	if (path->id == KNAME_COMPOUND)
+	{
+		// db.rel
+		Str db;
+		Str rel = path->string;
+		str_init(&db);
+		str_split(&path->string, &db, '.');
+		str_advance(&rel, str_size(&db) + 1);
+		if (str_chr(&rel, '.'))
+			stmt_error(self, path, "invalid target");
+		stmt->db  = db;
+		stmt->rel = rel;
+	} else {
+		stmt_error(self, path, "invalid target");
 	}
-
-	if (path->id != KNAME_COMPOUND)
-		stmt_error(self, path, "invalid target");
-
-	// channel.rel
-	Str channel;
-	Str rel = path->string;
-	str_init(&channel);
-	str_split(&path->string, &channel, '.');
-
-	str_advance(&rel, str_size(&channel) + 1);
-	if (str_chr(&rel, '.'))
-		stmt_error(self, path, "invalid target");
-
-	stmt->channel = channel;
-	stmt->rel     = rel;
 
 	// (args)
 	if (stmt_if(self, '('))

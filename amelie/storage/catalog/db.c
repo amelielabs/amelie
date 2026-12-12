@@ -155,14 +155,6 @@ db_create(Catalog*  self,
 	auto db = db_allocate(self, config);
 	rels_create(&self->rels, tr, &db->rel);
 
-	// set channels
-	auto channels = &db->config->channels;
-	if (buf_empty(channels))
-	{
-		encode_array(channels);
-		encode_array_end(channels);
-	}
-
 	// update timestamps
 	db_sync_revoke(db);
 
@@ -518,62 +510,5 @@ db_limit_unset(Catalog* self,
 	db->config->limits.flags &= ~mask;
 
 	db_sync_limits(db);
-	return true;
-}
-
-static void
-channels_if_commit(Log* self, LogOp* op)
-{
-	unused(self);
-	unused(op);
-}
-
-static void
-channels_if_abort(Log* self, LogOp* op)
-{
-	auto db = db_of(op->rel);
-	buf_reset(&db->config->channels);
-
-	// set previous channels
-	uint8_t* channels = log_data_of(self, op);
-	auto channels_end = channels;
-	data_skip(&channels_end);
-	buf_write(&db->config->channels, channels, channels_end - channels);
-}
-
-static LogIf channels_if =
-{
-	.commit = channels_if_commit,
-	.abort  = channels_if_abort
-};
-
-bool
-db_channels(Catalog* self,
-            Tr*      tr,
-            Str*     name,
-            uint8_t* channels,
-            bool     if_exists)
-{
-	auto db = catalog_find_db(self, name, false);
-	if (! db)
-	{
-		if (! if_exists)
-			error("db '{str}': not exists", name);
-		return false;
-	}
-
-	// only owner or system
-	db_check_ownership(tr, db);
-
-	// update db
-	log_ddl(&tr->log, &channels_if, NULL, &db->rel);
-
-	// save previous channels
-	buf_write_buf(&tr->log.data, &db->config->channels);
-
-	auto channels_end = channels;
-	data_skip(&channels_end);
-	buf_reset(&db->config->channels);
-	buf_write(&db->config->channels, channels, channels_end - channels);
 	return true;
 }

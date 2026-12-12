@@ -42,7 +42,6 @@ bool db_revoke_token(Catalog*, Tr*, Str*, Str*, bool);
 bool db_describe(Catalog*, Tr*, Str*, Str*, bool);
 bool db_limit_set(Catalog*, Tr*, Str*, Limits*, bool);
 bool db_limit_unset(Catalog*, Tr*, Str*, uint64_t, bool);
-bool db_channels(Catalog*, Tr*, Str*, uint8_t*, bool);
 
 always_inline static inline Db*
 db_of(Rel* self)
@@ -80,19 +79,4 @@ db_cleanup(Db* self)
 	if (self->config)
 		db_config_free(self->config);
 	am_free(self);
-}
-
-static inline bool
-db_subscribed(Db* self, Str* channel)
-{
-	auto pos = self->config->channels.start;
-	unpack_array(&pos);
-	while (! unpack_array_end(&pos))
-	{
-		Str name;
-		unpack_str(&pos, &name);
-		if (str_compare(&name, channel))
-			return true;
-	}
-	return false;
 }

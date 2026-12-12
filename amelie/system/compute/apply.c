@@ -19,7 +19,7 @@
 #include <amelie_compute.h>
 
 static void
-apply_record(Apply* self, Db* db, Record* record)
+apply_record(Apply* self, Db* db, Record* record, bool replay)
 {
 	auto compute  = self->compute;
 	auto req      = &self->req;
@@ -40,13 +40,15 @@ apply_record(Apply* self, Db* db, Record* record)
 	            &endpoint->seed,
 	            &endpoint->loop,
 	            &endpoint->rel,
-	            NULL,
 	            &endpoint->content_type,
 	            &endpoint->content);
 
 	// assign db
 	request_set(req, db, false);
-	req->replay = true;
+	if (replay)
+		req->replay = true;
+	else
+		req->publish = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
@@ -65,18 +67,16 @@ apply_publish(Apply* self, Db* parent, Record* record)
 	req->publish = true;
 
 	// restore request
-	Str channel;
-	str_init(&channel);
 	record_read(record,
 	            &endpoint->timezone,
 	            &endpoint->time,
 	            &endpoint->seed,
 	            &endpoint->loop,
 	            &endpoint->rel,
-	            &channel,
 	            &endpoint->content_type,
 	            &endpoint->content);
 
+	// execute on children (with or without parent)
 	auto catalog = &share()->storage->catalog;
 	list_foreach(&catalog->rels.list)
 	{
@@ -89,18 +89,17 @@ apply_publish(Apply* self, Db* parent, Record* record)
 		if (db != parent && uuid_is(&db->config->id_parent, &parent->config->id))
 			continue;
 
-		// filter by channel
-		if (! db_subscribed(db, &channel))
+		// skip if target relation does not exists
+		auto ref = catalog_find(&db->catalog, REL_UNDEF, &endpoint->rel, false);
+		if (! ref)
 			continue;
 
 		// reset request
 		buf_reset(&self->buf);
-
-		// assign db
 		unlock(&req->lock_db);
-		request_set(req, db, false);
 
 		// execute
+		request_set(req, db, false);
 		compute->iface->session_execute(self->session, req);
 	}
 }
@@ -134,11 +133,20 @@ apply_execute(Apply* self, Action* action)
 	{
 		if (db->compute != am_task)
 			return;
-		apply_record(self, db, record);
+		apply_record(self, db, record, true);
 		return;
 	}
 
-	// publish
+	// PUBLISH db.rel
+	if (record->flags & RECORD_PUBLISH_TO)
+	{
+		if (db->compute != am_task)
+			return;
+		apply_record(self, db, record, false);
+		return;
+	}
+
+	// PUBLISH rel
 	apply_publish(self, db, record);
 }
 

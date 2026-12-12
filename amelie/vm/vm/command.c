@@ -230,75 +230,75 @@ cpublish(Vm* self, Op* op)
 	if (! self->gtr->endpoint->loop)
 		error("PUBLISH loop limit reached");
 
-	// read command
+	// target
 	Str target;
 	Str target_rel;
-	Str stmt;
 	auto pos = code_data_at(&self->program->code_data, op->a);
 	unpack_str(&pos, &target);
 	unpack_str(&pos, &target_rel);
-	unpack_str(&pos, &stmt);
+
+	Uuid* uuid;
+	int   flags;
+	if (str_empty(&target))
+	{
+		// PUBLISH rel
+		flags   = RECORD_PUBLISH;
+		auto db = db_of(gtr->tr.db);
+		uuid    = &db->config->id_parent;
+	} else
+	{
+		// PUBLISH db.rel
+		flags   = RECORD_PUBLISH_TO;
+		auto db = catalog_find_db(&share()->storage->catalog, &target, true);
+		uuid    = &db->config->id;
+	}
 
 	// create record
-	auto db     = db_of(gtr->tr.db);
 	auto buf    = &gtr->publish;
-	auto offset = record_begin(buf, &db->config->id_parent, &endpoint->timezone,
+	auto offset = record_begin(buf, uuid, &endpoint->timezone,
 	                           endpoint->time,
-	                           endpoint->seed, 0);
+	                           endpoint->seed, flags);
 
 	// derive loop limit
 	record_loop(buf, self->gtr->endpoint->loop - 1);
 
-	// channel
-	record_channel(buf, &target);
+	// rel
+	record_rel(buf, &target_rel);
 
-	// request db.relation or db command
-	if (! str_empty(&target_rel))
+	// content
+	encode_int(buf, META_CONTENT);
+	auto offset_content = buf_size(buf);
+	encode_str32(buf, 0);
+
+	// []
+	encode_array(buf);
+
+	auto values = stack_at(&self->stack, op->b);
+	if (op->c)
 	{
-		// rel
-		record_rel(buf, &target_rel);
-
-		// content
-		encode_int(buf, META_CONTENT);
-		auto offset_content = buf_size(buf);
-		encode_str32(buf, 0);
-
-		// []
+		// [value, ...]
 		encode_array(buf);
 
-		auto values = stack_at(&self->stack, op->b);
-		if (op->c)
+		for (auto order = 0; order < op->b; order++)
 		{
-			// [value, ...]
-			encode_array(buf);
-
-			for (auto order = 0; order < op->b; order++)
-			{
-				auto value = &values[order];
-				value_encode(value, self->gtr->local->timezone, buf);
-			}
-
-			encode_array_end(buf);
-		} else
-		{
-			// {}
-			assert(op->b == 1);
-			auto value = &values[0];
+			auto value = &values[order];
 			value_encode(value, self->gtr->local->timezone, buf);
 		}
 
 		encode_array_end(buf);
-
-		// set content size
-		auto start = buf->start + offset_content;
-		pack_str32(&start, buf_size(buf) - (offset_content + data_size_str32()));
-
 	} else
 	{
-		// content
-		encode_int(buf, META_CONTENT);
-		encode_str(buf, &stmt);
+		// {}
+		assert(op->b == 1);
+		auto value = &values[0];
+		value_encode(value, self->gtr->local->timezone, buf);
 	}
+
+	encode_array_end(buf);
+
+	// set content size
+	auto start = buf->start + offset_content;
+	pack_str32(&start, buf_size(buf) - (offset_content + data_size_str32()));
 
 	stack_popn(&self->stack, op->b);
 

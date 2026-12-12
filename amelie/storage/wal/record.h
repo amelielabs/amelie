@@ -15,7 +15,9 @@ typedef struct Record Record;
 
 enum
 {
-	RECORD_SYSTEM = 1
+	RECORD_SYSTEM     = 1,
+	RECORD_PUBLISH    = 2,
+	RECORD_PUBLISH_TO = 4
 };
 
 struct Record

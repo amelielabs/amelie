@@ -6,7 +6,7 @@ error: publish❰;❱ ⟵ invalid target
 publish 123;
 error: publish ❰123❱ ⟵ invalid target
 publish abc;
-error: publish abc; ⟵ invalid statement
+error: publish abc❰;❱ ⟵ bad expression
 # test: publish db.rel ()
 create table test (id int);
 publish amelie.test;
@@ -77,56 +77,5 @@ id
 6
 7
 8
-# test: publish db stmt
-publish amelie insert into test values (9);
-publish amelie insert into test values (10);
-publish amelie insert into test values (11);
-watch publish;
-select * from test;
-
-id
-──
-123
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-# test: publish db stmt (system)
-publish amelie checkpoint;
-publish amelie create database xyz;
-watch publish;
-select * from test;
-
-id
-──
-123
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-show databases;
-
-databases
-─────────
-{
-  "name": "amelie",
-  "description": "",
-  "channels": []
-}
-drop table test;
 disconnect S0;
 close E0;

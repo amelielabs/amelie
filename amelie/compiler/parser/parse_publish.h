@@ -16,9 +16,8 @@ typedef struct AstPublish AstPublish;
 struct AstPublish
 {
 	Ast     ast;
-	Str     channel;
+	Str     db;
 	Str     rel;
-	Str     sql;
 	bool    values_with;
 	AstList values;
 	From    from;

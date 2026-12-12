@@ -135,10 +135,6 @@ emit_ddl(Compiler* self)
 		else
 		if (arg->type == DATABASE_ALTER_LIMIT_UNSET)
 			offset = db_op_limit_unset(data, &arg->name, arg->limits_mask);
-		else
-		if (arg->type == DATABASE_ALTER_CHANNELS)
-			offset = db_op_channels(data, &arg->name, data->start + arg->channels,
-			                        arg->channels_size);
 		flags = arg->if_exists ? DDL_IF_EXISTS : 0;
 		db = true;
 		break;

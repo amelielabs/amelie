@@ -296,26 +296,6 @@ describe_limits(Limits* self, Buf* buf, bool set)
 }
 
 static void
-describe_channels(Buf* self, Buf* buf)
-{
-	if (buf_empty(self))
-		return;
-	auto pos = self->start;
-	auto first = true;
-	unpack_array(&pos);
-	while (! unpack_array_end(&pos))
-	{
-		Str name;
-		unpack_str(&pos, &name);
-		if (! first)
-			buf_format(buf, ", {str}", &name);
-		else
-			buf_format(buf, "  channels {str}", &name);
-		first = false;
-	}
-}
-
-static void
 describe_db(Db* self, Buf* buf, int flags)
 {
 	auto verbose = !flags_has(flags, FMINIMAL);
@@ -353,9 +333,6 @@ describe_db(Db* self, Buf* buf, int flags)
 
 	// limit name value, ...
 	describe_limits(&config->limits, buf, false);
-
-	// channels
-	describe_channels(&config->channels, buf);
 
 	if (buf->position[-1] != '\n')
 		buf_write(buf, "\n", 1);

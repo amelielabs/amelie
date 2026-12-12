@@ -67,55 +67,6 @@ parse_database_limits_mask(Stmt* self)
 	return mask;
 }
 
-static void
-parse_database_channels(Stmt* self, Buf* buf)
-{
-	encode_array(buf);
-	auto ast = stmt_if(self, KNAME);
-	if (! ast)
-	{
-		encode_array_end(buf);
-		return;
-	}
-	stmt_push(self, ast);
-
-	// name, ...
-	for (;;)
-	{
-		auto name = stmt_expect(self, KNAME);
-		encode_str(buf, &name->string);
-
-		if (stmt_if(self, ','))
-			continue;
-
-		break;
-	}
-
-	encode_array_end(buf);
-
-	// ensure no duplicates
-	auto i = buf->start;
-	unpack_array(&i);
-	while (! unpack_array_end(&i))
-	{
-		Str i_name;
-		unpack_str(&i, &i_name);
-
-		auto count = 0;
-		auto j = buf->start;
-		unpack_array(&j);
-		while (! unpack_array_end(&j))
-		{
-			Str j_name;
-			unpack_str(&j, &j_name);
-			if (str_compare(&i_name, &j_name))
-				count++;
-		}
-		if (count > 1)
-			stmt_error(self, NULL, "tag {str} redefined", &i_name);
-	}
-}
-
 void
 parse_database_create(Stmt* self)
 {
@@ -124,7 +75,6 @@ parse_database_create(Stmt* self)
 	// [DESCRIPTION]
 	// [PARENT]
 	// [LIMIT]
-	// [CHANNELS]
 	auto stmt = ast_database_create_allocate();
 	self->ast = &stmt->ast;
 
@@ -220,13 +170,6 @@ parse_database_create(Stmt* self)
 			continue;
 		}
 
-		// CHANNELS name, ...
-		if (str_is_case(&name->string, "channels", 8))
-		{
-			parse_database_channels(self, &config->channels);
-			continue;
-		}
-
 		// CREATED string
 		if (str_is_case(&name->string, "created", 7))
 		{
@@ -285,7 +228,6 @@ parse_database_alter(Stmt* self)
 	// ALTER DATABASE [IF EXISTS] name DESCRIPTION value
 	// ALTER DATABASE [IF EXISTS] name SET LIMIT name = value, ...
 	// ALTER DATABASE [IF EXISTS] name UNSET LIMIT name, ...
-	// ALTER DATABASE [IF EXISTS] name CHANNELS name, ...
 	auto stmt = ast_database_alter_allocate();
 	self->ast = &stmt->ast;
 
@@ -343,14 +285,6 @@ parse_database_alter(Stmt* self)
 		stmt_expect(self, KLIMIT);
 		stmt->type = DATABASE_ALTER_LIMIT_UNSET;
 		stmt->limits_mask = parse_database_limits_mask(self);
-	} else
-	if (stmt_if(self, KCHANNELS))
-	{
-		auto data = &self->parser->program->code_data;
-		stmt->type = DATABASE_ALTER_CHANNELS;
-		stmt->channels = code_data_offset(data);
-		parse_database_channels(self, &data->data);
-		stmt->channels_size = code_data_offset(data) - stmt->channels;
 	} else
 	{
 		stmt_error(self, NULL, "operation name expected");
