@@ -21,9 +21,9 @@
 void
 parse_publish(Stmt* self)
 {
-	// PUBLISH db.relation (expr, ...)
-	// PUBLISH db.relation expr
-	// PUBLISH db stmt
+	// PUBLISH channel.relation (expr, ...)
+	// PUBLISH channel.relation expr
+	// PUBLISH channel stmt
 	//
 	auto stmt = ast_publish_allocate(self->block);
 	self->ast = &stmt->ast;
@@ -34,7 +34,7 @@ parse_publish(Stmt* self)
 	auto path = stmt_next(self);
 	if (path->id == KNAME)
 	{
-		stmt->db = path->string;
+		stmt->channel = path->string;
 
 		// stmt [;]
 		Ast* end = NULL;
@@ -63,17 +63,18 @@ parse_publish(Stmt* self)
 	if (path->id != KNAME_COMPOUND)
 		stmt_error(self, path, "invalid target");
 
-	// db.name
-	Str name_db;
-	Str name = path->string;
-	str_init(&name_db);
-	str_split(&path->string, &name_db, '.');
-	str_advance(&name, str_size(&name_db) + 1);
-	if (str_chr(&name, '.'))
+	// channel.rel
+	Str channel;
+	Str rel = path->string;
+	str_init(&channel);
+	str_split(&path->string, &channel, '.');
+
+	str_advance(&rel, str_size(&channel) + 1);
+	if (str_chr(&rel, '.'))
 		stmt_error(self, path, "invalid target");
 
-	stmt->db  = name_db;
-	stmt->rel = name;
+	stmt->channel = channel;
+	stmt->rel     = rel;
 
 	// (args)
 	if (stmt_if(self, '('))

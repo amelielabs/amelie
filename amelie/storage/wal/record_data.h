@@ -18,6 +18,7 @@ enum
 	META_SEED,
 	META_LOOP,
 	META_REL,
+	META_CHANNEL,
 	META_CONTENT_TYPE,
 	META_CONTENT
 };
@@ -75,6 +76,16 @@ record_rel(Buf* buf, Str* value)
 }
 
 static inline void
+record_channel(Buf* buf, Str* value)
+{
+	if (value && !str_empty(value))
+	{
+		encode_int(buf, META_CHANNEL);
+		encode_str(buf, value);
+	}
+}
+
+static inline void
 record_content_type(Buf* buf, Str* value)
 {
 	if (value && !str_empty(value))
@@ -112,6 +123,7 @@ record_read(Record*   self,
             uint64_t* seed,
             uint32_t* loop,
             Str*      rel,
+            Str*      channel,
             Str*      content_type,
             Str*      content)
 {
@@ -149,6 +161,9 @@ record_read(Record*   self,
 		}
 		case META_REL:
 			unpack_str(&pos, rel);
+			break;
+		case META_CHANNEL:
+			unpack_str(&pos, channel);
 			break;
 		case META_CONTENT_TYPE:
 			unpack_str(&pos, content_type);

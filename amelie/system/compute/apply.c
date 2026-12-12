@@ -19,7 +19,7 @@
 #include <amelie_compute.h>
 
 static void
-apply_record(Apply* self, Db* db, Record* record, bool replay)
+apply_record(Apply* self, Db* db, Record* record)
 {
 	auto compute  = self->compute;
 	auto req      = &self->req;
@@ -40,17 +40,69 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 	            &endpoint->seed,
 	            &endpoint->loop,
 	            &endpoint->rel,
+	            NULL,
 	            &endpoint->content_type,
 	            &endpoint->content);
 
 	// assign db
 	request_set(req, db, false);
-	req->replay = replay;
-	if (! replay)
-		req->send = true;
+	req->replay = true;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
+}
+
+static void
+apply_publish(Apply* self, Db* parent, Record* record)
+{
+	auto compute  = self->compute;
+	auto req      = &self->req;
+	auto endpoint = &req->endpoint;
+
+	// todo: output to none
+	output_set_buf(&req->output, &self->buf);
+	output_set(&req->output, endpoint, &output_json, NULL);
+	req->publish = true;
+
+	// restore request
+	Str channel;
+	str_init(&channel);
+	record_read(record,
+	            &endpoint->timezone,
+	            &endpoint->time,
+	            &endpoint->seed,
+	            &endpoint->loop,
+	            &endpoint->rel,
+	            &channel,
+	            &endpoint->content_type,
+	            &endpoint->content);
+
+	auto catalog = &share()->storage->catalog;
+	list_foreach(&catalog->rels.list)
+	{
+		auto rel = list_at(Rel, link);
+		auto db  = db_of(rel);
+		if (db->compute != am_task)
+			continue;
+
+		// parent or child
+		if (db != parent && uuid_is(&db->config->id_parent, &parent->config->id))
+			continue;
+
+		// filter by channel
+		if (! db_subscribed(db, &channel))
+			continue;
+
+		// reset request
+		buf_reset(&self->buf);
+
+		// assign db
+		unlock(&req->lock_db);
+		request_set(req, db, false);
+
+		// execute
+		compute->iface->session_execute(self->session, req);
+	}
 }
 
 static void
@@ -62,14 +114,13 @@ apply_execute(Apply* self, Action* action)
 
 	auto storage = share()->storage;
 	auto catalog = &storage->catalog;
-	auto rel = catalog_find_by(catalog, REL_UNDEF, &action->db, false);
-	if (! rel)
+	auto db = catalog_find_db_by(catalog, &action->db, false);
+	if (! db)
 		return;
 
 	// checkpoint
 	if (action->type == ACTION_CHECKPOINT)
 	{
-		auto db = db_of(rel);
 		if (db->compute != am_task)
 			return;
 		auto lsn = *(uint64_t**)action->data;
@@ -78,12 +129,17 @@ apply_execute(Apply* self, Action* action)
 	}
 	auto record = (Record*)action->data;
 
-	// recovery or send request
-	auto db = db_of(rel);
-	if (db->compute != am_task)
+	// record (recover or repl)
+	if (action->type == ACTION_RECORD)
+	{
+		if (db->compute != am_task)
+			return;
+		apply_record(self, db, record);
 		return;
-	auto is_replay = action->type == ACTION_RECORD;
-	apply_record(self, db, record, is_replay);
+	}
+
+	// publish
+	apply_publish(self, db, record);
 }
 
 static void

@@ -228,7 +228,7 @@ cpublish(Vm* self, Op* op)
 
 	// check nested publish limit
 	if (! self->gtr->endpoint->loop)
-		error("SEND loop limit reached");
+		error("PUBLISH loop limit reached");
 
 	// read command
 	Str target;
@@ -239,17 +239,18 @@ cpublish(Vm* self, Op* op)
 	unpack_str(&pos, &target_rel);
 	unpack_str(&pos, &stmt);
 
-	// find database or tag
-	auto rel = catalog_find(&share()->storage->catalog, REL_UNDEF, &target, true);
-
 	// create record
+	auto db     = db_of(gtr->tr.db);
 	auto buf    = &gtr->publish;
-	auto offset = record_begin(buf, rel->id, &endpoint->timezone,
+	auto offset = record_begin(buf, &db->config->id_parent, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, 0);
 
 	// derive loop limit
 	record_loop(buf, self->gtr->endpoint->loop - 1);
+
+	// channel
+	record_channel(buf, &target);
 
 	// request db.relation or db command
 	if (! str_empty(&target_rel))

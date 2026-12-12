@@ -211,8 +211,8 @@ session_run_utility(Session* self)
 	if (!req->replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
 
-	// prevent system ddl during send request
-	if (req->send)
+	// prevent system ddl on publish
+	if (req->publish)
 		if (access->utility_system || access->utility_db)
 			error("operation is not allowed");
 

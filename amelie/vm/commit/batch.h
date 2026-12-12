@@ -96,7 +96,7 @@ batch_publish(Batch* self)
 		while (pos < end)
 		{
 			auto record = (Record*)pos;
-			bus_add(bus, ACTION_SEND, &record->id, NULL,
+			bus_add(bus, ACTION_PUBLISH, &record->id, NULL,
 			        record->size,
 			        record);
 			pos += record->size;

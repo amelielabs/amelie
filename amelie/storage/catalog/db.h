@@ -81,3 +81,18 @@ db_cleanup(Db* self)
 		db_config_free(self->config);
 	am_free(self);
 }
+
+static inline bool
+db_subscribed(Db* self, Str* channel)
+{
+	auto pos = self->config->channels.start;
+	unpack_array(&pos);
+	while (! unpack_array_end(&pos))
+	{
+		Str name;
+		unpack_str(&pos, &name);
+		if (str_compare(&name, channel))
+			return true;
+	}
+	return false;
+}

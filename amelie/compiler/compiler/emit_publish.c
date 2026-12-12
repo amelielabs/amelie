@@ -37,7 +37,7 @@ emit_publish(Compiler* self, Ast* ast)
 	// data
 	auto data = &self->code_data->data;
 	auto offset = buf_size(data);
-	encode_str(data, &publish->db);
+	encode_str(data, &publish->channel);
 	encode_str(data, &publish->rel);
 	encode_str(data, &publish->sql);
 
