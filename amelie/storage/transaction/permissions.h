@@ -15,10 +15,9 @@ enum
 {
 	PERM_NONE     = 0,
 	PERM_SYSTEM   = 1ul << 0,
-	PERM_TOKEN    = 1ul << 1,
-	PERM_DATABASE = 1ul << 2,
-	PERM_API      = 1ul << 3,
-	PERM_SQL      = 1ul << 4,
+	PERM_DATABASE = 1ul << 1,
+	PERM_API      = 1ul << 2,
+	PERM_SQL      = 1ul << 3,
 	PERM_ALL      = PERM_SQL + PERM_API
 };
 

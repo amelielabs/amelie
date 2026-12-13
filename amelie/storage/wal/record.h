@@ -15,11 +15,11 @@ typedef struct Record Record;
 
 enum
 {
-	RECORD_SYSTEM     = 1,
-	RECORD_PUBLISH    = 2,
-	RECORD_PUBLISH_TO = 4,
-	RECORD_DEPLOY     = 8,
-	RECORD_DEPLOY_ON  = 16
+	RECORD_SYSTEM     = 1ul << 0,
+	RECORD_PUBLISH    = 1ul << 1,
+	RECORD_PUBLISH_TO = 1ul << 2,
+	RECORD_DEPLOY     = 1ul << 3,
+	RECORD_DEPLOY_ON  = 1ul << 4
 };
 
 struct Record

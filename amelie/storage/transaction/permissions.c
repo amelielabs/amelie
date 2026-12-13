@@ -27,7 +27,6 @@ static Permission perms[] =
 {
 	{ PERM_NONE,     "none",     4 },
 	{ PERM_SYSTEM,   "system",   6 },
-	{ PERM_TOKEN,    "token",    5 },
 	{ PERM_DATABASE, "database", 8 },
 	{ PERM_API,      "api",      3 },
 	{ PERM_SQL,      "sql",      3 },

@@ -42,9 +42,6 @@ csystem_set_secret(Vm* self, Op* op)
 void
 ccreate_token(Vm* self, Op* op)
 {
-	// PERM_CREATE_TOKEN
-	check_permission(&self->gtr->tr, PERM_TOKEN);
-
 	// [result, options_offset]
 	auto pos = code_data_at(&self->program->code_data, op->b);
 	Str  name;
@@ -55,7 +52,7 @@ ccreate_token(Vm* self, Op* op)
 	// find db
 	auto db = catalog_find_db(&share()->storage->catalog, &name, true);
 
-	// allow to create tokens only for child dbs (or anyone if system)
+	// allow to create tokens only for children (or anyone if system)
 	db_check_ownership(&self->gtr->tr, db);
 
 	// set expire interval
