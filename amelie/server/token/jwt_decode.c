@@ -134,17 +134,21 @@ jwt_decode_payload(JwtDecode* self,
 	// decode payload fields
 	uint8_t* pos = self->json.buf_data.start;
 	uint8_t* pos_perms = NULL;
+	bool     admin = false;
 	Decode obj[] =
 	{
-		{ DECODE_INT,   "iat",   iat        },
-		{ DECODE_INT,   "exp",   exp        },
-		{ DECODE_ARRAY, "perms", &pos_perms },
-		{ 0,             NULL,   NULL       },
+		{ DECODE_INT,              "iat",   iat        },
+		{ DECODE_INT,              "exp",   exp        },
+		{ DECODE_BOOL|DECODE_OPT,  "admin", &admin     },
+		{ DECODE_ARRAY|DECODE_OPT, "perms", &pos_perms },
+		{ 0,                        NULL,   NULL       },
 	};
 	decode_obj(obj, "jwt", &pos);
 
 	// read permissions
-	grants_read(grants, &pos_perms);
+	if (pos_perms)
+		grants_read(grants, &pos_perms);
+	grants_set_admin(grants, admin);
 }
 
 hot void

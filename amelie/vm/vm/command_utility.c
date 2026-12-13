@@ -45,13 +45,16 @@ ccreate_token(Vm* self, Op* op)
 	// [result, options_offset]
 	auto pos = code_data_at(&self->program->code_data, op->b);
 
+	// read admin
+	bool admin;
+	unpack_bool(&pos, &admin);
+
 	// read grants
-	auto   grants_pos = pos;
 	Grants grants;
 	grants_init(&grants);
 	defer(grants_free, &grants);
 	grants_read(&grants, &pos);
-	auto grants_size = pos - grants_pos;
+	grants_set_admin(&grants, admin);
 
 	// read interval
 	Str interval;
@@ -80,7 +83,7 @@ ccreate_token(Vm* self, Op* op)
 	timestamp_add(&expire, &iv);
 
 	// generate token
-	auto jwt = jwt_create(&state()->secret, grants_pos, grants_size, &expire);
+	auto jwt = jwt_create(&state()->secret, &grants, &expire);
 	defer_buf(jwt);
 	auto buf = buf_create();
 	encode_buf(buf, jwt);

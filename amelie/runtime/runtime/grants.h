@@ -23,6 +23,7 @@ struct Grant
 struct Grants
 {
 	Grant* current;
+	bool   admin;
 	Buf    list;
 };
 
@@ -30,6 +31,7 @@ static inline void
 grants_init(Grants* self)
 {
 	self->current = NULL;
+	self->admin   = false;
 	buf_init(&self->list);
 }
 
@@ -43,7 +45,14 @@ static inline void
 grants_reset(Grants* self)
 {
 	self->current = NULL;
+	self->admin   = false;
 	buf_reset(&self->list);
+}
+
+static inline void
+grants_set_admin(Grants* self, bool value)
+{
+	self->admin = value;
 }
 
 static inline bool
@@ -93,7 +102,7 @@ grants_copy(Grants* self, Grants* from)
 hot static inline bool
 grants_check_current(Grants* self, uint32_t permissions)
 {
-	if (! self->current)
+	if (self->admin || !self->current)
 		return true;
 	return (self->current->permissions & permissions) == permissions;
 }
@@ -101,6 +110,8 @@ grants_check_current(Grants* self, uint32_t permissions)
 hot static inline bool
 grants_check(Grants* self, Uuid* id, uint32_t permissions)
 {
+	if (self->admin)
+		return true;
 	auto grant = grants_find(self, id);
 	if (! grant)
 		return false;

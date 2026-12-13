@@ -11,4 +11,4 @@
 // AGPL-3.0 Licensed.
 //
 
-Buf* jwt_create(Str*, uint8_t*, int, Timestamp*);
+Buf* jwt_create(Str*, Grants*, Timestamp*);

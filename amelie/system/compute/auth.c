@@ -79,8 +79,12 @@ auth_jwt(Auth* self, Db* db, Endpoint* endpoint, Grants* grants, uint64_t* expir
 	// find permission for the current db
 	grants->current = grants_find(grants, &db->config->id);
 	if (! grants->current)
-		error("auth: permissions denied for {str}",
-		      &db->config->name);
+	{
+		// let admin to connect to any db without explicit permission
+		if (! grants->admin)
+			error("auth: permissions denied for {str}",
+			      &db->config->name);
+	}
 
 	// validate issue/expire fields
 	if (!iat || !exp || iat > exp)
@@ -112,6 +116,8 @@ auth_db(Auth* self, Db* db, Endpoint* endpoint, Grants* grants, uint64_t* expire
 		// allow only for trusted connections (localhost)
 		if (! trusted)
 			error("auth: authentication token is missing");
+
+		grants_set_admin(grants, true);
 		return;
 	}
 
@@ -166,11 +172,6 @@ auth_run(Auth* self, Endpoint* endpoint, Token* token)
 	// authenticate token (read permissions)
 	uint64_t expire;
 	auth_db(self, db, endpoint, &token->grants, &expire);
-
-	// system can connect only from localhost/unixsocket (trusted source)
-	auto trusted = endpoint->trusted;
-	if (db->system && !trusted)
-		error("auth: system can connect only from localhost");
 
 	// set token
 	token_set(token, token_str, &db->config->name, db->inv_seq,

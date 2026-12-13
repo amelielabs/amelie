@@ -66,6 +66,7 @@ enum
 	KAS,
 	KAT,
 	KALWAYS,
+	KADMIN,
 
 	// b
 	KBEGIN,

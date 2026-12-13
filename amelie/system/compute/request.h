@@ -131,9 +131,8 @@ request_auth(Request* self, Auth* auth, Token* token)
 
 	// take db shared lock
 	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
-	self->db = db;
-	if (! db->system)
-		self->grants = &token->grants;
+	self->db     = db;
+	self->grants = &token->grants;
 
 	// set action limit (nested loop max)
 	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_LOOP);
@@ -203,7 +202,9 @@ request_upgrade(Request* self, Access* access)
 
 		lock(&self->lock_system, &runtime()->system, LOCK_EXCLUSIVE);
 		lock(&self->lock, &runtime()->storage, LOCK_SHARED);
-		self->db = NULL;
+
+		// update database
+		self->db = catalog_find_db(&share()->storage->catalog, &self->endpoint.db, true);
 		return;
 	}
 

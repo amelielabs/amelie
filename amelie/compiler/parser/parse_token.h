@@ -16,10 +16,9 @@ typedef struct AstTokenCreate AstTokenCreate;
 struct AstTokenCreate
 {
 	Ast       ast;
-	Returning ret;
-	Ast*      db;
-	Ast*      expire;
 	Grants    grants;
+	Ast*      expire;
+	Returning ret;
 };
 
 static inline AstTokenCreate*

@@ -21,13 +21,15 @@
 void
 parse_token_create(Stmt* self)
 {
-	//  CREATE TOKEN
-	//   GRANT perm, ... ON db
-	//   ...
+	// CREATE TOKEN [ADMIN] GRANT perm, ... ON name
 	// [EXPIRE interval]
 	auto stmt = ast_token_create_allocate();
 	self->ast = &stmt->ast;
 	self->ret = &stmt->ret;
+
+	// [ADMIN]
+	if (stmt_if(self, KADMIN))
+		grants_set_admin(&stmt->grants, true);
 
 	// set options
 	for (;;)
@@ -62,7 +64,10 @@ parse_token_create(Stmt* self)
 					break;
 			}
 
-			// ON db
+			// ON
+			stmt_expect(self, KON);
+
+			// name
 			name = stmt_expect(self, KNAME);
 			auto db = catalog_find_db(&share()->storage->catalog, &name->string, false);
 			if (! db)
@@ -81,13 +86,11 @@ parse_token_create(Stmt* self)
 		}
 	}
 
-	// ensure grants defined
-	if (grants_empty(&stmt->grants))
-		stmt_error(self, NULL, "grants are missing");
-
 	// set returning column
 	auto column = column_allocate();
-	column_set_name(column, &stmt->db->string);
+	Str str;
+	str_set(&str, "token", 5);
+	column_set_name(column, &str);
 	column_set_type(column, TYPE_JSON, -1);
 	columns_add(&stmt->ret.columns, column);
 }

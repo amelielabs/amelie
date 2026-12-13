@@ -73,29 +73,30 @@ db_cleanup(Db* self)
 static inline void
 db_check_ownership(Tr* self, Db* on)
 {
-	// only parent or system db (amelie)
+	// parent
 	auto db = db_of(self->db);
 	if (uuid_is(db->rel.id, &on->config->id_parent))
 		return;
-	if (! db->system)
-		error("{str}: permission denied", on->rel.name);
+
+	// admin
+	if (!self->grants || self->grants->admin)
+		return;
+
+	error("{str}: permission denied", on->rel.name);
 }
 
 hot static inline void
 db_check_to(Tr* self, Db* to, uint32_t perms)
 {
+	// check permissions
 	auto db = db_of(self->db);
 
-	// access from system db
-	if (db->system)
+	// admin
+	if (!self->grants || self->grants->admin)
 		return;
 
 	// owner
 	if (uuid_is(db->rel.id, &to->config->id_parent))
-		return;
-
-	// check permissions
-	if (! self->grants)
 		return;
 
 	if (likely(grants_check(self->grants, &to->config->id, perms)))
