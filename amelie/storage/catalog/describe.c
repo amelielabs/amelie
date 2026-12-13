@@ -296,6 +296,35 @@ describe_limits(Limits* self, Buf* buf, bool set)
 }
 
 static void
+describe_grants(Grants* self, Buf* buf)
+{
+	if (grants_empty(self))
+		return;
+
+	auto first = grants_first(self);
+	auto grant = first;
+	for (; grant; grant = grants_next(self, grant))
+	{
+		buf_write(buf, "  grant ", 8);
+
+		auto n = 0;
+		auto permissions = grant->permissions;
+		while (permissions > 0)
+		{
+			auto id = permission_next(&permissions);
+			if (n > 0)
+				buf_write(buf, ", ", 2);
+			buf_format(buf, "{s}", permission_name_of(id));
+			n++;
+		}
+
+		if (grant != first)
+			buf_format(buf, " to {.*s}", grant->name_size, grant->name);
+		buf_write(buf, "\n", 1);
+	}
+}
+
+static void
 describe_db(Db* self, Buf* buf, int flags)
 {
 	auto verbose = !flags_has(flags, FMINIMAL);
@@ -333,6 +362,10 @@ describe_db(Db* self, Buf* buf, int flags)
 
 	// limit name value, ...
 	describe_limits(&config->limits, buf, false);
+
+	// grant
+	// describe_grants(&config->grants, buf);
+	(void)describe_grants;
 
 	if (buf->position[-1] != '\n')
 		buf_write(buf, "\n", 1);

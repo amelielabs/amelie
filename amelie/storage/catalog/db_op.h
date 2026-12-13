@@ -186,3 +186,32 @@ db_op_limit_unset_read(uint8_t* op, Str* name, uint64_t* mask)
 	*mask = (uint64_t)value;
 	unpack_array_end(&op);
 }
+
+static inline int
+db_op_grant(Buf* self, Str* name, Str* to, bool grant, uint32_t perms)
+{
+	// [op, name, to, grant, perms]
+	auto offset = buf_size(self);
+	encode_array(self);
+	encode_int(self, DDL_DB_GRANT);
+	encode_str(self, name);
+	encode_str(self, to);
+	encode_bool(self, grant);
+	encode_int(self, perms);
+	encode_array_end(self);
+	return offset;
+}
+
+static inline void
+db_op_grant_read(uint8_t* op, Str* name, Str* to, bool* grant, int64_t* perms)
+{
+	int64_t cmd;
+	unpack_array(&op);
+	unpack_int(&op, &cmd);
+	assert(cmd == DDL_DB_GRANT);
+	unpack_str(&op, name);
+	unpack_str(&op, to);
+	unpack_bool(&op, grant);
+	unpack_int(&op, perms);
+	unpack_array_end(&op);
+}

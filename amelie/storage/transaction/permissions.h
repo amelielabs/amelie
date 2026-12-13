@@ -17,8 +17,7 @@ enum
 	PERM_SYSTEM   = 1ul << 0,
 	PERM_DATABASE = 1ul << 1,
 	PERM_API      = 1ul << 2,
-	PERM_SQL      = 1ul << 3,
-	PERM_ALL      = PERM_SQL + PERM_API
+	PERM_SQL      = 1ul << 3
 };
 
 int      permission_of(Str*, uint32_t*);

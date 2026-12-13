@@ -30,7 +30,7 @@ static Permission perms[] =
 	{ PERM_DATABASE, "database", 8 },
 	{ PERM_API,      "api",      3 },
 	{ PERM_SQL,      "sql",      3 },
-	{ PERM_ALL,      "all",      3 }
+	{ 0,              NULL,      0 }
 };
 
 int
@@ -38,15 +38,13 @@ permission_of(Str* name, uint32_t* id)
 {
 	*id = PERM_NONE;
 	auto perm = &perms[0];
-	for (;; perm++)
+	for (; perm->name; perm++)
 	{
 		if (str_is_case(name, perm->name, perm->name_size))
 		{
 			*id = perm->id;
 			return 0;
 		}
-		if (perm->id == PERM_ALL)
-			break;
 	}
 	return -1;
 }
@@ -65,11 +63,6 @@ permission_next(uint32_t* permissions)
 {
 	if (! *permissions)
 		return PERM_NONE;
-	if (*permissions == PERM_ALL)
-	{
-		*permissions = 0;
-		return PERM_ALL;
-	}
 	auto next_bit = __builtin_ffsl(*permissions) - 1;
 	auto next = 1u << next_bit;
 	*permissions &= ~next;
