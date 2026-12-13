@@ -12,7 +12,7 @@
 //
 
 static inline void
-check_permission_on(Grants* self, uint32_t perm)
+check_permission_self(Grants* self, uint32_t perm)
 {
 	if (! grants_check_first(self, perm))
 		error("{s}: permission denied", permission_name_of(perm));
@@ -22,5 +22,5 @@ static inline void
 check_permission(Tr* self, uint32_t perm)
 {
 	if (self->grants)
-		check_permission_on(self->grants, perm);
+		check_permission_self(self->grants, perm);
 }

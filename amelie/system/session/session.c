@@ -308,17 +308,23 @@ session_main(Session* self, Request* req)
 
 	// parse request
 	auto compiler = &self->compiler;
-	compiler_set(compiler, req->db, &req->local, self->program);
+	auto db = req->db;
+	compiler_set(compiler, db, &req->local, self->program);
 
 	auto endpoint = &req->endpoint;
 	if (str_empty(&endpoint->rel))
 	{
-		// todo: check permission
-		//	check_permission_on(&req-grants, PERM_SQL);
+		// PERM_SQL
+		if (! db->system)
+			check_permission_self(&db->config->grants, PERM_SQL);
 
 		compiler_parse(compiler, &endpoint->content);
 	} else
 	{
+		// PERM_API
+		if (! db->system)
+			check_permission_self(&db->config->grants, PERM_API);
+
 		compiler_parse_copy(compiler, &endpoint->rel, &endpoint->content_type,
 		                    &endpoint->content);
 	}
@@ -346,16 +352,6 @@ session_main(Session* self, Request* req)
 		output_str(&req->output, &column, &str);
 		return;
 	}
-
-#if 0
-	// permission to EXECUTE
-	if (stmt->id == STMT_EXECUTE)
-		db_check_permission(req->db, &compiler->program_udf->rel,
-		                    PERM_EXECUTE);
-
-	// validate permissions
-	db_check_access(req->grants, &program->access);
-#endif
 
 	// execute utility, DDL, DML or Query
 	if (program->access.utility)

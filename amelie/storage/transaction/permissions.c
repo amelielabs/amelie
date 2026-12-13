@@ -28,6 +28,8 @@ static Permission perms[] =
 	{ PERM_NONE,     "none",     4 },
 	{ PERM_SYSTEM,   "system",   6 },
 	{ PERM_DATABASE, "database", 8 },
+	{ PERM_PUBLISH,  "publish",  7 },
+	{ PERM_DEPLOY,   "deploy" ,  6 },
 	{ PERM_API,      "api",      3 },
 	{ PERM_SQL,      "sql",      3 },
 	{ 0,              NULL,      0 }

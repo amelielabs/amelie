@@ -63,6 +63,14 @@ db_invalidate(Db* self)
 }
 
 static inline void
+db_cleanup(Db* self)
+{
+	if (self->config)
+		db_config_free(self->config);
+	am_free(self);
+}
+
+static inline void
 db_check_ownership(Tr* self, Db* on)
 {
 	// only parent or system db (amelie)
@@ -70,14 +78,26 @@ db_check_ownership(Tr* self, Db* on)
 	if (uuid_is(db->rel.id, &on->config->id_parent))
 		return;
 
-	if (! uuid_empty(db->rel.id))
+	if (! db->system)
 		error("{str}: permission denied", on->rel.name);
 }
 
-static inline void
-db_cleanup(Db* self)
+hot static inline void
+db_check_to(Tr* self, Db* to, uint32_t perms)
 {
-	if (self->config)
-		db_config_free(self->config);
-	am_free(self);
+	auto db = db_of(self->db);
+
+	// access from system db
+	if (db->system)
+		return;
+
+	// owner
+	if (uuid_is(db->rel.id, &to->config->id_parent))
+		return;
+
+	// check permissions
+	if (likely(grants_check(&db->config->grants, &to->config->name, perms)))
+		return;
+
+	error("{str}: permission denied", to->rel.name);
 }

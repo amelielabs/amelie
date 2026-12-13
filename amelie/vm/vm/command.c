@@ -230,6 +230,9 @@ cpublish(Vm* self, Op* op)
 	if (! self->gtr->endpoint->loop)
 		error("PUBLISH loop limit reached");
 
+	// PERM_PUBLISH
+	check_permission(&gtr->tr, PERM_PUBLISH);
+
 	// target
 	Str target;
 	Str target_rel;
@@ -258,6 +261,9 @@ cpublish(Vm* self, Op* op)
 		flags   = RECORD_PUBLISH_TO;
 		auto db = catalog_find_db(&share()->storage->catalog, &target, true);
 		uuid    = &db->config->id;
+
+		// ensure current db has PUBLISH permission for access
+		db_check_to(&gtr->tr, db, PERM_PUBLISH);
 	}
 
 	// create record
@@ -328,6 +334,9 @@ cdeploy(Vm* self, Op* op)
 	if (! self->gtr->endpoint->loop)
 		error("DEPLOY loop limit reached");
 
+	// PERM_DEPLOY
+	check_permission(&gtr->tr, PERM_DEPLOY);
+
 	// target
 	Str target;
 	Str stmt;
@@ -351,6 +360,9 @@ cdeploy(Vm* self, Op* op)
 		flags   = RECORD_DEPLOY_ON;
 		auto db = catalog_find_db(&share()->storage->catalog, &target, true);
 		uuid    = &db->config->id;
+
+		// ensure current db has DEPLOY permission for access
+		db_check_to(&gtr->tr, db, PERM_DEPLOY);
 	}
 
 	// create record
