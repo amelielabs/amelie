@@ -19,7 +19,7 @@
 #include <amelie_compute.h>
 
 static void
-apply_record(Apply* self, Db* db, Record* record, bool replay)
+apply_record(Apply* self, Db* db, Record* record, RequestType type)
 {
 	auto compute  = self->compute;
 	auto req      = &self->req;
@@ -45,10 +45,7 @@ apply_record(Apply* self, Db* db, Record* record, bool replay)
 
 	// assign db
 	request_set(req, db, false);
-	if (replay)
-		req->replay = true;
-	else
-		req->action = true;
+	req->type = type;
 
 	// execute
 	compute->iface->session_execute(self->session, req);
@@ -64,7 +61,7 @@ apply_group(Apply* self, Db* parent, bool parent_include, Record* record)
 	// todo: output to none
 	output_set_buf(&req->output, &self->buf);
 	output_set(&req->output, endpoint, &output_json, NULL);
-	req->action = true;
+	req->type = REQUEST_ACTION;
 
 	// restore request
 	record_read(record,
@@ -144,23 +141,25 @@ apply_execute(Apply* self, Action* action)
 	{
 		if (db->compute != am_task)
 			return;
-		apply_record(self, db, record, true);
+		apply_record(self, db, record, REQUEST_REPLAY);
 		return;
 	}
 
+	assert(action->type == ACTION_RUN);
+
 	// PUBLISH, DEPLOY
 
-	// db
+	// per db
 	if (record->flags & RECORD_PUBLISH_TO ||
 	    record->flags & RECORD_DEPLOY_ON)
 	{
 		if (db->compute != am_task)
 			return;
-		apply_record(self, db, record, false);
+		apply_record(self, db, record, REQUEST_ACTION);
 		return;
 	}
 
-	// children (with or without parent)
+	// per children (with or without parent)
 	auto db_include = true;
 	if (record->flags & RECORD_DEPLOY)
 		db_include = false;

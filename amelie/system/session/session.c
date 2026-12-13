@@ -115,8 +115,9 @@ session_run(Session* self)
 	auto gtr      = &self->gtr;
 
 	// prevent client writes on replica
+	auto replay = request_is_replay(req);
 	auto ro = access_ro(access);
-	if (!req->replay && !ro && !state_is_primary())
+	if (!replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
 
 	// [PROFILE]
@@ -137,7 +138,7 @@ session_run(Session* self)
 	gtr_begin(gtr, &req->local, req->db, access, endpoint);
 
 	// create wal record
-	if (!ro && !req->replay)
+	if (!ro && !replay)
 		gtr_write(gtr, &req->db->config->id, 0);
 
 	// do retention
@@ -173,7 +174,7 @@ session_run(Session* self)
 		output_value(output, returning, ret.value);
 
 	// commit
-	if (! req->replay)
+	if (! replay)
 	{
 		if (!ro || access->publish || access->deploy)
 			commit(share()->commit, gtr);
@@ -207,12 +208,13 @@ session_run_utility(Session* self)
 
 	// prevent client writes on replica
 	auto stmt = compiler_stmt(compiler);
+	auto replay = request_is_replay(req);
 	auto ro = access_ro(access);
-	if (!req->replay && !ro && !state_is_primary())
+	if (!replay && !ro && !state_is_primary())
 		error("system is in read-only mode");
 
 	// prevent system ddl on deploy
-	if (req->action)
+	if (request_is_action(req))
 		if (access->utility_system || access->utility_db)
 			error("operation is not allowed");
 
@@ -268,7 +270,7 @@ session_run_utility(Session* self)
 	}
 
 	// wal write
-	if (tr_active(&gtr->tr) && !req->replay)
+	if (tr_active(&gtr->tr) && !replay)
 	{
 		// handle db ddl as amelie
 		auto flags = 0;

@@ -68,7 +68,7 @@ system_eval(SystemEval* self, Str* db, Str* command)
 
 	// set request
 	str_set_str(&req->endpoint.content, command);
-	req->replay = true;
+	req->type = REQUEST_REPLAY;
 
 	// execute
 	session_execute(self->session, req);

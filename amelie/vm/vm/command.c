@@ -261,7 +261,7 @@ cpublish(Vm* self, Op* op)
 	}
 
 	// create record
-	auto buf    = &gtr->publish;
+	auto buf    = &gtr->action;
 	auto offset = record_begin(buf, uuid, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, flags);
@@ -354,7 +354,7 @@ cdeploy(Vm* self, Op* op)
 	}
 
 	// create record
-	auto buf    = &gtr->publish;
+	auto buf    = &gtr->action;
 	auto offset = record_begin(buf, uuid, &endpoint->timezone,
 	                           endpoint->time,
 	                           endpoint->seed, flags);

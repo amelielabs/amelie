@@ -13,18 +13,36 @@
 
 typedef struct Request Request;
 
+typedef enum
+{
+	REQUEST_COMMON,
+	REQUEST_REPLAY,
+	REQUEST_ACTION
+} RequestType;
+
 struct Request
 {
-	Db*      db;
-	Endpoint endpoint;
-	bool     replay;
-	bool     action;
-	Local    local;
-	Output   output;
-	Lock     lock;
-	Lock     lock_db;
-	Lock     lock_system;
+	Db*         db;
+	Endpoint    endpoint;
+	RequestType type;
+	Local       local;
+	Output      output;
+	Lock        lock;
+	Lock        lock_db;
+	Lock        lock_system;
 };
+
+always_inline static inline bool
+request_is_replay(Request* self)
+{
+	return self->type == REQUEST_REPLAY;
+}
+
+always_inline static inline bool
+request_is_action(Request* self)
+{
+	return self->type == REQUEST_ACTION;
+}
 
 static inline void
 request_lock(Request* self)
@@ -51,9 +69,8 @@ request_reset(Request* self, bool unlock_storage)
 	if (unlock_storage)
 		unlock(&self->lock);
 
-	self->db     = NULL;
-	self->replay = false;
-	self->action = false;
+	self->type = REQUEST_COMMON;
+	self->db   = NULL;
 	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
@@ -70,9 +87,8 @@ request_free(Request* self)
 static inline void
 request_init(Request* self)
 {
-	self->db     = NULL;
-	self->replay = false;
-	self->action = false;
+	self->db   = NULL;
+	self->type = REQUEST_COMMON;
 	lock_init(&self->lock);
 	lock_init(&self->lock_db);
 	lock_init(&self->lock_system);

@@ -16,35 +16,35 @@ publish amelie.test (123);
 publish amelie.test (1, 2, 3);
 publish amelie.test (123), (456);
 
-watch publish;
+watch sync;
 select * from test;
 
 publish amelie.test (1);
 publish amelie.test (2);
 publish amelie.test (3);
 
-watch publish;
+watch sync;
 select * from test;
 
 # test: publish db.rel {}
 publish amelie.test {"id": 4};
 publish amelie.test {"xyz": 5};
 
-watch publish;
+watch sync;
 select * from test;
 
 # test: publish db.rel []
 publish amelie.test [5, 6, 7];
 publish amelie.test [5];
 
-watch publish;
+watch sync;
 select * from test;
 
 publish amelie.test (6);
 publish amelie.test {"id": 7};
 publish amelie.test [8];
 
-watch publish;
+watch sync;
 select * from test;
 
 disconnect S0;

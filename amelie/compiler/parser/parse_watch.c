@@ -21,12 +21,18 @@
 void
 parse_watch(Stmt* self)
 {
-	// WATCH PUBILSH | expr
+	// WATCH SYNC | expr
 	auto stmt = ast_watch_allocate();
 	self->ast = &stmt->ast;
 
-	if (stmt_if(self, KPUBLISH))
-		return;
+	// [SYNC]
+	auto name = stmt_if(self, KNAME);
+	if (name)
+	{
+		if (str_is_case(&name->string, "sync",  4))
+			return;
+		stmt_push(self, name);
+	}
 
 	stmt->expr = parse_expr(self, NULL);
 }
