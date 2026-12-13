@@ -44,16 +44,30 @@ ccreate_token(Vm* self, Op* op)
 {
 	// [result, options_offset]
 	auto pos = code_data_at(&self->program->code_data, op->b);
-	Str  name;
-	Str  interval;
-	unpack_str(&pos, &name);
+
+	// read grants
+	auto   grants_pos = pos;
+	Grants grants;
+	grants_init(&grants);
+	defer(grants_free, &grants);
+	grants_read(&grants, &pos);
+	auto grants_size = pos - grants_pos;
+
+	// read interval
+	Str interval;
 	unpack_str(&pos, &interval);
 
-	// find db
-	auto db = catalog_find_db(&share()->storage->catalog, &name, true);
+	// validate permissions
+	auto grant = (Grant*)grants.list.start;
+	auto end   = (Grant*)grants.list.position;
+	for (; grant < end; grant++)
+	{
+		// find db
+		auto db = catalog_find_db_by(&share()->storage->catalog, &grant->id, true);
 
-	// allow to create tokens only for children (or anyone if system)
-	db_check_ownership(&self->gtr->tr, db);
+		// allow to create tokens only for children (or anyone if system)
+		db_check_ownership(&self->gtr->tr, db);
+	}
 
 	// set expire interval
 	Interval iv;
@@ -66,7 +80,7 @@ ccreate_token(Vm* self, Op* op)
 	timestamp_add(&expire, &iv);
 
 	// generate token
-	auto jwt = jwt_create(&db->config->name, &state()->secret, &expire);
+	auto jwt = jwt_create(&state()->secret, grants_pos, grants_size, &expire);
 	defer_buf(jwt);
 	auto buf = buf_create();
 	encode_buf(buf, jwt);

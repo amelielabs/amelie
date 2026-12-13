@@ -10,9 +10,12 @@
 // AGPL-3.0 Licensed.
 //
 
-#include <amelie_runtime>
-#include <amelie_heap>
-#include <amelie_transaction.h>
+#include <amelie_base.h>
+#include <amelie_io.h>
+#include <amelie_lib.h>
+#include <amelie_data.h>
+#include <amelie_bus.h>
+#include <amelie_runtime.h>
 
 typedef struct Permission Permission;
 

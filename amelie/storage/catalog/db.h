@@ -77,7 +77,6 @@ db_check_ownership(Tr* self, Db* on)
 	auto db = db_of(self->db);
 	if (uuid_is(db->rel.id, &on->config->id_parent))
 		return;
-
 	if (! db->system)
 		error("{str}: permission denied", on->rel.name);
 }
@@ -99,7 +98,7 @@ db_check_to(Tr* self, Db* to, uint32_t perms)
 	if (! self->grants)
 		return;
 
-	if (likely(grants_check(self->grants, &to->config->name, perms)))
+	if (likely(grants_check(self->grants, &to->config->id, perms)))
 		return;
 
 	error("{str}: permission denied", to->rel.name);

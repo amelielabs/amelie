@@ -68,7 +68,6 @@ bench_deploy_client(BenchClient* self, int db_id, bool deploy)
 	char name[16];
 	format(name, sizeof(name), "db_{d}", db_id);
 	str_assign_cstr(&endpoint->db, name);
-	endpoint_auth(endpoint);
 
 	// connnect
 	self->client = client_allocate();

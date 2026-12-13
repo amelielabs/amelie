@@ -27,5 +27,5 @@ void jwt_decode_init(JwtDecode*);
 void jwt_decode_free(JwtDecode*);
 void jwt_decode_reset(JwtDecode*);
 void jwt_decode(JwtDecode*, Str*);
-void jwt_decode_data(JwtDecode*, Str*, int64_t*, int64_t*);
+void jwt_decode_data(JwtDecode*, int64_t*, int64_t*, Grants*);
 bool jwt_decode_validate(JwtDecode*, Str*);

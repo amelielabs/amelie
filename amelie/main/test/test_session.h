@@ -56,7 +56,6 @@ test_session_connect(TestSession* self, Str* uri, Str* cafile)
 	// create client and connect
 	auto endpoint = &self->endpoint;
 	uri_parse(endpoint, uri);
-	endpoint_auth(endpoint);
 	if (cafile && !str_empty(cafile))
 		str_assign(&endpoint->tls_ca, cafile);
 

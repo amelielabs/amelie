@@ -135,7 +135,7 @@ session_run(Session* self)
 
 	// begin transaction
 	auto endpoint = &req->endpoint;
-	gtr_begin(gtr, &req->local, req->db, access, endpoint);
+	gtr_begin(gtr, &req->local, req->db, req->grants, access, endpoint);
 
 	// create wal record
 	if (!ro && !replay)
@@ -223,7 +223,7 @@ session_run_utility(Session* self)
 
 	// begin transaction
 	auto endpoint = &req->endpoint;
-	gtr_begin(gtr, &req->local, req->db, access, endpoint);
+	gtr_begin(gtr, &req->local, req->db, req->grants, access, endpoint);
 
 	// [PROFILE]
 	auto profile = &self->profile;
@@ -314,20 +314,16 @@ session_main(Session* self, Request* req)
 	auto endpoint = &req->endpoint;
 	if (str_empty(&endpoint->rel))
 	{
-#if 0
 		// PERM_SQL
-		if (! db->system)
-			check_permission_self(&db->config->grants, PERM_SQL);
-#endif
+		if (req->grants)
+			check_permission_self(req->grants, PERM_SQL);
 
 		compiler_parse(compiler, &endpoint->content);
 	} else
 	{
-#if 0
 		// PERM_API
-		if (! db->system)
-			check_permission_self(&db->config->grants, PERM_API);
-#endif
+		if (req->grants)
+			check_permission_self(req->grants, PERM_API);
 
 		compiler_parse_copy(compiler, &endpoint->rel, &endpoint->content_type,
 		                    &endpoint->content);

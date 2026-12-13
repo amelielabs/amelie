@@ -332,7 +332,7 @@ emit_utility(Compiler* self)
 	{
 		auto arg = ast_token_create_of(stmt->ast);
 		auto offset = buf_size(data);
-		encode_str(data, &arg->db->string);
+		grants_write(&arg->grants, data, 0);
 		Str str;
 		str_set_cstr(&str, "1 day");
 		if (arg->expire)

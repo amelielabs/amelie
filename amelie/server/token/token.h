@@ -20,6 +20,7 @@ struct Token
 	uint64_t expire;
 	uint64_t seq_db;
 	uint64_t seq_secret;
+	Grants   grants;
 };
 
 static inline void
@@ -30,6 +31,7 @@ token_init(Token* self)
 	self->seq_secret = 0;
 	str_init(&self->token);
 	str_init(&self->db);
+	grants_init(&self->grants);
 }
 
 static inline void
@@ -37,6 +39,7 @@ token_free(Token* self)
 {
 	str_free(&self->token);
 	str_free(&self->db);
+	grants_free(&self->grants);
 }
 
 static inline void
@@ -47,6 +50,7 @@ token_reset(Token* self)
 	self->seq_secret = 0;
 	str_free(&self->token);
 	str_free(&self->db);
+	grants_reset(&self->grants);
 }
 
 static inline bool

@@ -27,5 +27,9 @@
 #include "runtime/limit.h"
 #include "runtime/usage.h"
 
+// permissions
+#include "runtime/permissions.h"
+#include "runtime/grants.h"
+
 // local
 #include "runtime/local.h"

@@ -171,6 +171,7 @@ set(AMELIE_SOURCES_RUNTIME
     ${AMELIE_ROOT}/runtime/runtime/opts.c
     ${AMELIE_ROOT}/runtime/runtime/config.c
     ${AMELIE_ROOT}/runtime/runtime/limit.c
+    ${AMELIE_ROOT}/runtime/runtime/permissions.c
     ${AMELIE_ROOT}/runtime/runtime/runtime.c)
 
 set(AMELIE_SOURCES_SERVER
@@ -199,7 +200,6 @@ set(AMELIE_SOURCES_HEAP
     ${AMELIE_ROOT}/heap/index/index_hash.c)
 
 set(AMELIE_SOURCES_STORAGE
-    ${AMELIE_ROOT}/storage/transaction/permissions.c
     ${AMELIE_ROOT}/storage/transaction/rels.c
     ${AMELIE_ROOT}/storage/part/part.c
     ${AMELIE_ROOT}/storage/part/part_op.c

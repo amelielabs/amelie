@@ -24,6 +24,7 @@ struct Request
 {
 	Db*         db;
 	Endpoint    endpoint;
+	Grants*     grants;
 	RequestType type;
 	Local       local;
 	Output      output;
@@ -69,8 +70,9 @@ request_reset(Request* self, bool unlock_storage)
 	if (unlock_storage)
 		unlock(&self->lock);
 
-	self->type = REQUEST_COMMON;
-	self->db   = NULL;
+	self->type   = REQUEST_COMMON;
+	self->db     = NULL;
+	self->grants = NULL;
 	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
@@ -87,7 +89,8 @@ request_free(Request* self)
 static inline void
 request_init(Request* self)
 {
-	self->db   = NULL;
+	self->db     = NULL;
+	self->grants = NULL;
 	self->type = REQUEST_COMMON;
 	lock_init(&self->lock);
 	lock_init(&self->lock_db);
@@ -129,6 +132,8 @@ request_auth(Request* self, Auth* auth, Token* token)
 	// take db shared lock
 	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
 	self->db = db;
+	if (! db->system)
+		self->grants = &token->grants;
 
 	// set action limit (nested loop max)
 	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_LOOP);

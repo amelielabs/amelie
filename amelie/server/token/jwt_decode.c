@@ -116,9 +116,10 @@ jwt_decode_header(JwtDecode* self)
 }
 
 hot static void
-jwt_decode_payload(JwtDecode* self, Str* sub,
+jwt_decode_payload(JwtDecode* self,
                    int64_t*   iat,
-                   int64_t*   exp)
+                   int64_t*   exp,
+                   Grants*    grants)
 {
 	// convert payload from base64url
 	buf_reset(&self->data);
@@ -132,23 +133,28 @@ jwt_decode_payload(JwtDecode* self, Str* sub,
 
 	// decode payload fields
 	uint8_t* pos = self->json.buf_data.start;
+	uint8_t* pos_perms = NULL;
 	Decode obj[] =
 	{
-		{ DECODE_STR_READ, "sub", sub  },
-		{ DECODE_INT,      "iat", iat  },
-		{ DECODE_INT,      "exp", exp  },
-		{ 0,                NULL, NULL },
+		{ DECODE_INT,   "iat",   iat        },
+		{ DECODE_INT,   "exp",   exp        },
+		{ DECODE_ARRAY, "perms", &pos_perms },
+		{ 0,             NULL,   NULL       },
 	};
 	decode_obj(obj, "jwt", &pos);
+
+	// read permissions
+	grants_read(grants, &pos_perms);
 }
 
 hot void
-jwt_decode_data(JwtDecode* self, Str* sub,
+jwt_decode_data(JwtDecode* self,
                 int64_t*   iat,
-                int64_t*   exp)
+                int64_t*   exp,
+                Grants*    grants)
 {
 	jwt_decode_header(self);
-	jwt_decode_payload(self, sub, iat, exp);
+	jwt_decode_payload(self, iat, exp, grants);
 }
 
 hot bool

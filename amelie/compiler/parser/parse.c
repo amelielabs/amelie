@@ -29,6 +29,12 @@ parse_stmt_free(Stmt* stmt)
 			replica_config_free(ast->config);
 		break;
 	}
+	case STMT_CREATE_TOKEN:
+	{
+		auto ast = ast_token_create_of(stmt->ast);
+		grants_free(&ast->grants);
+		break;
+	}
 	case STMT_CREATE_DATABASE:
 	{
 		auto ast = ast_database_create_of(stmt->ast);

@@ -19,6 +19,7 @@ struct AstTokenCreate
 	Returning ret;
 	Ast*      db;
 	Ast*      expire;
+	Grants    grants;
 };
 
 static inline AstTokenCreate*
@@ -32,8 +33,6 @@ ast_token_create_allocate(void)
 {
 	AstTokenCreate* self;
 	self = ast_allocate(0, sizeof(AstTokenCreate));
-	self->db     = NULL;
-	self->expire = NULL;
 	returning_init(&self->ret);
 	return self;
 }

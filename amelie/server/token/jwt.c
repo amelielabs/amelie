@@ -14,7 +14,7 @@
 #include <amelie_token.h>
 
 Buf*
-jwt_create(Str* user, Str* secret, Timestamp* expire)
+jwt_create(Str* secret, uint8_t* perms, int perms_size, Timestamp* expire)
 {
 	if (str_empty(secret))
 		error("jwt: secret is not set");
@@ -33,10 +33,6 @@ jwt_create(Str* user, Str* secret, Timestamp* expire)
 	defer(buf_free, payload);
 	encode_obj(payload);
 
-	// sub
-	encode_raw(payload, "sub", 3);
-	encode_str(payload, user);
-
 	// iat
 	auto iat = time_ms() / 1000;
 	encode_raw(payload, "iat", 3);
@@ -49,6 +45,11 @@ jwt_create(Str* user, Str* secret, Timestamp* expire)
 		auto exp = timestamp_get_unixtime(expire, NULL) / 1000 / 1000;
 		encode_int(payload, exp);
 	}
+
+	// permissions
+	encode_raw(payload, "permissions", 11);
+	buf_write(payload, perms, perms_size);
+
 	encode_obj_end(payload);
 
 	// convert payload to json

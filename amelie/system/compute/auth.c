@@ -57,7 +57,7 @@ auth_basic(Auth* self, Endpoint* endpoint)
 }
 
 hot static inline void
-auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
+auth_jwt(Auth* self, Db* db, Endpoint* endpoint, Grants* grants, uint64_t* expire)
 {
 	// parse token
 	auto token = &endpoint->token;
@@ -67,39 +67,40 @@ auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 	auto jwt = &self->jwt;
 	jwt_decode(jwt, &bearer);
 
-	// validate header, payload and read role, iat and exp
+	// validate token using secret
+	if (! jwt_decode_validate(jwt, &state()->secret))
+		error("auth: token is invalid");
+
+	// validate header
 	int64_t iat;
 	int64_t exp;
-	Str     sub;
-	str_init(&sub);
-	jwt_decode_data(jwt, &sub, &iat, &exp);
+	jwt_decode_data(jwt, &iat, &exp, grants);
 
-	// validate sub against db name
-	if (! str_compare(&sub, db->rel.name))
-		error("auth: db '{str}' token sub does not match db", db->rel.name);
+	// find permission for the current db
+	grants->current = grants_find(grants, &db->config->id);
+	if (! grants->current)
+		error("auth: permissions denied for {str}",
+		      &db->config->name);
 
 	// validate issue/expire fields
 	if (!iat || !exp || iat > exp)
-		error("auth: db '{str}' token has invalid iat/exp fields", &sub);
+		error("auth: token has invalid iat/exp fields");
 
 	// ensure token has not expired
 	int64_t now = time_us();
 	if (now >= exp)
-		error("auth: db '{str}' token has expired", &sub);
+		error("auth: token has expired");
 
 	// check issued time against db revoked_at
 	if (iat <= (int64_t)db->inv_revoked)
-		error("auth: db '{str}' token has been revoked", &sub);
-
-	// validate token using secret
-	if (! jwt_decode_validate(jwt, &state()->secret))
-		error("auth: db '{str}' token is invalid", &sub);
+		error("auth: token has been revoked for {str}",
+		      &db->config->name);
 
 	*expire = exp;
 }
 
 hot static inline void
-auth_db(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
+auth_db(Auth* self, Db* db, Endpoint* endpoint, Grants* grants, uint64_t* expire)
 {
 	auto trusted = endpoint->trusted;
 	*expire = UINT64_MAX;
@@ -128,7 +129,7 @@ auth_db(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 	// jwt
 	if (str_is_prefix_case(token, "Bearer ", 7))
 	{
-		auth_jwt(self, db, endpoint, expire);
+		auth_jwt(self, db, endpoint, grants, expire);
 		return;
 	}
 
@@ -162,9 +163,9 @@ auth_run(Auth* self, Endpoint* endpoint, Token* token)
 		token_reset(token);
 	}
 
-	// authenticate token
+	// authenticate token (read permissions)
 	uint64_t expire;
-	auth_db(self, db, endpoint, &expire);
+	auth_db(self, db, endpoint, &token->grants, &expire);
 
 	// system can connect only from localhost/unixsocket (trusted source)
 	auto trusted = endpoint->trusted;

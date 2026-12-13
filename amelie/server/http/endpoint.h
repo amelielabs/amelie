@@ -80,4 +80,3 @@ struct Endpoint
 void endpoint_init(Endpoint*);
 void endpoint_free(Endpoint*);
 void endpoint_reset(Endpoint*);
-void endpoint_auth(Endpoint*);
