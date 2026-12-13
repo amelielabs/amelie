@@ -314,16 +314,20 @@ session_main(Session* self, Request* req)
 	auto endpoint = &req->endpoint;
 	if (str_empty(&endpoint->rel))
 	{
+#if 0
 		// PERM_SQL
 		if (! db->system)
 			check_permission_self(&db->config->grants, PERM_SQL);
+#endif
 
 		compiler_parse(compiler, &endpoint->content);
 	} else
 	{
+#if 0
 		// PERM_API
 		if (! db->system)
 			check_permission_self(&db->config->grants, PERM_API);
+#endif
 
 		compiler_parse_copy(compiler, &endpoint->rel, &endpoint->content_type,
 		                    &endpoint->content);

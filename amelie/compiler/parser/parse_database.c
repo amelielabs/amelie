@@ -200,11 +200,6 @@ parse_database_create(Stmt* self)
 
 		stmt_error(self, name, "unrecognized option");
 	}
-
-	// set default grants
-	if (grants_empty(&config->grants))
-		grants_add(&config->grants, &config->name,
-		           PERM_API | PERM_SQL | PERM_PUBLISH);
 }
 
 void

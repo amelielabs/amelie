@@ -96,7 +96,10 @@ db_check_to(Tr* self, Db* to, uint32_t perms)
 		return;
 
 	// check permissions
-	if (likely(grants_check(&db->config->grants, &to->config->name, perms)))
+	if (! self->grants)
+		return;
+
+	if (likely(grants_check(self->grants, &to->config->name, perms)))
 		return;
 
 	error("{str}: permission denied", to->rel.name);

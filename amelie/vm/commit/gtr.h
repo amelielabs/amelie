@@ -81,11 +81,7 @@ gtr_begin(Gtr*      self, Local* local, Db* db,
 	// set db
 	auto tr = &self->tr;
 	if (db)
-	{
 		tr_set_db(tr, &db->rel);
-		if (! db->system)
-			tr_set_grants(tr, &db->config->grants);
-	}
 	tr_set_local(tr, local);
 	tr_set_limit(tr, &self->usage);
 
