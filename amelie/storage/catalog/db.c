@@ -261,7 +261,7 @@ db_drop(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// system is immutable
 	if (db->system)
@@ -312,7 +312,7 @@ db_rename(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// system is immutable
 	if (db->system)
@@ -378,7 +378,7 @@ db_revoke_token(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// system is immutable
 	if (db->system)
@@ -442,7 +442,7 @@ db_describe(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// system is immutable
 	if (db->system)
@@ -503,7 +503,7 @@ db_limit_set(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// update db
 	log_ddl(&tr->log, &limit_set_if, NULL, &db->rel);
@@ -534,7 +534,7 @@ db_limit_unset(Catalog* self,
 	}
 
 	// only owner or system
-	db_check_ownership(tr, db);
+	check_parent(tr, db);
 
 	// update db
 	log_ddl(&tr->log, &limit_set_if, NULL, &db->rel);
@@ -594,7 +594,7 @@ db_grant(Catalog* self,
 	{
 		// GRANT  perm TO b
 		// REVOKE perm FROM b
-		db_check_ownership(tr, db);
+		check_parent(tr, db);
 
 		// PERM_SYSTEM for system wide grants
 		if (((perms & PERM_SYSTEM) > 0) ||
@@ -610,7 +610,7 @@ db_grant(Catalog* self,
 		// GRANT  perm ON a TO b
 		// REVOKE perm ON a FROM b
 		db = catalog_find_db(self, on, true);
-		db_check_ownership(tr, db);
+		check_parent(tr, db);
 
 		if (db->system)
 			check_permission(tr, PERM_SYSTEM);

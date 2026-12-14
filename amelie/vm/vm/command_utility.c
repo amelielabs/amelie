@@ -53,7 +53,7 @@ ccreate_token(Vm* self, Op* op)
 	auto db = catalog_find_db(&share()->storage->catalog, &name, true);
 
 	// allow to create tokens only for children (or anyone if system)
-	db_check_ownership(&self->gtr->tr, db);
+	check_parent(&self->gtr->tr, db);
 
 	// set expire interval
 	Interval iv;
