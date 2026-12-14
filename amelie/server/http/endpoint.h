@@ -60,6 +60,7 @@ struct Endpoint
 	uint64_t seed;
 	uint32_t loop;
 	Str      id;
+	Str      after;
 
 	// misc
 	Str      jsonrpc;

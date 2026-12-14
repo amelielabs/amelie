@@ -17,20 +17,22 @@ struct StreamPos
 {
 	uint32_t page;
 	uint32_t page_offset;
+	bool     after;
 };
 
 static inline void
 stream_pos_init(StreamPos* self)
 {
-	self->page        = 0;
-	self->page_offset = 0;
+	self->page        = UINT32_MAX;
+	self->page_offset = UINT32_MAX;
+	self->after       = false;
 }
 
 static inline bool
 stream_pos_empty(StreamPos* self)
 {
-	return self->page        == 0 &&
-	       self->page_offset == 0;
+	return self->page        == UINT32_MAX &&
+	       self->page_offset == UINT32_MAX;
 }
 
 static inline int

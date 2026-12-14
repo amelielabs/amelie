@@ -104,7 +104,8 @@ stream_next(Stream* self)
 		{
 			if (! heap_iterator_set(it, pos->page, pos->page_offset))
 				return -1;
-			heap_iterator_next(it);
+			if (pos->after)
+				heap_iterator_next(it);
 		}
 	}
 

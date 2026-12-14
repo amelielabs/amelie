@@ -46,9 +46,16 @@ streaming_prepare(Link* self, StreamPos* pos)
 
 	// prepare streams (one per partition)
 	auto id = &req->endpoint.id;
+	if (str_empty(id))
+		id = &req->endpoint.after;
+
 	if (! str_empty(id))
+	{
 		if (stream_pos_read(pos, id) == -1)
 			error("stream: invalid id");
+		if (id == &req->endpoint.after)
+			pos->after = true;
+	}
 
 	auto table = table_of(rel);
 	return table;
