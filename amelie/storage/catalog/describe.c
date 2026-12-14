@@ -364,8 +364,7 @@ describe_db(Db* self, Buf* buf, int flags)
 	describe_limits(&config->limits, buf, false);
 
 	// grant
-	// describe_grants(&config->grants, buf);
-	(void)describe_grants;
+	describe_grants(&config->grants, buf);
 
 	if (buf->position[-1] != '\n')
 		buf_write(buf, "\n", 1);

@@ -31,6 +31,8 @@ jwt_create(Str* user, Str* secret, Timestamp* expire)
 	// payload
 	auto payload = buf_create();
 	defer(buf_free, payload);
+
+	// {}
 	encode_obj(payload);
 
 	// sub
@@ -43,12 +45,10 @@ jwt_create(Str* user, Str* secret, Timestamp* expire)
 	encode_int(payload, iat);
 
 	// exp
-	if (expire)
-	{
-		encode_raw(payload, "exp", 3);
-		auto exp = timestamp_get_unixtime(expire, NULL) / 1000 / 1000;
-		encode_int(payload, exp);
-	}
+	encode_raw(payload, "exp", 3);
+	auto exp = timestamp_get_unixtime(expire, NULL) / 1000 / 1000;
+	encode_int(payload, exp);
+
 	encode_obj_end(payload);
 
 	// convert payload to json

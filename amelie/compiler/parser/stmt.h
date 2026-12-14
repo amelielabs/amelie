@@ -40,6 +40,8 @@ typedef enum
 	STMT_ALTER_TABLE,
 	STMT_ALTER_INDEX,
 	STMT_ALTER_FUNCTION,
+	STMT_GRANT,
+	STMT_REVOKE,
 	STMT_TRUNCATE,
 	STMT_WATCH,
 	STMT_CALL,
@@ -172,6 +174,8 @@ stmt_is_utility(Stmt* self)
 	case STMT_ALTER_INDEX:
 	case STMT_ALTER_FUNCTION:
 	case STMT_TRUNCATE:
+	case STMT_GRANT:
+	case STMT_REVOKE:
 		return true;
 	default:
 		break;

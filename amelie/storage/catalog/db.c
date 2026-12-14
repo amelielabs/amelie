@@ -185,7 +185,8 @@ db_create(Catalog*  self,
 		catalog_find_by(self, REL_UNDEF, &config->id_parent, true);
 
 	// validate grants
-	db_grant_validate(self, tr, &config->name, &config->grants);
+	if (! state_recover())
+		db_grant_validate(self, tr, &config->name, &config->grants);
 
 	// create db
 	auto db = db_allocate(self, config);
@@ -590,7 +591,7 @@ db_grant(Catalog* self,
 		return false;
 	}
 
-	if (! on)
+	if (str_empty(on))
 	{
 		// GRANT  perm TO b
 		// REVOKE perm FROM b
@@ -609,16 +610,18 @@ db_grant(Catalog* self,
 	{
 		// GRANT  perm ON a TO b
 		// REVOKE perm ON a FROM b
-		db = catalog_find_db(self, on, true);
-		check_parent(tr, db);
+		auto db_on = catalog_find_db(self, on, true);
+		check_parent(tr, db_on);
 
-		if (db->system)
+		if (db_on->system)
 			check_permission(tr, PERM_SYSTEM);
 
 		// validate grants
 		if (((perms & PERM_SYSTEM) > 0) ||
 		    ((perms & PERM_DATABASE) > 0))
-			error("db '{str}': invalid operation", on);
+			error("db '{str}': invalid operation", to);
+
+		to = on;
 	}
 
 	// update db

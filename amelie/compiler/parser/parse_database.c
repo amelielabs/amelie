@@ -75,6 +75,7 @@ parse_database_create(Stmt* self)
 	// [DESCRIPTION]
 	// [PARENT]
 	// [LIMIT]
+	// [GRANT]
 	auto stmt = ast_database_create_allocate();
 	self->ast = &stmt->ast;
 
@@ -104,6 +105,9 @@ parse_database_create(Stmt* self)
 	Str created_at;
 	str_set(&created_at, ts, size);
 	db_config_set_created_at(config, &created_at);
+
+	// reserve first grant for self
+	grants_add(&config->grants, &config->name, 0);
 
 	// set options
 	for (;;)
@@ -158,6 +162,13 @@ parse_database_create(Stmt* self)
 			continue;
 		}
 
+		// GRANT ...
+		if (str_is_case(&name->string, "grant", 5))
+		{
+			parse_grant_inline(self, &config->grants);
+			continue;
+		}
+
 		// MEMORY value
 		if (str_is_case(&name->string, "memory", 6))
 		{
@@ -202,8 +213,9 @@ parse_database_create(Stmt* self)
 	}
 
 	// set default grants
-	if (grants_empty(&config->grants))
-		grants_add(&config->grants, &config->name, PERM_API | PERM_SQL);
+	auto first = grants_first(&config->grants);
+	if (! first->permissions)
+		first->permissions = PERM_API | PERM_SQL;
 }
 
 void

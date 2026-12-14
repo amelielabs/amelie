@@ -93,6 +93,16 @@ catalog_execute(Catalog* self, Tr* tr, uint8_t* op, int flags)
 		write = db_limit_unset(self, tr, &name, mask, if_exists);
 		break;
 	}
+	case DDL_DB_GRANT:
+	{
+		Str     on;
+		Str     to;
+		bool    grant;
+		int64_t perms;
+		db_op_grant_read(op, &on, &to, &grant, &perms);
+		write = db_grant(self, tr, &on, &to, grant, perms, false);
+		break;
+	}
 	case DDL_DROP:
 	{
 		Str  name;

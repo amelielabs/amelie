@@ -67,7 +67,7 @@ auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 	auto jwt = &self->jwt;
 	jwt_decode(jwt, &bearer);
 
-	// validate header, payload and read role, iat and exp
+	// read header
 	int64_t iat;
 	int64_t exp;
 	Str     sub;

@@ -140,6 +140,16 @@ emit_ddl(Compiler* self)
 		break;
 	}
 
+	// grant
+	case STMT_GRANT:
+	case STMT_REVOKE:
+	{
+		auto arg = ast_grant_of(stmt->ast);
+		offset = db_op_grant(data, &arg->on, &arg->to, arg->grant, arg->perms);
+		db = true;
+		break;
+	}
+
 	// table
 	case STMT_CREATE_TABLE:
 	{

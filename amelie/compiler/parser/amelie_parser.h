@@ -71,6 +71,7 @@
 #include "parser/parse_table.h"
 #include "parser/parse_index.h"
 #include "parser/parse_function.h"
+#include "parser/parse_grant.h"
 
 // dml
 #include "parser/parse_from.h"

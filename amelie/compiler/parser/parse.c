@@ -324,6 +324,20 @@ parse_stmt(Stmt* self)
 		break;
 	}
 
+	case KGRANT:
+	{
+		self->id = STMT_GRANT;
+		parse_grant(self, true);
+		break;
+	}
+
+	case KREVOKE:
+	{
+		self->id = STMT_REVOKE;
+		parse_grant(self, false);
+		break;
+	}
+
 	case KINSERT:
 		self->id  = STMT_INSERT;
 		parse_insert(self);
