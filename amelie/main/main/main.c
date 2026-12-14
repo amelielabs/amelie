@@ -132,9 +132,6 @@ main_configure(Main* self)
 		break;
 	}
 
-	// set token
-	endpoint_auth(endpoint);
-
 	// validate connection string
 	auto uri  = &endpoint->uri;
 	auto path = &endpoint->path;

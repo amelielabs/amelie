@@ -56,7 +56,6 @@ test_session_connect(TestSession* self, Str* uri, Str* cafile)
 	// create client and connect
 	auto endpoint = &self->endpoint;
 	uri_parse(endpoint, uri);
-	endpoint_auth(endpoint);
 	if (cafile && !str_empty(cafile))
 		str_assign(&endpoint->tls_ca, cafile);
 
@@ -143,11 +142,7 @@ test_session_post(TestSession* self,
 	auto token = &self->endpoint.token;
 	if (! str_empty(token))
 	{
-		auto type = self->endpoint.token_type;
-		if (type == TOKEN_BASIC)
-			buf_write(buf, "Authorization: Basic ", 21);
-		else
-			buf_write(buf, "Authorization: Bearer ", 22);
+		buf_write(buf, "Authorization: Bearer ", 22);
 		buf_write_str(buf, token);
 		buf_write(buf, "\r\n", 2);
 	}

@@ -21,13 +21,6 @@ enum
 	PROTO_AMELIES
 };
 
-enum
-{
-	TOKEN_NONE,
-	TOKEN_BASIC,
-	TOKEN_JWT
-};
-
 struct Endpoint
 {
 	// protocol
@@ -36,7 +29,6 @@ struct Endpoint
 	// auth
 	Str      user;
 	Str      token;
-	uint32_t token_type;
 
 	// host
 	Str      host;
@@ -80,4 +72,3 @@ struct Endpoint
 void endpoint_init(Endpoint*);
 void endpoint_free(Endpoint*);
 void endpoint_reset(Endpoint*);
-void endpoint_auth(Endpoint*);

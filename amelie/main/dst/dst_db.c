@@ -60,7 +60,6 @@ dst_db_connect(DstDb* self)
 	str_assign_cstr(&endpoint->db, name);
 	str_set(&endpoint->content_type, "text/plain", 10);
 	str_set(&endpoint->accept, "application/json", 16);
-	endpoint_auth(endpoint);
 
 	self->client = client_allocate();
 	client_set_endpoint(self->client, endpoint);

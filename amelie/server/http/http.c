@@ -291,11 +291,7 @@ http_begin_request(Http* self, HttpMethod method, Endpoint* endpoint, uint64_t s
 	auto token = &endpoint->token;
 	if (! str_empty(token))
 	{
-		auto type = endpoint->token_type;
-		if (type == TOKEN_BASIC)
-			buf_write(buf, "Authorization: Basic ", 21);
-		else
-			buf_write(buf, "Authorization: Bearer ", 22);
+		buf_write(buf, "Authorization: Bearer ", 22);
 		buf_write_str(buf, token);
 		buf_write(buf, "\r\n", 2);
 	}

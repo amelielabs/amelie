@@ -38,25 +38,6 @@ auth_reset(Auth* self)
 }
 
 hot static inline void
-auth_basic(Auth* self, Endpoint* endpoint)
-{
-	unused(self);
-
-	// parse basic token
-	auto token = &endpoint->token;
-	Str basic = *token;
-	str_advance(&basic, 6);
-
-	Str name;
-	Str password;
-	auto buf = basic_decode(&basic, &name, &password);
-	defer_buf(buf);
-
-	// set user
-	str_set_str(&endpoint->user, &name);
-}
-
-hot static inline void
 auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 {
 	// parse token
@@ -111,17 +92,6 @@ auth_db(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 		// allow only for trusted connections (localhost)
 		if (! trusted)
 			error("auth: authentication token is missing");
-		return;
-	}
-
-	// basic (only local)
-	if (str_is_prefix_case(token, "Basic ", 6))
-	{
-		// allow only for trusted connections (localhost)
-		if (! trusted)
-			error("auth: basic token allowed only for trusted connections");
-
-		auth_basic(self, endpoint);
 		return;
 	}
 

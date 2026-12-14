@@ -184,7 +184,6 @@ streamer_main(void* arg)
 	error_catch
 	(
 		uri_parse(&endpoint, self->uri);
-		endpoint_auth(&endpoint);
 
 		self->client = client_allocate();
 		client_set_endpoint(self->client, &endpoint);
