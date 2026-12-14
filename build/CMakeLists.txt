@@ -204,6 +204,7 @@ set(AMELIE_SOURCES_STORAGE
     ${AMELIE_ROOT}/storage/part/part.c
     ${AMELIE_ROOT}/storage/part/part_op.c
     ${AMELIE_ROOT}/storage/catalog/db.c
+    ${AMELIE_ROOT}/storage/catalog/grant.c
     ${AMELIE_ROOT}/storage/catalog/table.c
     ${AMELIE_ROOT}/storage/catalog/table_alter.c
     ${AMELIE_ROOT}/storage/catalog/table_index_create.c

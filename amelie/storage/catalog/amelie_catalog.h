@@ -19,6 +19,7 @@
 #include "catalog/db_config.h"
 #include "catalog/db_op.h"
 #include "catalog/db.h"
+#include "catalog/grant.h"
 #include "catalog/check.h"
 
 // table
