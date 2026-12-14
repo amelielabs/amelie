@@ -155,8 +155,7 @@ enum
 	KLOOP,
 	KLIMIT,
 	KLEFT,
-	KLOCAL,
-	KLOGGED,
+	KLOG,
 
 	// m
 	KMIN,

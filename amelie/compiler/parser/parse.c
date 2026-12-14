@@ -407,6 +407,13 @@ parse_stmt(Stmt* self)
 		break;
 	}
 
+	case KLOG:
+	{
+		self->id = STMT_LOG;
+		parse_log(self);
+		break;
+	}
+
 	case KCALL:
 	case KWATCH:
 	case KBEGIN:

@@ -288,6 +288,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/parser/parse_replica.c
     ${AMELIE_ROOT}/compiler/parser/parse_repl.c
     ${AMELIE_ROOT}/compiler/parser/parse_watch.c
+    ${AMELIE_ROOT}/compiler/parser/parse_log.c
     ${AMELIE_ROOT}/compiler/parser/parse_database.c
     ${AMELIE_ROOT}/compiler/parser/parse_table.c
     ${AMELIE_ROOT}/compiler/parser/parse_index.c
@@ -326,6 +327,7 @@ set(AMELIE_SOURCES_COMPILER
     ${AMELIE_ROOT}/compiler/compiler/emit_publish.c
     ${AMELIE_ROOT}/compiler/compiler/emit_deploy.c
     ${AMELIE_ROOT}/compiler/compiler/emit_watch.c
+    ${AMELIE_ROOT}/compiler/compiler/emit_log.c
     ${AMELIE_ROOT}/compiler/compiler/emit_utility.c
     ${AMELIE_ROOT}/compiler/compiler/cast.c
     ${AMELIE_ROOT}/compiler/compiler/scan.c

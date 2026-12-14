@@ -57,7 +57,8 @@ typedef enum
 	STMT_WHILE,
 	STMT_BREAK,
 	STMT_CONTINUE,
-	STMT_RETURN
+	STMT_RETURN,
+	STMT_LOG
 } StmtId;
 
 struct Stmt

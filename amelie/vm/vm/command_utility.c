@@ -75,6 +75,18 @@ ccreate_token(Vm* self, Op* op)
 }
 
 void
+creport(Vm* self, Op* op)
+{
+	// [value]
+	auto value = reg_at(&self->r, op->a);
+	auto buf = buf_create();
+	defer_buf(buf);
+	value_print(value, self->gtr->local->timezone, false, buf);
+	info("{buf}", buf);
+	value_free(value);
+}
+
+void
 ccheckpoint(Vm* self, Op* op)
 {
 	// [db*]

@@ -132,6 +132,9 @@ emit_block(Compiler* self, Block* block)
 		case STMT_WATCH:
 			emit_watch(self, stmt->ast);
 			break;
+		case STMT_LOG:
+			emit_log(self, stmt->ast);
+			break;
 		case STMT_INSERT:
 			stmt->r = emit_insert(self, stmt->ast);
 			break;

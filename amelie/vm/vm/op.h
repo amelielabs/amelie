@@ -309,6 +309,7 @@ enum
 	// system
 	CSYSTEM_SET_SECRET,
 	CCREATE_TOKEN,
+	CREPORT,
 
 	// storage
 	CCHECKPOINT,

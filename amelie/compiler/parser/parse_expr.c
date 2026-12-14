@@ -87,6 +87,7 @@ priority_map[KEYWORD_MAX] =
 	[KMIN]                     = priority_value,
 	[KMAX]                     = priority_value,
 	[KERROR]                   = priority_value,
+	[KLOG]                     = priority_value,
 	[KREAL]                    = priority_value,
 	[KINT]                     = priority_value,
 	[KSTRING]                  = priority_value,
@@ -646,6 +647,7 @@ expr_value(Stmt* self, Expr* expr, Ast* value)
 	case KUNSET:
 	case KREPLACE:
 	case KERROR:
+	case KLOG:
 	{
 		stmt_expect(self, '(');
 		value->id = KNAME;

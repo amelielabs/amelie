@@ -30,6 +30,7 @@
 #include "compiler/emit_publish.h"
 #include "compiler/emit_deploy.h"
 #include "compiler/emit_watch.h"
+#include "compiler/emit_log.h"
 #include "compiler/emit_utility.h"
 #include "compiler/cast.h"
 

@@ -120,8 +120,7 @@ Keyword keywords[] =
 	{ KLOOP,                  "loop",                  4  },
 	{ KLIMIT,                 "limit",                 5  },
 	{ KLEFT,                  "left",                  4  },
-	{ KLOCAL,                 "local",                 5  },
-	{ KLOGGED,                "logged",                6  },
+	{ KLOG,                   "log",                   3  },
 
 	// m
 	{ KMIN,                   "min",                   3  },

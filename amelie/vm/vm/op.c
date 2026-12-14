@@ -317,6 +317,7 @@ OpDesc ops[] =
 	// system
 	{ CSYSTEM_SET_SECRET, "system_set_secret" },
 	{ CCREATE_TOKEN, "create_token" },
+	{ CREPORT, "report" },
 
 	// storage
 	{ CCHECKPOINT, "checkpoint" },

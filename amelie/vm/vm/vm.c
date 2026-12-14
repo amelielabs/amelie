@@ -382,6 +382,7 @@ vm_run(Vm*      self,
 		// system
 		&&csystem_set_secret,
 		&&ccreate_token,
+		&&creport,
 
 		// db
 		&&ccheckpoint,
@@ -2121,6 +2122,10 @@ csystem_set_secret:
 
 ccreate_token:
 	ccreate_token(self, op);
+	op_next;
+
+creport:
+	creport(self, op);
 	op_next;
 
 ccheckpoint:
