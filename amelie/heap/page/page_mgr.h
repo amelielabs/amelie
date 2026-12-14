@@ -17,7 +17,7 @@ struct PageMgr
 {
 	PageArena* current;
 	PageArena* list;
-	Buf        list_free;
+	Page*      list_free;
 	int        count;
 	int        count_free;
 	int        count_arena;

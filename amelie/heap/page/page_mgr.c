@@ -19,11 +19,11 @@ page_mgr_init(PageMgr* self)
 {
 	self->current     = NULL;
 	self->list        = NULL;
+	self->list_free   = NULL;
 	self->count       = 0;
 	self->count_free  = 0;
 	self->count_arena = 0;
 	self->usage       = 0;
-	buf_init(&self->list_free);
 }
 
 void
@@ -38,7 +38,6 @@ page_mgr_free(PageMgr* self)
 	}
 	self->current = NULL;
 	self->list = NULL;
-	buf_free(&self->list_free);
 }
 
 static void
@@ -62,7 +61,8 @@ page_mgr_allocate(PageMgr* self)
 	page->free = true;
 	self->count++;
 
-	buf_write(&self->list_free, &page, sizeof(Page**));
+	page->data = (uint64_t)self->list_free;
+	self->list_free = page;
 	self->count_free++;
 }
 
@@ -72,9 +72,11 @@ page_mgr_pop(PageMgr* self)
 	if (unlikely(! self->count_free))
 		page_mgr_allocate(self);
 
-	auto page = *(Page**)(self->list_free.position - sizeof(Page**));
-	buf_truncate(&self->list_free, sizeof(Page**));
+	auto page = self->list_free;
+
+	self->list_free = (Page*)page->data;
 	self->count_free--;
+	page->data = 0;
 
 	page->free  = false;
 	page->dirty = true;
@@ -101,12 +103,13 @@ page_mgr_push(PageMgr* self, Page* page)
 	page->id_column     = UINT32_MAX;
 	page->position      = 0;
 	page->position_last = 0;
+	uuid_init(&page->id_rel);
 
 	self->usage -= page->size;
 	page_free(page);
 
-	uuid_init(&page->id_rel);
-	buf_write(&self->list_free, &page, sizeof(Page**));
+	page->data = (uint64_t)self->list_free;
+	self->list_free = page;
 	self->count_free++;
 }
 
