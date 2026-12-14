@@ -58,7 +58,7 @@ table_allocate(Catalog* catalog, TableConfig* config)
 
 	// retention
 	retention_init(&self->retention);
-	retention_set(&self->retention, arg->page_mgr->size_page, self->config->retention);
+	retention_set(&self->retention, 64 * 1024, self->config->retention);
 
 	// set relation
 	auto rel = &self->rel;

@@ -21,11 +21,12 @@ struct PageMgr
 	int        count;
 	int        count_free;
 	int        count_arena;
-	int        size_page;
+	uint64_t   usage;
 };
 
 void  page_mgr_init(PageMgr*);
 void  page_mgr_free(PageMgr*);
+Page* page_mgr_create(PageMgr*, int);
 Page* page_mgr_pop(PageMgr*);
 void  page_mgr_push(PageMgr*, Page*);
 void  page_mgr_status(PageMgr*, Buf*);

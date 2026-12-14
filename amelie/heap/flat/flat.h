@@ -41,6 +41,7 @@ struct Flat
 	uint32_t    page_offset_i8;
 	uint32_t    page_offset_rows;
 	uint32_t    page_offset_vectors;
+	uint32_t    page_size;
 	uint32_t    dim;
 	Column*     column;
 	FlatHeader* header;

@@ -79,6 +79,8 @@ page_save(Page* self, File* file, uint64_t file_id, uint32_t file_offset)
 uint64_t
 page_load(Page* self, File* file, uint64_t offset)
 {
+	assert(! self->data);
+
 	// read header
 	PageHeader header;
 	file_pread(file, &header, sizeof(header), offset);
@@ -90,13 +92,14 @@ page_load(Page* self, File* file, uint64_t offset)
 		error("storage: file '{str}' header crc mismatch", &file->path);
 
 	// set page
-	auto data = self->data;
 	memcpy(self, &header.page, sizeof(Page));
-	self->data = data;
 
 	// page is a reference to page from other file
 	if (self->reference)
 		return offset;
+
+	// allocate page
+	page_allocate(self, header.page.size);
 
 	// prepare encoder
 	Encoder ec;

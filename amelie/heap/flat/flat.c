@@ -28,14 +28,14 @@ flat_allocate(PageMgr* page_mgr, Uuid* id, Column* column)
 	//
 	// [page_header][bitmap][vectors_sq8][rows][vectors]
 	//
-	auto size_page   = page_mgr->size_page;
 	auto size_bucket =
 		sizeof(uint64_t) +         // 64 vectors bitmap
 		(64 * self->dim) +         // 64 vectors in SQ8 encoding (i8)
 		(64 * sizeof(FlatRow)) +   // 64 vectors rows refs
 		(64 * column->size_flat);  // 64 vectors
 
-	auto buckets = size_page / size_bucket;
+	self->page_size   = size_bucket * 4;
+	auto buckets = self->page_size / size_bucket;
 	self->page_rows   = buckets * 64;
 	self->page_bitmap = buckets * sizeof(uint64_t);
 
@@ -48,7 +48,7 @@ flat_allocate(PageMgr* page_mgr, Uuid* id, Column* column)
 
 	auto pages = &self->pages;
 	pages_init(pages, page_mgr, NULL, id, column->order,
-	           PAGE_FLAT_META, PAGE_FLAT);
+	           PAGE_FLAT_META, PAGE_FLAT, 4096, self->page_size);
 	pages_add_meta(pages);
 
 	self->header = (FlatHeader*)pages->meta->data;
@@ -104,7 +104,7 @@ flat_add(Flat* self, int row_page, int row_offset)
 
 		// prepare the page bitmap
 		auto current = pages->current;
-		current->position = pages->mgr->size_page;
+		current->position = self->page_size;
 		memset((uint8_t*)current->data, 0, self->page_bitmap);
 	}
 	auto page     = pages->current;

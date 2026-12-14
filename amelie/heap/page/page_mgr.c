@@ -22,7 +22,7 @@ page_mgr_init(PageMgr* self)
 	self->count       = 0;
 	self->count_free  = 0;
 	self->count_arena = 0;
-	self->size_page   = 64 * 1024;
+	self->usage       = 0;
 	buf_init(&self->list_free);
 }
 
@@ -60,7 +60,6 @@ page_mgr_allocate(PageMgr* self)
 	auto page = &current->list[current->count++];
 	memset(page, 0, sizeof(Page));
 	page->free = true;
-	page->size = self->size_page;
 	self->count++;
 
 	buf_write(&self->list_free, &page, sizeof(Page**));
@@ -79,8 +78,16 @@ page_mgr_pop(PageMgr* self)
 
 	page->free  = false;
 	page->dirty = true;
-	page_allocate(page);
+	return page;
+}
 
+Page*
+page_mgr_create(PageMgr* self, int size)
+{
+	auto page = page_mgr_pop(self);
+
+	page_allocate(page, size);
+	self->usage += size;
 	return page;
 }
 
@@ -94,6 +101,8 @@ page_mgr_push(PageMgr* self, Page* page)
 	page->id_column     = UINT32_MAX;
 	page->position      = 0;
 	page->position_last = 0;
+
+	self->usage -= page->size;
 	page_free(page);
 
 	uuid_init(&page->id_rel);
@@ -109,11 +118,11 @@ page_mgr_status(PageMgr* self, Buf* buf)
 
 	// usage
 	encode_raw(buf, "usage_mb", 8);
-	encode_int(buf, (self->count * self->size_page) / 1024 / 1024);
+	encode_int(buf, self->usage / 1024 / 1024);
 
 	// usage
 	encode_raw(buf, "usage_kb", 8);
-	encode_int(buf, (self->count * self->size_page) / 1024);
+	encode_int(buf, self->usage / 1024);
 
 	// pages
 	encode_raw(buf, "pages", 5);

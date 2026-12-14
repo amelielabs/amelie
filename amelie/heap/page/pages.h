@@ -25,11 +25,13 @@ struct Pages
 	uint32_t   id_column;
 	int        type;
 	int        type_meta;
+	int        size_page_meta;
+	int        size_page;
 	Retention* retention;
 	PageMgr*   mgr;
 };
 
-void  pages_init(Pages*, PageMgr*, Retention*, Uuid*, uint32_t, int, int);
+void  pages_init(Pages*, PageMgr*, Retention*, Uuid*, uint32_t, int, int, int, int);
 void  pages_free(Pages*);
 Page* pages_add_meta(Pages*);
 Page* pages_add(Pages*);
@@ -64,14 +66,14 @@ pages_empty(Pages* self)
 static inline size_t
 pages_size(Pages* self)
 {
-	return self->count * self->mgr->size_page;
+	return self->count * self->size_page;
 }
 
 hot static inline bool
 pages_ensure(Pages* self, uint32_t size)
 {
 	// ensure size can fit the page
-	uint32_t max = self->mgr->size_page;
+	uint32_t max = self->size_page;
 	if (unlikely(size > max))
 		error("storage: max page capacity {u32} exceeded", max);
 

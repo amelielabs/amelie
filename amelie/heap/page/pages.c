@@ -19,19 +19,23 @@ pages_init(Pages*   self, PageMgr* mgr, Retention* retention,
            Uuid*    id_rel,
            uint32_t id_column,
            int      type_meta,
-           int      type)
+           int      type,
+           int      size_page_meta,
+           int      size_page)
 {
-	self->current   = NULL;
-	self->meta      = NULL;
-	self->count     = 0;
-	self->id        = 0;
-	self->id_first  = 0;
-	self->id_rel    = id_rel;
-	self->id_column = id_column;
-	self->type_meta = type_meta;
-	self->type      = type;
-	self->retention = retention;
-	self->mgr       = mgr;
+	self->current        = NULL;
+	self->meta           = NULL;
+	self->count          = 0;
+	self->id             = 0;
+	self->id_first       = 0;
+	self->id_rel         = id_rel;
+	self->id_column      = id_column;
+	self->type_meta      = type_meta;
+	self->type           = type;
+	self->size_page_meta = size_page_meta;
+	self->size_page      = size_page;
+	self->retention      = retention;
+	self->mgr            = mgr;
 	buf_init(&self->list);
 }
 
@@ -54,7 +58,7 @@ pages_add_meta(Pages* self)
 {
 	// create and set meta page
 	assert(! self->meta);
-	auto page = page_mgr_pop(self->mgr);
+	auto page = page_mgr_create(self->mgr, self->size_page_meta);
 	page->type      = self->type_meta;
 	page->id        = UINT32_MAX;
 	page->id_rel    = *self->id_rel;
@@ -68,7 +72,7 @@ Page*
 pages_add(Pages* self)
 {
 	// create new page
-	auto page = page_mgr_pop(self->mgr);
+	auto page = page_mgr_create(self->mgr, self->size_page);
 	page->type      = self->type;
 	page->id        = self->id++;
 	page->id_rel    = *self->id_rel;
@@ -83,6 +87,8 @@ pages_add(Pages* self)
 void
 pages_import(Pages* self, Page* page)
 {
+	self->mgr->usage += page->size;
+
 	if (page->type == PAGE_HEAP_META ||
 	    page->type == PAGE_FLAT_META)
 	{

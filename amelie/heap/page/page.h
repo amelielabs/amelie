@@ -62,15 +62,16 @@ uint64_t page_save(Page*, File*, uint64_t, uint32_t);
 uint64_t page_load(Page*, File*, uint64_t);
 
 static inline void
-page_allocate(Page* self)
+page_allocate(Page* self, int size)
 {
 	// allocate page data
 	assert(! self->data);
 	auto prot = PROT_READ|PROT_WRITE;
-	uint8_t* pointer = mmap(NULL, self->size, prot, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
+	uint8_t* pointer = mmap(NULL, size, prot, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
 	if (unlikely(pointer == MAP_FAILED))
 		error_system();
 	self->data = (uint64_t)pointer;
+	self->size = size;
 }
 
 static inline void
@@ -80,6 +81,7 @@ page_free(Page* self)
 	{
 		vfs_munmap((void*)self->data, self->size);
 		self->data = 0;
+		self->size = 0;
 	}
 }
 
