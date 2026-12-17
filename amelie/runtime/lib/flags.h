@@ -13,8 +13,8 @@
 
 enum
 {
-	// encode SQL CREATE schema
-	FCREATE  = 1 << 0,
+	// encode plain text
+	FTEXT    = 1 << 0,
 
 	// encode minimal output
 	FMINIMAL = 1 << 1,

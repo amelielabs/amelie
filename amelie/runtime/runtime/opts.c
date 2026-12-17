@@ -169,10 +169,9 @@ opts_set_argv(Opts* self, int argc, char** argv)
 	return update;
 }
 
-Buf*
-opts_list_persistent(Opts* self)
+void
+opts_list_persistent(Opts* self, Buf* buf)
 {
-	auto buf = buf_create();
 	encode_obj(buf);
 	for (auto i = 0; i < self->count; i++)
 	{
@@ -183,13 +182,11 @@ opts_list_persistent(Opts* self)
 		opt_encode(pos, buf);
 	}
 	encode_obj_end(buf);
-	return buf;
 }
 
-Buf*
-opts_list(Opts* self)
+void
+opts_list(Opts* self, Buf* buf)
 {
-	auto buf = buf_create();
 	encode_obj(buf);
 	for (auto i = 0; i < self->count; i++)
 	{
@@ -200,7 +197,58 @@ opts_list(Opts* self)
 		opt_encode(pos, buf);
 	}
 	encode_obj_end(buf);
-	return buf;
+}
+
+static void
+opts_describe(Opts* self, Buf* buf)
+{
+	for (auto i = 0; i < self->count; i++)
+	{
+		auto pos = &self->opts[i];
+		if (opt_is(pos, OPT_H) || opt_is(pos, OPT_S))
+			continue;
+
+		switch (pos->type) {
+		case OPT_BOOL:
+			buf_format(buf, "{-24s}{s}\n", str_of(&pos->name),
+			           *pos->boolean ? "true" : "false");
+			break;
+		case OPT_U32:
+			buf_format(buf, "{-24s}{u32}\n", str_of(&pos->name),
+			           *pos->u32);
+			break;
+		case OPT_U64:
+			buf_format(buf, "{-24s}{u64}\n", str_of(&pos->name),
+			           *pos->u64);
+			break;
+		case OPT_STRING:
+			buf_format(buf, "{-24s}{str}\n", str_of(&pos->name),
+			           pos->string);
+			break;
+		case OPT_JSON:
+			break;
+		case OPT_UUID:
+		{
+			char uuid_sz[UUID_SZ];
+			uuid_get(pos->uuid, uuid_sz, sizeof(uuid_sz));
+			buf_format(buf, "{-24s}{s}\n", str_of(&pos->name), uuid_sz);
+			break;
+		}
+	}
+	}
+}
+
+void
+opts_show(Opts* self, Buf* buf, int flags)
+{
+	// json
+	if (! (flags & FTEXT))
+		return opts_list(self, buf);
+
+	// text
+	auto offset = encode_str_begin(buf);
+	opts_describe(self, buf);
+	encode_str_end(buf, offset);
 }
 
 void

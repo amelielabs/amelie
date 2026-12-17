@@ -66,7 +66,7 @@ db_free(Db* self, bool drop)
 static inline void
 db_show(Db* self, Buf* buf, int flags)
 {
-	if (flags_has(flags, FCREATE))
+	if (flags_has(flags, FTEXT))
 		describe(&self->rel, buf, flags);
 	else
 		db_config_write(self->config, buf, flags);

@@ -33,7 +33,7 @@ table_free(Table* self, bool drop)
 static inline void
 table_show(Table* self, Buf* buf, int flags)
 {
-	if (flags_has(flags, FCREATE))
+	if (flags_has(flags, FTEXT))
 		describe(&self->rel, buf, flags);
 	else
 		table_config_write(self->config, buf, flags);

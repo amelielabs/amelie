@@ -61,9 +61,7 @@ static void
 backup_prepare(Backup* self)
 {
 	// config
-	auto buf = opts_list_persistent(&runtime()->config.opts);
-	defer_buf(buf);
-	buf_write_buf(&self->config, buf);
+	opts_list_persistent(&runtime()->config.opts, &self->config);
 
 	// state
 	control_state_read(&self->state);

@@ -44,7 +44,7 @@ config_prepare(Config* self)
 		{ "log_file",                OPT_BOOL,   OPT_C,                   &self->log_file,                NULL,             true                },
 		{ "log_stdout",              OPT_BOOL,   OPT_C,                   &self->log_stdout,              NULL,             true                },
 		{ "log_stdout_time",         OPT_BOOL,   OPT_C,                   &self->log_stdout_time,         NULL,             true                },
-		{ "log_connections",         OPT_BOOL,   OPT_C,                   &self->log_connections,         NULL,             true                },
+		{ "log_connections",         OPT_BOOL,   OPT_C,                   &self->log_connections,         NULL,             false               },
 		{ "log_options",             OPT_BOOL,   OPT_C,                   &self->log_options,             NULL,             false               },
 		// wal
 		{ "wal_crc",                 OPT_BOOL,   OPT_C,                   &self->wal_crc,                 NULL,             true                },
@@ -78,8 +78,9 @@ void
 config_save(Config* self, const char* path)
 {
 	// get a list of options
-	auto buf = opts_list_persistent(&self->opts);
+	auto buf = buf_create();
 	defer_buf(buf);
+	opts_list_persistent(&self->opts, buf);
 
 	// convert to json
 	Buf text;

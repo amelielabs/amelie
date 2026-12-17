@@ -135,7 +135,7 @@ parse_show_func(Stmt* self, Str* target)
 	}
 
 	if (create)
-		flags->integer |= FCREATE;
+		flags->integer |= FTEXT;
 
 	// show(section, name, on, flags)
 	auto args_list = section;

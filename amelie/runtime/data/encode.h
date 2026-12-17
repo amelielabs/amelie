@@ -73,32 +73,41 @@ encode_str32(Buf* self, int size)
 	pack_str32(pos, size);
 }
 
+always_inline hot static inline int
+encode_str_begin(Buf* self)
+{
+	auto offset = buf_size(self);
+	auto pos = buf_reserve(self, data_size_str32());
+	pack_str32(pos, 0);
+	return offset;
+}
+
+always_inline hot static inline void
+encode_str_end(Buf* self, int offset)
+{
+	auto start = self->start + offset;
+	pack_str32(&start, buf_size(self) - (offset + data_size_str32()));
+}
+
 hot static inline void
 encode_str_unescape(Buf* self, Str* str)
 {
-	auto offset = buf_size(self);
-	encode_str32(self, str_size(str));
+	auto offset = encode_str_begin(self);
 	buf_reserve(self, str_size(str));
 	unescape_str(self, str);
-
-	// update generated string size
-	auto start = self->start + offset;
-	pack_str32(&start, buf_size(self) - (offset + data_size_str32()));
+	encode_str_end(self, offset);
 }
 
 always_inline hot static inline void
 encode_base64(Buf* self, Buf* buf)
 {
-	auto offset = buf_size(self);
-	encode_str32(self, 0);
+	auto offset = encode_str_begin(self);
 
 	Str str;
 	buf_str(buf, &str);
 	base64url_encode(self, &str);
 
-	// update generated string size
-	auto start = self->start + offset;
-	pack_str32(&start, buf_size(self) - (offset + data_size_str32()));
+	encode_str_end(self, offset);
 }
 
 always_inline hot static inline void
@@ -139,37 +148,31 @@ encode_null(Buf* self)
 hot static inline void
 encode_date(Buf* self, int64_t value)
 {
-	auto offset = buf_size(self);
-	encode_str32(self, 0);
+	auto offset = encode_str_begin(self);
 	buf_reserve(self, 32);
 	auto size = date_get(value, (char*)self->position, 32);
 	buf_advance(self, size);
-	auto pos = self->start + offset;
-	pack_str32(&pos, size);
+	encode_str_end(self, offset);
 }
 
 hot static inline void
 encode_timestamp(Buf* self, Timezone* tz, int64_t value)
 {
-	auto offset = buf_size(self);
-	encode_str32(self, 0);
+	auto offset = encode_str_begin(self);
 	buf_reserve(self, 64);
 	auto size = timestamp_get(value, tz, (char*)self->position, 64);
 	buf_advance(self, size);
-	auto pos = self->start + offset;
-	pack_str32(&pos, size);
+	encode_str_end(self, offset);
 }
 
 hot static inline void
 encode_interval(Buf* self, Interval* value)
 {
-	auto offset = buf_size(self);
-	encode_str32(self, 0);
+	auto offset = encode_str_begin(self);
 	buf_reserve(self, 128);
 	auto size = interval_get(value, (char*)self->position, 128);
 	buf_advance(self, size);
-	auto pos = self->start + offset;
-	pack_str32(&pos, size);
+	encode_str_end(self, offset);
 }
 
 hot static inline void

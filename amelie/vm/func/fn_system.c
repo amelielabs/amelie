@@ -161,7 +161,7 @@ fn_show_command(Call* self, Str* section, Str* name, Str* on, int* flags)
 		call_arg(self, arg, TYPE_STRING);
 		auto at = &argv[arg].string;
 		if (str_is(at, "create", 6))
-			mask |= FCREATE;
+			mask |= FTEXT;
 		else
 		if (str_is(at, "verbose", 7))
 			mask &= ~FMINIMAL;
@@ -346,22 +346,7 @@ fn_show(Call* self)
 	case SHOW_ALL:
 	case SHOW_CONFIG:
 	{
-		encode_obj(buf);
-		auto opts = &config()->opts;
-		for (auto i = 0; i < opts->count; i++)
-		{
-			auto pos = &opts->opts[i];
-			if (opt_is(pos, OPT_H) || opt_is(pos, OPT_S))
-				continue;
-			encode_str(buf, &pos->name);
-
-			// replace timezone
-			if (pos->pointer == &config()->timezone)
-				encode_str(buf, &self->local->timezone->name);
-			else
-				opt_encode(pos, buf);
-		}
-		encode_obj_end(buf);
+		opts_show(&config()->opts, buf, flags);
 		break;
 	}
 	default:

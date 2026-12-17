@@ -218,7 +218,7 @@ rels_list_rel(Rels* self, Buf* buf, Str* name, int flags)
 		auto rel = rels_find(self, REL_UNDEF, name, false);
 		if (rel)
 		{
-			if (flags_has(flags, FCREATE))
+			if (flags_has(flags, FTEXT))
 				rel_show(rel, buf, flags);
 			else
 				rel_write(rel, buf, flags);
@@ -233,7 +233,7 @@ rels_list_rel(Rels* self, Buf* buf, Str* name, int flags)
 	list_foreach(&self->list)
 	{
 		auto rel = list_at(Rel, link);
-		if (flags_has(flags, FCREATE))
+		if (flags_has(flags, FTEXT))
 			rel_show(rel, buf, flags);
 		else
 			rel_write(rel, buf, flags);

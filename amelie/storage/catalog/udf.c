@@ -30,7 +30,7 @@ udf_free(Udf* self, bool drop)
 static inline void
 udf_show(Udf* self, Buf* buf, int flags)
 {
-	if (flags_has(flags, FCREATE))
+	if (flags_has(flags, FTEXT))
 		describe(&self->rel, buf, flags);
 	else
 		udf_config_write(self->config, buf, flags);

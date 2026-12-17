@@ -273,7 +273,7 @@ emit_show(Compiler* self)
 	// flags
 	int flags = FFROM;
 	if (arg->create)
-		flags |= FCREATE;
+		flags |= FTEXT;
 	if (! arg->verbose)
 		flags |= FMINIMAL;
 	r = op2pin(self, CINT, TYPE_INT, flags);
