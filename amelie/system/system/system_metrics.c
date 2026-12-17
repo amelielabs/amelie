@@ -111,7 +111,7 @@ system_metrics(System* self, Buf* buf)
 
 	// wal
 	encode_raw(buf, "wal", 3);
-	wal_status(&self->storage.wal, buf);
+	wal_show(&self->storage.wal, buf, 0);
 
 	// repl
 	encode_raw(buf, "repl", 4);

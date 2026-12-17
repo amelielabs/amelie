@@ -396,15 +396,10 @@ describe_text(Rel* self, Buf* buf, int flags)
 void
 describe(Rel* self, Buf* buf, int flags)
 {
-	auto offset = buf_size(buf);
-	encode_str32(buf, 0);
-
 	// generate schema
+	auto offset = encode_str_begin(buf);
 	describe_text(self, buf, flags);
-
-	// update generated string size
-	auto start = buf->start + offset;
-	pack_str32(&start, buf_size(buf) - (offset + data_size_str32()));
+	encode_str_end(buf, offset);
 }
 
 static void

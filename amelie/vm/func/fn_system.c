@@ -258,7 +258,7 @@ fn_show(Call* self)
 	}
 	case SHOW_WAL:
 	{
-		wal_status(&share()->storage->wal, buf);
+		wal_show(&share()->storage->wal, buf, flags);
 		break;
 	}
 	case SHOW_METRICS:

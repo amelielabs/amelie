@@ -277,8 +277,7 @@ cpublish(Vm* self, Op* op)
 
 	// content
 	encode_int(buf, META_CONTENT);
-	auto offset_content = buf_size(buf);
-	encode_str32(buf, 0);
+	auto offset_content = encode_str_begin(buf);
 
 	// []
 	encode_array(buf);
@@ -307,8 +306,7 @@ cpublish(Vm* self, Op* op)
 	encode_array_end(buf);
 
 	// set content size
-	auto start = buf->start + offset_content;
-	pack_str32(&start, buf_size(buf) - (offset_content + data_size_str32()));
+	encode_str_end(buf, offset_content);
 
 	stack_popn(&self->stack, op->b);
 

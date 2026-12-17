@@ -181,8 +181,10 @@ wal_find(Wal* self, uint64_t lsn, bool next_after)
 }
 
 void
-wal_status(Wal* self, Buf* buf)
+wal_show(Wal* self, Buf* buf, int flags)
 {
+	unused(flags);
+
 	// get min file id and total count
 	spinlock_lock(&self->lock);
 	auto list_min   = UINT64_MAX;
