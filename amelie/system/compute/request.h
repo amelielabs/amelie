@@ -74,6 +74,8 @@ request_reset(Request* self, bool unlock_storage)
 	endpoint_reset(&self->endpoint);
 	output_reset(&self->output);
 	local_reset(&self->local);
+
+	coroutine_set_name(am_self(), "");
 }
 
 static inline void
@@ -130,6 +132,9 @@ request_auth(Request* self, Auth* auth, Token* token)
 	lock(&self->lock_db, &db->ddl, LOCK_SHARED);
 	self->db = db;
 
+	// set coroutine name for logging
+	coroutine_set_name(am_self(), "{str}", &db->config->name);
+
 	// set action limit (nested loop max)
 	endpoint->loop = limits_get(&self->db->config->limits, LIMIT_LOOP);
 }
@@ -165,6 +170,9 @@ request_set(Request* self, Db* db, bool with_limits)
 	// set db
 	self->db = db;
 	str_set_str(&self->endpoint.db, &self->db->config->name);
+
+	// set coroutine name for logging
+	coroutine_set_name(am_self(), "{str}", &db->config->name);
 
 	// configure local
 	request_set_local(self, with_limits);

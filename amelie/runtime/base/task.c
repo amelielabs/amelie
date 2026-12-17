@@ -182,7 +182,6 @@ task_main(Task* self, bool native)
 	main = coroutines_create(&self->coroutines, task_coroutine_main,
 	                         self->main,
 	                         self->main_arg);
-	coroutine_set_name(main, "{s}", self->name);
 	self->main_coroutine = main;
 
 	// schedule coroutines and handle io

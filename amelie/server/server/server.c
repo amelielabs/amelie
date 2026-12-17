@@ -125,7 +125,6 @@ static void
 server_main(void* arg)
 {
 	Server* self = arg;
-	coroutine_set_name(am_self(), "server");
 	coroutine_set_cancel_log(am_self(), false);
 
 	// process incoming connections

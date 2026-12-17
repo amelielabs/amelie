@@ -17,17 +17,25 @@ report(const char* file,
        const char* function, int line,
        const char* fmt, ...)
 {
-	unused(file);
-	unused(function);
-	unused(line);
 	auto log = &am_task->log;
-	if (task_log_active(log))
+	if (! task_log_active(log))
+		return;
+
+	va_list args;
+	va_start(args, fmt);
+	if (! am_self()->name[0])
 	{
-		va_list args;
-		va_start(args, fmt);
 		task_log(log, fmt, args);
-		va_end(args);
+	} else
+	{
+		// use coroutine name
+		auto error = &am_self()->error;
+		error_setv(error, file, function, line, ERROR_NONE, fmt, args);
+		task_logf(log, "[{s}] {buf}", am_self()->name, &error->text);
+		error_reset(error);
 	}
+
+	va_end(args);
 }
 
 void
@@ -36,26 +44,34 @@ report_error(const char* file,
              int         code,
              const char* fmt, ...)
 {
-	// set error context
+	// set error
 	va_list args;
 	va_start(args, fmt);
 	auto error = &am_self()->error;
 	error_setv(error, file, function, line, code, fmt, args);
 	va_end(args);
 
-	// do not show cancel as error
-	const char* prefix = "error: ";
-	bool write_log = true;
-	if (unlikely(code == CANCEL))
-	{
-		write_log = am_self()->cancel_log;
-		prefix = "";
-	}
-
-	// write log
+	// log
 	auto log = &am_task->log;
-	if (task_log_active(log) && write_log)
-		task_logf(log, "{s}{buf}", prefix, &error->text);
+	if (task_log_active(log))
+	{
+		// do not show cancel as error
+		const char* prefix = "error: ";
+		bool write_log = true;
+		if (unlikely(code == CANCEL))
+		{
+			write_log = am_self()->cancel_log;
+			prefix = "";
+		}
+
+		if (write_log)
+		{
+			if (! am_self()->name[0])
+				task_logf(log, "{s}{buf}", prefix, &error->text);
+			else
+				task_logf(log, "[{s}] {s}{buf}", am_self()->name, prefix, &error->text);
+		}
+	}
 
 	// throw exception
 	exceptions_throw(&am_self()->exceptions);

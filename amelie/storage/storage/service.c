@@ -43,7 +43,6 @@ static void
 service_main(void* arg)
 {
 	Service* self = arg;
-	coroutine_set_name(am_self(), "service");
 	coroutine_set_cancel_log(am_self(), false);
 	uint64_t lsn_last = 0;
 	for (;;)

@@ -314,6 +314,8 @@ system_start(System* self, bool bootstrap)
 
 	// start repl
 	repl_start(&self->repl);
+
+	info("");
 }
 
 void
