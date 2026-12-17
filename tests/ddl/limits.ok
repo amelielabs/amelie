@@ -161,7 +161,7 @@ show memory;
 memory
 ──────
 {
-  "usage": 69672,
+  "usage": 65536,
   "limit_enabled": false,
   "limit": 0
 }

@@ -25,6 +25,7 @@ row_allocate(Heap*    heap,
 	auto current = heap->pages.current;
 	auto self    = heap_add(heap, size);
 	row_prepare(self, columns, byte, size);
+
 	*delta += pages_delta(&heap->pages, current);
 	return self;
 }

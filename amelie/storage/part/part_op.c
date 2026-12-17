@@ -19,17 +19,10 @@ static inline void
 rollback(LogOp* op)
 {
 	auto index = (Index*)op->iface_arg;
-	IndexOp io;
 	if (op->row_prev)
-	{
-		index_op_set(&io, op->row_prev);
-		index_replace(index, &io);
-	} else
-	{
-		index_op_set(&io, op->row);
-		index_delete(index, &io);
-	}
-	usage_update(op->part->arg->memory, io.delta);
+		index_replace(index, op->row_prev, NULL);
+	else
+		index_delete(index, op->row, NULL);
 }
 
 hot static void
@@ -107,30 +100,21 @@ part_insert(Part* self, Tr* tr, Row* row)
 		return;
 
 	// update primary index
-	IndexOp io;
-	index_op_set(&io, row);
-	if (index_replace(primary, &io))
-	{
-		op->row_prev = io.row_prev;
+	op->row_prev = index_replace(primary, row, NULL);
+	if (op->row_prev)
 		error("index '{str}': unique key constraint violation",
 		      &primary->config->name);
-	}
 
 	// update secondary indexes
 	for (auto index = primary->next; index; index = index->next)
 	{
 		// add log record (not persisted)
 		op = log_dml(&tr->log, &secondary_if, index, self, row);
-		if (index_replace(index, &io))
-		{
-			op->row_prev = io.row_prev;
+		op->row_prev = index_replace(index, row, NULL);
+		if (op->row_prev)
 			error("index '{str}': unique key constraint violation",
 				  &index->config->name);
-		}
 	}
-
-	// ensure memory limit
-	usage_add(self->arg->memory, io.delta);
 }
 
 hot bool
@@ -141,20 +125,10 @@ part_upsert(Part* self, Tr* tr, Iterator* it, Row* row)
 	assert(primary);
 
 	// get if exists (iterator is openned in both cases)
-	IndexOp io =
-	{
-		.row      = row,
-		.row_prev = NULL,
-		.it       = it,
-		.delta    = 0
-	};
-	if (index_upsert(primary, &io))
+	if (index_upsert(primary, row, it))
 	{
 		assert(iterator_at(it));
 		row_free(self->heap, &self->flats, row);
-
-		// ensure memory limit
-		usage_add(self->arg->memory, io.delta);
 		return true;
 	}
 
@@ -168,21 +142,16 @@ part_upsert(Part* self, Tr* tr, Iterator* it, Row* row)
 		usage_add(tr->write, 1);
 
 	// update secondary indexes
-	io.it = NULL;
 	for (auto index = primary->next; index; index = index->next)
 	{
 		// add log record (not persisted)
 		op = log_dml(&tr->log, &secondary_if, index, self, row);
-		if (index_replace(index, &io))
-		{
-			op->row_prev = io.row_prev;
+		op->row_prev = index_replace(index, row, NULL);
+		if (op->row_prev)
 			error("index '{str}': unique key constraint violation",
 			      &index->config->name);
-		}
 	}
 
-	// ensure memory limit
-	usage_add(self->arg->memory, io.delta);
 	return false;
 }
 
@@ -207,29 +176,15 @@ part_update(Part* self, Tr* tr, Iterator* it, Row* row)
 		return;
 
 	// update primary index
-	IndexOp io =
-	{
-		.row      = row,
-		.row_prev = NULL,
-		.it       = it,
-		.delta    = 0
-	};
-	index_replace(primary, &io);
+	index_replace(primary, row, it);
 
 	// update secondary indexes
-	io.it = NULL;
 	for (auto index = primary->next; index; index = index->next)
 	{
 		// add log record (not persisted)
 		op = log_dml(&tr->log, &secondary_if, index, self, row);
-
-		// replace by key
-		if (index_replace(index, &io))
-			op->row_prev = io.row_prev;
+		op->row_prev = index_replace(index, row, NULL);
 	}
-
-	// ensure memory limit
-	usage_add(self->arg->memory, io.delta);
 }
 
 hot void
@@ -254,28 +209,13 @@ part_delete(Part* self, Tr* tr, Iterator* it)
 		return;
 
 	// update primary index
-	IndexOp io =
-	{
-		.row      = NULL,
-		.row_prev = NULL,
-		.it       = it,
-		.delta    = 0
-	};
-	index_delete(primary, &io);
+	index_delete(primary, NULL, it);
 
 	// secondary indexes
-	io.row = row;
-	io.it  = NULL;
 	for (auto index = primary->next; index; index = index->next)
 	{
 		// add log record (not persisted)
 		op = log_dml(&tr->log, &secondary_if, index, self, row);
-
-		// delete by key
-		if (index_delete(index, &io))
-			op->row_prev = io.row_prev;
+		op->row_prev = index_delete(index, row, NULL);
 	}
-
-	// ensure memory limit
-	usage_add(self->arg->memory, io.delta);
 }

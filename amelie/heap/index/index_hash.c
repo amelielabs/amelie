@@ -18,110 +18,82 @@
 #include <amelie_heap.h>
 #include <amelie_index.h>
 
-hot static inline void
-hash_delta(Hash* self, IndexOp* op, int64_t before)
+static void
+index_hash_create(Index* self)
 {
-	// update memory usage delta
-	int64_t after = hash_size(self);
-	if (likely(after == before))
-		return;
-	op->delta += sizeof(Row*) * (after - before);
+	auto hash = &index_hash_of(self)->hash;
+	auto size = self->config->size;
+	if (! size)
+		size = 256;
+	hash_create(hash, &self->config->keys.comparable, size);
+}
+
+static void
+index_hash_free(Index* self)
+{
+	auto hash = &index_hash_of(self)->hash;
+	hash_free(hash);
+	am_free(self);
 }
 
 hot static bool
-index_hash_upsert(Index* self, IndexOp* op)
+index_hash_upsert(Index* self, Row* row, Iterator* it)
 {
 	auto hash = &index_hash_of(self)->hash;
 
 	// upsert
-	auto before = hash_size(hash);
 	uint64_t pos = 0;
-	auto exists = hash_get_or_set(hash, op->row, &pos);
-	hash_delta(hash, op, before);
+	auto exists = hash_get_or_set(hash, row, &pos);
 
 	// set iterator
-	auto it      = op->it;
 	auto hash_it = index_hash_iterator_of(it);
 	hash_iterator_open_at(&hash_it->iterator, pos);
 	it->current = hash_iterator_at(&hash_it->iterator);
 	return exists;
 }
 
-hot static bool
-index_hash_replace(Index* self, IndexOp* op)
+hot static Row*
+index_hash_replace(Index* self, Row* row, Iterator* it)
 {
 	auto hash = &index_hash_of(self)->hash;
-	auto before = hash_size(hash);
-	if (! op->it)
-	{
-		// replace by key
-		op->row_prev = hash_set(hash, op->row);
-	} else
-	{
-		// replace by iterator
-		auto hash_it = index_hash_iterator_of(op->it);
-		op->row_prev = hash_iterator_replace(&hash_it->iterator, op->row);
-		op->it->current = hash_iterator_at(&hash_it->iterator);
-	}
-	hash_delta(hash, op, before);
-	return op->row_prev != NULL;
+
+	// replace by key
+	if (! it)
+		return hash_set(hash, row);
+
+	// replace by iterator
+	auto hash_it = index_hash_iterator_of(it);
+	auto prev = hash_iterator_replace(&hash_it->iterator, row);
+	it->current = hash_iterator_at(&hash_it->iterator);
+	return prev;
 }
 
-hot static bool
-index_hash_delete(Index* self, IndexOp* op)
+hot static Row*
+index_hash_delete(Index* self, Row* row, Iterator* it)
 {
 	auto hash = &index_hash_of(self)->hash;
-	auto before = hash_size(hash);
-	if (! op->it)
-	{
-		// delete by key
-		op->row_prev = hash_delete(hash, op->row);
-	} else
-	{
-		// delete by iterator
-		auto hash_it = index_hash_iterator_of(op->it);
-		op->row_prev = hash_iterator_delete(&hash_it->iterator);
-		op->it->current = hash_iterator_at(&hash_it->iterator);
-	}
-	hash_delta(hash, op, before);
-	return op->row_prev != NULL;
+
+	// delete by key
+	if (! it)
+		return hash_delete(hash, row);
+
+	// delete by iterator
+	auto hash_it = index_hash_iterator_of(it);
+	auto prev = hash_iterator_delete(&hash_it->iterator);
+	it->current = hash_iterator_at(&hash_it->iterator);
+	return prev;
 }
 
 static void
-index_hash_truncate(Index* self, IndexOp* op)
+index_hash_truncate(Index* self)
 {
 	auto hash = &index_hash_of(self)->hash;
 	auto comparable = hash->comparable;
-	auto before = hash_size(hash);
 	hash_free(hash);
 	auto size = self->config->size;
 	if (! size)
 		size = 256;
 	hash_create(hash, comparable, size);
-	hash_delta(hash, op, before);
-}
-
-static void
-index_hash_create(Index* self, IndexOp* op)
-{
-	auto hash = &index_hash_of(self)->hash;
-	auto before = hash_size(hash);
-	auto size = self->config->size;
-	if (! size)
-		size = 256;
-	hash_create(hash, &self->config->keys.comparable, size);
-	hash_delta(hash, op, before);
-}
-
-static void
-index_hash_free(Index* self, IndexOp* op)
-{
-	auto hash = &index_hash_of(self)->hash;
-	auto before = hash_size(hash);
-	hash_free(hash);
-	hash_delta(hash, op, before);
-
-	am_free(self);
 }
 
 hot static Iterator*
@@ -138,12 +110,12 @@ index_hash_allocate(IndexConfig* config, void* arg)
 	hash_init(&self->hash);
 
 	auto iface = &self->index.iface;
+	iface->create   = index_hash_create;
+	iface->free     = index_hash_free;
 	iface->upsert   = index_hash_upsert;
 	iface->replace  = index_hash_replace;
 	iface->delete   = index_hash_delete;
 	iface->truncate = index_hash_truncate;
-	iface->create   = index_hash_create;
-	iface->free     = index_hash_free;
 	iface->iterator = index_hash_iterator;
 	return &self->index;
 }

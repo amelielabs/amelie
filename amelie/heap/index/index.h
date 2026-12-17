@@ -12,26 +12,17 @@
 //
 
 typedef struct IndexIf IndexIf;
-typedef struct IndexOp IndexOp;
 typedef struct Index   Index;
 
 struct IndexIf
 {
-	bool      (*replace)(Index*, IndexOp*);
-	bool      (*upsert)(Index*, IndexOp*);
-	bool      (*delete)(Index*, IndexOp*);
-	void      (*truncate)(Index*, IndexOp*);
-	void      (*create)(Index*, IndexOp*);
-	void      (*free)(Index*, IndexOp*);
+	void      (*create)(Index*);
+	void      (*free)(Index*);
+	bool      (*upsert)(Index*, Row*, Iterator*);
+	Row*      (*replace)(Index*, Row*, Iterator*);
+	Row*      (*delete)(Index*, Row*, Iterator*);
+	void      (*truncate)(Index*);
 	Iterator* (*iterator)(Index*);
-};
-
-struct IndexOp
-{
-	Row*      row;
-	Row*      row_prev;
-	Iterator* it;
-	int64_t   delta;
 };
 
 struct Index
@@ -43,21 +34,6 @@ struct Index
 };
 
 static inline void
-index_op_init(IndexOp* self)
-{
-	memset(self, 0, sizeof(*self));
-}
-
-static inline void
-index_op_set(IndexOp* self, Row* row)
-{
-	self->row      = row;
-	self->row_prev = NULL;
-	self->it       = NULL;
-	self->delta    = 0;
-}
-
-static inline void
 index_init(Index* self, IndexConfig* config, void* arg)
 {
 	memset(self, 0, sizeof(*self));
@@ -67,39 +43,39 @@ index_init(Index* self, IndexConfig* config, void* arg)
 }
 
 static inline void
-index_create(Index* self, IndexOp* op)
+index_create(Index* self)
 {
-	self->iface.create(self, op);
+	self->iface.create(self);
 }
 
 static inline void
-index_free(Index* self, IndexOp* op)
+index_free(Index* self)
 {
-	self->iface.free(self, op);
+	self->iface.free(self);
+}
+
+static inline bool
+index_upsert(Index* self, Row* row, Iterator* it)
+{
+	return self->iface.upsert(self, row, it);
+}
+
+static inline Row*
+index_replace(Index* self, Row* row, Iterator* it)
+{
+	return self->iface.replace(self, row, it);
+}
+
+static inline Row*
+index_delete(Index* self, Row* row, Iterator* it)
+{
+	return self->iface.delete(self, row, it);
 }
 
 static inline void
-index_truncate(Index* self, IndexOp* op)
+index_truncate(Index* self)
 {
-	self->iface.truncate(self, op);
-}
-
-static inline bool
-index_upsert(Index* self, IndexOp* op)
-{
-	return self->iface.upsert(self, op);
-}
-
-static inline bool
-index_replace(Index* self, IndexOp* op)
-{
-	return self->iface.replace(self, op);
-}
-
-static inline bool
-index_delete(Index* self, IndexOp* op)
-{
-	return self->iface.delete(self, op);
+	self->iface.truncate(self);
 }
 
 static inline Iterator*

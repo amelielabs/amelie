@@ -38,24 +38,23 @@ part_free(Part* self)
 	subs_cancel(&self->subs);
 
 	// free index
-	IndexOp op;
-	index_op_init(&op);
 	auto index = self->indexes;
 	while (index)
 	{
 		auto next = index->next;
-		index_free(index, &op);
+		index_free(index);
 		index = next;
 	}
 
 	// free heap, flats and update memory usage
-	op.delta -= pages_size(&self->heap->pages);
-	op.delta -= flats_size(&self->flats);
+	int64_t delta = 0;
+	delta -= pages_size(&self->heap->pages);
+	delta -= flats_size(&self->flats);
 
 	heap_free(self->heap);
 	flats_free(&self->flats);
-	usage_update(self->arg->memory, op.delta);
 
+	usage_update(self->arg->memory, delta);
 	am_free(self);
 }
 
@@ -89,19 +88,10 @@ part_open_heap(Part* self)
 				break;
 
 			// update index to track the latest version
-			IndexOp op =
-			{
-				.row      = row,
-				.row_prev = NULL,
-				.it       = it_upsert,
-				.delta    = 0
-			};
-			if (unlikely(index_upsert(primary, &op)))
+			if (unlikely(index_upsert(primary, row, it_upsert)))
 				abort();
-			op.it = NULL;
 			for (auto index = primary->next; index; index = index->next)
-				index_replace(index, &op);
-			usage_update(self->arg->memory, op.delta);
+				index_replace(index, row, NULL);
 		}
 	}
 	usage_update(self->arg->memory, pages_size(pages));
@@ -130,10 +120,8 @@ part_open(Part* self)
 void
 part_truncate(Part* self)
 {
-	IndexOp op;
-	index_op_init(&op);
 	for (auto index = self->indexes; index; index = index->next)
-		index_truncate(index, &op);
+		index_truncate(index);
 
 	auto arg = self->arg;
 
@@ -144,11 +132,11 @@ part_truncate(Part* self)
 	self->heap = new;
 
 	auto flats = &self->flats;
-	op.delta -= flats_size(flats);
+	delta -= flats_size(flats);
 	flats_free(flats);
 	flats_init(flats);
 
-	usage_update(arg->memory, op.delta + delta);
+	usage_update(arg->memory, delta);
 
 	// recreate flat stores
 	list_foreach(&arg->columns->list)
@@ -219,15 +207,7 @@ part_index_create(Part* self, IndexConfig* config)
 
 	// check memory limit
 	if (config->type == INDEX_HASH)
-	{
-		auto size = index_hash_size(config);
-		usage_add_reserve(self->arg->memory, size);
-
-		IndexOp op;
-		index_op_init(&op);
-		index_create(index, &op);
-		usage_add(self->arg->memory, size);
-	}
+		index_create(index);
 }
 
 void
@@ -251,10 +231,7 @@ part_index_drop(Part* self, Str* name)
 		self->indexes = index->next;
 	self->indexes_count--;
 
-	IndexOp op;
-	index_op_init(&op);
-	index_free(index, &op);
-	usage_update(self->arg->memory, op.delta);
+	index_free(index);
 }
 
 Index*

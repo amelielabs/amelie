@@ -52,20 +52,8 @@ db_indexate(Part* part, IndexConfig* config)
 	{
 		auto size = index_hash_size(config);
 		usage_add_reserve(memory, size);
-
-		IndexOp op;
-		index_op_init(&op);
-		index_create(index, &op);
-		usage_add(memory, op.delta);
+		index_create(index);
 	}
-
-	IndexOp io =
-	{
-		.row      = NULL,
-		.row_prev = NULL,
-		.it       = it_upsert,
-		.delta    = 0
-	};
 
 	// indexate heap
 	auto heap = part->heap;
@@ -82,14 +70,9 @@ db_indexate(Part* part, IndexConfig* config)
 			error("create index: null key column");
 
 		// get index head
-		io.row   = row;
-		io.delta = 0;
-		auto exists = index_upsert(index, &io);
+		auto exists = index_upsert(index, row, it_upsert);
 		if (exists)
 			error("create index: index unique constraint violation");
-
-		// ensure memory limit
-		usage_add(memory, io.delta);
 	}
 
 	auto total = (double)pages_size(&heap->pages) / 1024 / 1024;
@@ -138,14 +121,11 @@ table_index_create(Catalog*     self,
 	if (on_error)
 	{
 		// abort index creation
-		IndexOp io;
-		index_op_init(&io);
 		if (part->in_progress)
 		{
-			index_free(part->in_progress, &io);
+			index_free(part->in_progress);
 			part->in_progress = NULL;
 		}
-		usage_update(&db->memory, io.delta);
 		rethrow();
 	}
 
