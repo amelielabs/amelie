@@ -48,13 +48,14 @@ table_allocate(Catalog* catalog, TableConfig* config)
 	self->part    = NULL;
 
 	// part context
+	auto db  = db_of(catalog->parent);
 	auto arg = &self->part_arg;
 	arg->rel       = &self->rel;
 	arg->rel_id    = &self->config->id;
-	arg->memory    = catalog->memory;
+	arg->limits    = &db->config->limits;
 	arg->columns   = &self->config->columns;
 	arg->retention = &self->retention;
-	arg->page_mgr  = &db_of(catalog->parent)->page_mgr;
+	arg->page_mgr  = &db->page_mgr;
 
 	// retention
 	retention_init(&self->retention);

@@ -62,16 +62,6 @@ usage_add(Usage* self, int64_t size)
 		error("{s} limit reached", self->name);
 }
 
-hot static inline void
-usage_add_reserve(Usage* self, int64_t size)
-{
-	if (likely(! size))
-		return;
-	uint64_t usage = self->usage + size;
-	if (unlikely(self->limit_enable && usage > self->limit))
-		error("{s} limit reached", self->name);
-}
-
 static inline void
 usage_status(Usage* self, Buf* buf)
 {

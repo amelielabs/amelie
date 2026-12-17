@@ -17,8 +17,8 @@ struct PartArg
 {
 	Rel*       rel;
 	Uuid*      rel_id;
-	Usage*     memory;
 	Columns*   columns;
+	Limits*    limits;
 	Retention* retention;
 	PageMgr*   page_mgr;
 };

@@ -31,7 +31,6 @@ struct CatalogIf
 struct Catalog
 {
 	Rels       rels;
-	Usage*     memory;
 	Db*        gc;
 	Rel*       parent;
 	CatalogIf* iface;
@@ -42,12 +41,10 @@ static inline void
 catalog_init(Catalog*   self,
              CatalogIf* iface,
              void*      iface_arg,
-             Usage*     memory,
              Rel*       parent)
 {
 	self->iface     = iface;
 	self->iface_arg = iface_arg;
-	self->memory    = memory;
 	self->gc        = NULL;
 	self->parent    = parent;
 	rels_init(&self->rels);

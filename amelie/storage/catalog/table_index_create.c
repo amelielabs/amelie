@@ -47,13 +47,8 @@ db_indexate(Part* part, IndexConfig* config)
 	defer(iterator_close, it_upsert);
 
 	// ensure memory limit and allocate hash
-	auto memory = part->arg->memory;
 	if (config->type == INDEX_HASH)
-	{
-		auto size = index_hash_size(config);
-		usage_add_reserve(memory, size);
 		index_create(index);
-	}
 
 	// indexate heap
 	auto heap = part->heap;

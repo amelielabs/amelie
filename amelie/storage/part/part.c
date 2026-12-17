@@ -46,25 +46,16 @@ part_free(Part* self)
 		index = next;
 	}
 
-	// free heap, flats and update memory usage
-	int64_t delta = 0;
-	delta -= pages_size(&self->heap->pages);
-	delta -= flats_size(&self->flats);
-
 	heap_free(self->heap);
 	flats_free(&self->flats);
-
-	usage_update(self->arg->memory, delta);
 	am_free(self);
 }
 
 static void
 part_open_heap(Part* self)
 {
-	auto heap    = self->heap;
-	auto pages = &heap->pages;
-
 	// prepare heap (pages are already imported)
+	auto heap = self->heap;
 	heap_open(heap);
 
 	// rebuild indexes
@@ -94,7 +85,6 @@ part_open_heap(Part* self)
 				index_replace(index, row, NULL);
 		}
 	}
-	usage_update(self->arg->memory, pages_size(pages));
 }
 
 void
@@ -111,9 +101,7 @@ part_open(Part* self)
 		if (! column->size_flat)
 			continue;
 		auto flat = flats_at(&self->flats, column);
-		auto pages = &flat->pages;
 		flat_open(flat);
-		usage_update(self->arg->memory, pages_size(pages));
 	}
 }
 
@@ -127,16 +115,12 @@ part_truncate(Part* self)
 
 	// create a new empty heap
 	auto new = heap_allocate(arg->page_mgr, arg->retention, arg->rel_id);
-	int64_t delta = -pages_size(&self->heap->pages) + pages_size(&new->pages);
 	heap_free(self->heap);
 	self->heap = new;
 
 	auto flats = &self->flats;
-	delta -= flats_size(flats);
 	flats_free(flats);
 	flats_init(flats);
-
-	usage_update(arg->memory, delta);
 
 	// recreate flat stores
 	list_foreach(&arg->columns->list)

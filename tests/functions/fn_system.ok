@@ -126,9 +126,11 @@ select show('memory');
 show
 ────
 {
-  "usage": 0,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 0,
+  "pages": 0,
+  "pages_free": 0,
+  "arenas": 0
 }
 # test: databases
 select show('databases')[0].name;

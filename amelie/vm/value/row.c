@@ -17,6 +17,21 @@
 #include <amelie_repl>
 #include <amelie_value.h>
 
+static inline void
+row_memory_limit(Part* part, Row* row)
+{
+	// check memory limit
+	auto limits = part->arg->limits;
+	if (! limits_is_set(limits, LIMIT_MEMORY))
+		return;
+	uint64_t limit = limits_get(limits, LIMIT_MEMORY);
+	if (part->arg->page_mgr->usage > limit)
+	{
+		row_free(part->heap, &part->flats, row);
+		error("memory limit");
+	}
+}
+
 hot Row*
 row_create_key(Buf* buf, Keys* self, Value* values, int count)
 {
@@ -242,15 +257,9 @@ row_create(Part*    part,
 		}
 	}
 
-	// update memory usage and check limits
+	// check memory limit
 	if (unlikely(delta != 0))
-	{
-		if (unlikely(error_catch(usage_add(part->arg->memory, delta))))
-		{
-			row_free(part->heap, &part->flats, row);
-			rethrow();
-		}
-	}
+		row_memory_limit(part, row);
 
 	return row;
 }
@@ -419,15 +428,9 @@ row_update(Part*     part,
 		}
 	}
 
-	// update memory usage and check limits
+	// check memory limit
 	if (unlikely(delta != 0))
-	{
-		if (unlikely(error_catch(usage_add(part->arg->memory, delta))))
-		{
-			row_free(part->heap, &part->flats, row);
-			rethrow();
-		}
-	}
+		row_memory_limit(part, row);
 
 	return row;
 }

@@ -141,9 +141,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 0,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 0,
+  "pages": 2,
+  "pages_free": 2,
+  "arenas": 1
 }
 create table test (id int primary key, data int);
 show memory;
@@ -151,9 +153,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 0,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 4,
+  "pages": 2,
+  "pages_free": 1,
+  "arenas": 1
 }
 insert into test values (1, 0);
 show memory;
@@ -161,9 +165,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 65536,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 68,
+  "pages": 2,
+  "pages_free": 0,
+  "arenas": 1
 }
 drop table test;
 show memory;
@@ -171,9 +177,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 0,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 0,
+  "pages": 2,
+  "pages_free": 2,
+  "arenas": 1
 }
 alter database amelie set limit memory 128;
 show memory;
@@ -181,9 +189,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 0,
-  "limit_enabled": true,
-  "limit": 128
+  "usage_mb": 0,
+  "usage_kb": 0,
+  "pages": 2,
+  "pages_free": 2,
+  "arenas": 1
 }
 show limits;
 
@@ -196,7 +206,7 @@ limits
 }
 create table test (id int primary key, data int);
 insert into test values (1, 0);
-error: memory limit reached
+error: memory limit
 select * from test;
 
 id  data
@@ -207,9 +217,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 65536,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 68,
+  "pages": 2,
+  "pages_free": 0,
+  "arenas": 1
 }
 show limits;
 
@@ -226,9 +238,11 @@ show memory;
 memory
 ──────
 {
-  "usage": 0,
-  "limit_enabled": false,
-  "limit": 0
+  "usage_mb": 0,
+  "usage_kb": 0,
+  "pages": 2,
+  "pages_free": 2,
+  "arenas": 1
 }
 disconnect S0;
 close E0;

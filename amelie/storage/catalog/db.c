@@ -17,17 +17,6 @@
 #include <amelie_part.h>
 #include <amelie_catalog.h>
 
-static void
-db_sync_limits(Db* self)
-{
-	// memory
-	auto limits = &self->config->limits;
-	if (limits_is_set(limits, LIMIT_MEMORY))
-		usage_set_limit(&self->memory, true, limits_get(limits, LIMIT_MEMORY));
-	else
-		usage_set_limit(&self->memory, false, 0);
-}
-
 static inline void
 db_sync_revoke(Db* self)
 {
@@ -101,15 +90,11 @@ db_allocate(Catalog* databases, DbConfig* config)
 
 	// prepare arena
 	page_mgr_init(&self->page_mgr);
-	usage_init(&self->memory, "memory");
-
-	db_sync_limits(self);
 
 	// prepare catalog
 	catalog_init(&self->catalog,
 	             databases->iface,
 	             databases->iface_arg,
-	             &self->memory,
 	             &self->rel);
 
 	// set relation
@@ -463,8 +448,6 @@ limit_set_if_abort(Log* self, LogOp* op)
 
 	auto db = db_of(op->rel);
 	limits_copy(&db->config->limits, &limits);
-
-	db_sync_limits(db);
 }
 
 static LogIf limit_set_if =
@@ -499,8 +482,6 @@ db_limit_set(Catalog* self,
 
 	// set new limits
 	limits_copy(&db->config->limits, limits);
-
-	db_sync_limits(db);
 	return true;
 }
 
@@ -530,8 +511,5 @@ db_limit_unset(Catalog* self,
 
 	// update limits
 	db->config->limits.flags &= ~mask;
-
-	db_sync_limits(db);
 	return true;
 }
-

@@ -27,7 +27,7 @@ storage_init(Storage*   self,
 	self->iface       = iface_eval;
 	self->iface_arg   = iface_arg;
 	self->catalog_lsn = 0;
-	catalog_init(&self->catalog, iface, iface_arg, NULL, NULL);
+	catalog_init(&self->catalog, iface, iface_arg, NULL);
 	wal_init(&self->wal);
 	service_init(&self->service, self);
 	columns_init(&self->publish);

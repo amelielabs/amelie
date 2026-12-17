@@ -18,7 +18,6 @@ struct Db
 	Rel       rel;
 	Catalog   catalog;
 	Catalog*  databases;
-	Usage     memory;
 	PageMgr   page_mgr;
 	Archive   archive;
 
