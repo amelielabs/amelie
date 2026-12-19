@@ -35,13 +35,12 @@ amelie_init(void)
 }
 
 AMELIE_API void
-amelie_free(void* ptr)
+amelie_free(amelie_t* self)
 {
-	switch (*(int*)ptr) {
+	switch (self->type) {
 	case AMELIE_OBJ:
 	{
 		// all sessions must be closed at this point
-		amelie_t* self = ptr;
 		runtime_stop(&self->runtime);
 		runtime_free(&self->runtime);
 		break;
@@ -49,7 +48,7 @@ amelie_free(void* ptr)
 	case AMELIE_OBJ_FREE:
 	{
 		fprintf(stderr, "\n%s(%p): attempt to use freed object\n",
-		        source_function, ptr);
+		        source_function, self);
 		fflush(stderr);
 		abort();
 		break;
@@ -57,14 +56,14 @@ amelie_free(void* ptr)
 	default:
 	{
 		fprintf(stderr, "\n%s(%p): unrecognized object type\n",
-		        source_function, ptr);
+		        source_function, self);
 		fflush(stderr);
 		abort();
 		break;
 	}
 	}
-	*(int*)ptr = AMELIE_OBJ_FREE;
-	am_free(ptr);
+	self->type = AMELIE_OBJ_FREE;
+	am_free(self);
 }
 
 AMELIE_API int
