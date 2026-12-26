@@ -28,6 +28,7 @@ struct Pages
 	int        size_page;
 	Retention* retention;
 	PageMgr*   mgr;
+	Hashnode   link;
 };
 
 void  pages_init(Pages*, PageMgr*, Retention*, Uuid*, int, int, int, int);

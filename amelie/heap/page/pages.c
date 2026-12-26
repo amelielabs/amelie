@@ -35,6 +35,7 @@ pages_init(Pages* self, PageMgr* mgr, Retention* retention,
 	self->retention      = retention;
 	self->mgr            = mgr;
 	buf_init(&self->list);
+	hashnode_init(&self->link);
 }
 
 void
