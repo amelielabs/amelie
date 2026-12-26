@@ -19,8 +19,8 @@ struct Db
 	Catalog   catalog;
 	Catalog*  databases;
 	PageMgr   page_mgr;
-	Archive   archive;
 
+	uint64_t  checkpoint;
 	uint64_t  inv_revoked;
 	uint32_t  inv_seq;
 
@@ -31,7 +31,6 @@ struct Db
 
 	Task*     compute;
 	DbConfig* config;
-	Db*       next;
 };
 
 bool db_create(Catalog*, Tr*, DbConfig*, bool);
@@ -58,12 +57,4 @@ static inline void
 db_invalidate(Db* self)
 {
 	self->inv_seq++;
-}
-
-static inline void
-db_cleanup(Db* self)
-{
-	if (self->config)
-		db_config_free(self->config);
-	am_free(self);
 }

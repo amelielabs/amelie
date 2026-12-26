@@ -46,10 +46,10 @@ checkpoint_begin(Checkpoint* self, uint64_t lsn, bool full)
 	char path[PATH_MAX];
 	format(path, sizeof(path), "{s}/storage/{u64}.incomplete",
 	       state_directory(), self->lsn);
-	File file;
-	file_init(&file);
-	defer(file_close, &file);
-	file_create(&file, path);
+	file_create(&self->schema, path);
+
+	// begin schema encoding
+	encode_array(&self->schema_buf);
 
 	// create /storage<id>.type
 	auto type = VOLUME_CHECKPOINT;
@@ -65,9 +65,11 @@ checkpoint_begin(Checkpoint* self, uint64_t lsn, bool full)
 void
 checkpoint_end(Checkpoint* self)
 {
+	// end schema encoding
+	encode_array_end(&self->schema_buf);
+
 	// write schema
-	if (! buf_empty(&self->schema_buf))
-		file_write_buf(&self->schema, &self->schema_buf);
+	file_write_buf(&self->schema, &self->schema_buf);
 	if (config()->storage_sync)
 		file_sync(&self->schema);
 	file_close(&self->schema);

@@ -18,53 +18,11 @@
 #include <amelie_wal.h>
 #include <amelie_storage.h>
 
-static bool
-storage_open_schema(Storage* self, Db* db)
-{
-	// read database directory
-	auto archive = &db->archive;
-	archive_open(archive);
-	if (! archive->checkpoint)
-		return false;
-
-	// restore last db checkpoint schema
-	char uuid[UUID_SZ];
-	uuid_get(&db->config->id, uuid, sizeof(uuid));
-
-	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/storage/{s}/{u64}",
-	       state_directory(),
-	       uuid,
-	       archive->checkpoint->id);
-
-	// read file
-	Separator sep;
-	separator_init(&sep);
-	defer(separator_free, &sep);
-	file_import_stream(&sep.buf, "{s}", path);
-
-	// prepare eval
-	Eval eval;
-	eval_init(&eval, self->iface, self->iface_arg);
-	eval_create(&eval);
-	defer(eval_free, &eval);
-
-	// parse and execute statements
-	Str command;
-	while (separator_read(&sep, &command))
-	{
-		eval_execute(&eval, &db->config->name, &command);
-		separator_advance(&sep);
-	}
-
-	return true;
-}
-
 static void
-storage_open_db(Db* db)
+storage_open_checkpoint(Storage* self, Track* track)
 {
 	// read last checkpoint
-	auto archive = &db->archive;
+	auto archive = &self->archive;
 	auto current = archive->checkpoint;
 	auto file    = &current->file;
 
@@ -72,7 +30,14 @@ storage_open_db(Db* db)
 	uint64_t offset = 0;
 	while (offset < file->size)
 	{
-		auto page = page_mgr_pop(&db->page_mgr);
+		// TODO: read page header
+		Uuid* id = NULL;
+
+		// find pages by id
+		auto pages = track_find(track, id, true);
+
+		// use page_mgr to allocate page
+		auto page = page_mgr_pop(pages->mgr);
 		offset = page_load(page, file, offset);
 
 		// page is a reference to other page
@@ -84,74 +49,66 @@ storage_open_db(Db* db)
 			page_load(page, &ref->file, page->file_offset);
 		}
 
-		auto rel   = catalog_find_by(&db->catalog, REL_TABLE, &page->id_rel, true);
-		auto table = table_of(rel);
-		auto part  = table->part;
-
-		switch (page->type) {
-		case PAGE_HEAP_META:
-		case PAGE_HEAP:
-		{
-			pages_import(&part->heap->pages, page);
-			break;
-		}
-		case PAGE_FLAT_META:
-		case PAGE_FLAT:
-		{
-			auto column = columns_find_by(&table->config->columns, page->id_column);
-			auto flat = flats_at(&part->flats, column);
-			pages_import(&flat->pages, page);
-			break;
-		}
-		default:
-			break;
-		}
+		// add page
+		pages_import(pages, page);
 	}
 
 	// complete
-	list_foreach(&db->catalog.rels.list)
+	list_foreach(&self->catalog.rels.list)
 	{
-		auto rel = list_at(Rel, link);
-		if (rel->type != REL_TABLE)
-			continue;
+		auto db = db_of(list_at(Rel, link));
 
-		// finilize import
-		auto table = table_of(rel);
-		auto part  = table->part;
-		pages_import_done(&part->heap->pages);
-		list_foreach(&table->config->columns.list)
+		list_foreach(&db->catalog.rels.list)
 		{
-			auto column = list_at(Column, link);
-			if (! column->size_flat)
+			auto rel = list_at(Rel, link);
+			if (rel->type != REL_TABLE)
 				continue;
-			auto flat = flats_at(&part->flats, column);
-			pages_import_done(&flat->pages);
-		}
 
-		// build indexes
-		part_open(part);
+			// finilize import
+			auto table = table_of(rel);
+			auto part  = table->part;
+			pages_import_done(&part->heap->pages);
+			list_foreach(&table->config->columns.list)
+			{
+				auto column = list_at(Column, link);
+				if (! column->size_flat)
+					continue;
+				auto flat = flats_at(&part->flats, column);
+				pages_import_done(&flat->pages);
+			}
+
+			// build indexes
+			part_open(part);
+		}
 	}
 
-	// close checkpoints
+	// close files
 	archive_close(archive);
 }
 
 void
-storage_open(Storage* self, Task* compute)
+storage_open(Storage* self)
 {
-	// open all databases from this compute
-	list_foreach(&self->catalog.rels.list)
-	{
-		auto rel = list_at(Rel, link);
-		if (rel->type != REL_DB)
-			continue;
-		auto db = db_of(rel);
-		if (db->compute != compute)
-			continue;
-		if (storage_open_schema(self, db))
-		{
-			storage_open_db(db);
-			db_dirty(db, false);
-		}
-	}
+	// read checkpoints
+	archive_open(&self->archive);
+	if (! self->archive.checkpoint)
+		return;
+
+	Track track;
+	track_init(&track);
+	defer(track_free, &track);
+
+	// read catalog and recreate databases
+	storage_schema_open(self, &track);
+
+	// read pages
+	storage_open_checkpoint(self, &track);
+
+	// todo: build indexes
+#if 0
+	self->catalog.iface->open(&self->catalog);
+#endif
+
+	info("recover: storage ({d} databases)",
+	     rels_count(&self->catalog.rels, REL_DB));
 }

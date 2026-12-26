@@ -16,7 +16,6 @@ typedef struct Catalog   Catalog;
 typedef struct Table     Table;
 typedef struct Udf       Udf;
 typedef struct Db        Db;
-typedef struct Tag       Tag;
 
 struct CatalogIf
 {
@@ -31,7 +30,6 @@ struct CatalogIf
 struct Catalog
 {
 	Rels       rels;
-	Db*        gc;
 	Rel*       parent;
 	CatalogIf* iface;
 	void*      iface_arg;
@@ -45,7 +43,6 @@ catalog_init(Catalog*   self,
 {
 	self->iface     = iface;
 	self->iface_arg = iface_arg;
-	self->gc        = NULL;
 	self->parent    = parent;
 	rels_init(&self->rels);
 }

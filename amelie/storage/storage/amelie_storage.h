@@ -15,10 +15,10 @@
 #include "storage/service.h"
 
 // storage
-#include "storage/eval.h"
 #include "storage/storage.h"
-#include "storage/storage_checkpoint.h"
 #include "storage/storage_open.h"
+#include "storage/storage_checkpoint.h"
+#include "storage/storage_schema.h"
 
 // recover
 #include "storage/recover.h"

@@ -21,31 +21,20 @@
 void
 storage_init(Storage*   self,
              CatalogIf* iface,
-             EvalIf*    iface_eval,
              void*      iface_arg)
 {
-	self->iface       = iface_eval;
-	self->iface_arg   = iface_arg;
-	self->catalog_lsn = 0;
 	catalog_init(&self->catalog, iface, iface_arg, NULL);
 	wal_init(&self->wal);
 	service_init(&self->service, self);
+	archive_init(&self->archive);
 	columns_init(&self->publish);
 }
 
 void
 storage_free(Storage* self)
 {
-	// free delayed db list
-	auto gc = self->catalog.gc;
-	while (gc)
-	{
-		auto next = gc->next;
-		db_cleanup(gc);
-		gc = next;
-	}
-
 	catalog_free(&self->catalog);
+	archive_free(&self->archive);
 	columns_free(&self->publish);
 	wal_free(&self->wal);
 }
@@ -70,114 +59,6 @@ storage_bootstrap(Storage* self)
 	// commit
 	tr_commit(&tr);
 	return catalog_find_db(&self->catalog, &name, true);
-}
-
-static inline int
-storage_recover_id_of(const char* name, uint64_t* lsn,  bool* incomplete)
-{
-	// <lsn>[.incomplete]
-	*lsn = 0;
-	while (*name && *name != '.')
-	{
-		if (unlikely(! isdigit(*name)))
-			return -1;
-		if (unlikely(uint64_mul_add_overflow(lsn, *lsn, 10, *name - '0')))
-			return -1;
-		name++;
-	}
-	if (! *name)
-	{
-		*incomplete = false;
-		return 0;
-	}
-	*incomplete = !strcmp(name, ".incomplete");
-	if (*incomplete)
-		return 0;
-	return -1;
-}
-
-static void
-storage_recover_catalog(Storage* self)
-{
-	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/storage", state_directory());
-
-	// find latest catalog file
-	uint64_t lsn_catalog = 0;
-
-	auto dir = opendir(path);
-	if (unlikely(dir == NULL))
-		error("storage: directory '{s}' open error", path);
-	defer(fs_closedir_defer, dir);
-	for (;;)
-	{
-		auto entry = readdir(dir);
-		if (entry == NULL)
-			break;
-		if (entry->d_name[0] == '.')
-			continue;
-
-		// read file name
-		bool incomplete = false;
-		uint64_t lsn;
-		if (storage_recover_id_of(entry->d_name, &lsn, &incomplete) == -1)
-			continue;
-
-		// remove incomplete file
-		if (incomplete)
-		{
-			info("storage: removing incomplete catalog file: '{s}/{s}'",
-			     path, entry->d_name);
-			fs_unlink_if_exists("{s}/{u64}.incomplete", path, lsn);
-			continue;
-		}
-
-		// track last version
-		if (lsn_catalog < lsn)
-			lsn_catalog = lsn;
-	}
-
-	if (! lsn_catalog)
-		error("storage: catalog file is missing");
-
-	// read file
-	Separator sep;
-	separator_init(&sep);
-	defer(separator_free, &sep);
-	file_import_stream(&sep.buf, "{s}/storage/{u64}", state_directory(),
-	                   lsn_catalog);
-
-	// prepare eval
-	Eval eval;
-	eval_init(&eval, self->iface, self->iface_arg);
-	eval_create(&eval);
-	defer(eval_free, &eval);
-
-	// parse and execute statements
-	Str db;
-	str_init(&db);
-	str_set_cstr(&db, "amelie");
-	Str command;
-	while (separator_read(&sep, &command))
-	{
-		eval_execute(&eval, &db, &command);
-		separator_advance(&sep);
-	}
-
-	// set lsn
-	self->catalog_lsn = lsn_catalog;
-}
-
-static void
-storage_recover(Storage* self)
-{
-	// read catalog and recreate databases
-	storage_recover_catalog(self);
-
-	self->catalog.iface->open(&self->catalog);
-
-	info("recover: storage ({d} databases)",
-	     rels_count(&self->catalog.rels, REL_DB));
 }
 
 void
@@ -206,13 +87,11 @@ storage_start(Storage* self, bool bootstrap)
 
 	if (bootstrap)
 	{
-		// create initial checkpoint
-		storage_checkpoint_catalog(self);
-		return;
+		// todo: create initial checkpoint?
 	}
 
 	// read and restore databases
-	storage_recover(self);
+	storage_open(self);
 }
 
 void

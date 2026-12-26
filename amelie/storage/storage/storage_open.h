@@ -11,4 +11,4 @@
 // AGPL-3.0 Licensed.
 //
 
-void storage_open(Storage*, Task*);
+void storage_open(Storage*);

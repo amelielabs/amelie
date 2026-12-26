@@ -16,15 +16,13 @@ typedef struct Storage Storage;
 struct Storage
 {
 	Catalog  catalog;
-	uint64_t catalog_lsn;
 	Wal      wal;
 	Service  service;
+	Archive  archive;
 	Columns  publish;
-	EvalIf*  iface;
-	void*    iface_arg;
 };
 
-void storage_init(Storage*, CatalogIf*, EvalIf*, void*);
+void storage_init(Storage*, CatalogIf*, void*);
 void storage_free(Storage*);
 void storage_start(Storage*, bool);
 void storage_stop(Storage*);
