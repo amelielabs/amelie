@@ -47,8 +47,8 @@ flat_allocate(PageMgr* page_mgr, Uuid* id, Column* column)
 	self->page_offset_vectors = self->page_offset_rows + (self->page_rows * sizeof(FlatRow));
 
 	auto pages = &self->pages;
-	pages_init(pages, page_mgr, NULL, id, column->order,
-	           PAGE_FLAT_META, PAGE_FLAT, 4096, self->page_size);
+	pages_init(pages, page_mgr, NULL, id, PAGE_FLAT_META, PAGE_FLAT,
+	           4096, self->page_size);
 	pages_add_meta(pages);
 
 	self->header = (FlatHeader*)pages->meta->data;

@@ -19,10 +19,9 @@ struct Pages
 	Page*      meta;
 	Buf        list;
 	int        count;
+	Uuid*      uuid;
 	uint32_t   id;
 	uint32_t   id_first;
-	Uuid*      id_rel;
-	uint32_t   id_column;
 	int        type;
 	int        type_meta;
 	int        size_page_meta;
@@ -31,7 +30,7 @@ struct Pages
 	PageMgr*   mgr;
 };
 
-void  pages_init(Pages*, PageMgr*, Retention*, Uuid*, uint32_t, int, int, int, int);
+void  pages_init(Pages*, PageMgr*, Retention*, Uuid*, int, int, int, int);
 void  pages_free(Pages*);
 Page* pages_add_meta(Pages*);
 Page* pages_add(Pages*);

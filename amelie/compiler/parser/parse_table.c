@@ -312,7 +312,7 @@ parse_columns(Stmt* self, TableConfig* config)
 			// [PRIMARY KEY | NOT NULL | DEFAULT | AS]
 			parse_constraints(self, config, column);
 
-			// ensure identity column only one
+			// ensure identity column is only one
 			auto cons = &column->constraints;
 			if (cons->identity)
 			{

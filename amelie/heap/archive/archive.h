@@ -18,15 +18,13 @@ struct Archive
 	Volume* checkpoint;
 	List    list;
 	int     list_count;
-	Uuid    id;
 };
 
-void archive_init(Archive*, Uuid*);
+void archive_init(Archive*);
 void archive_free(Archive*);
 void archive_open(Archive*);
 void archive_close(Archive*);
 void archive_gc(Archive*);
-void archive_drop(Uuid*);
 void archive_backup(Archive*, char*);
 void archive_add(Archive*, Volume*);
 Volume*

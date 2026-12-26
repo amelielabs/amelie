@@ -26,20 +26,16 @@ struct Volume
 {
 	VolumeType type;
 	uint64_t   id;
-	Uuid       id_archive;
 	File       file;
 	List       link;
 };
 
 static inline Volume*
-volume_allocate(VolumeType type,
-                uint64_t   id,
-                Uuid*      id_archive)
+volume_allocate(VolumeType type, uint64_t id)
 {
 	auto self = (Volume*)am_malloc(sizeof(Volume));
-	self->type       = type;
-	self->id         = id;
-	self->id_archive = *id_archive;
+	self->type = type;
+	self->id   = id;
 	file_init(&self->file);
 	list_init(&self->link);
 	return self;
@@ -101,16 +97,14 @@ volume_type_of(VolumeType type)
 static inline void
 volume_path(Volume* self, VolumeType type, char* path)
 {
-	// storage/<id_archive>/<id>[.type]
-	char uuid[UUID_SZ];
-	uuid_get(&self->id_archive, uuid, sizeof(uuid));
+	// storage/<id>[.type]
 
 	// <id>.incomplete
 	// <id>
 	// <id>.checkpoint
 	// <id>.diff
-	format(path, PATH_MAX, "{s}/storage/{s}/{u64}{s}",
-	       state_directory(), uuid,
+	format(path, PATH_MAX, "{s}/storage/{u64}{s}",
+	       state_directory(),
 	       self->id,
 	       volume_type_of(type));
 }
@@ -118,7 +112,7 @@ volume_path(Volume* self, VolumeType type, char* path)
 static inline void
 volume_open(Volume* self)
 {
-	// storage/<id_archive>/<id>[.type]
+	// storage/<id>[.type]
 	char path[PATH_MAX];
 	volume_path(self, self->type, path);
 	file_open_rdonly(&self->file, path);
@@ -127,7 +121,7 @@ volume_open(Volume* self)
 static inline void
 volume_create(Volume* self)
 {
-	// storage/<id_archive>/<id>[.type]
+	// storage/<id>[.type]
 	char path[PATH_MAX];
 	volume_path(self, self->type, path);
 	file_create(&self->file, path);

@@ -27,9 +27,6 @@ link_sql(Link* self)
 
 	// POST /db (text/plain)
 
-	// todo: check permission
-	//	check_permission_on(&request->grants, PERM_SQL);
-
 	// content type
 	auto content_type = &endpoint->content_type;
 	if (!str_empty(content_type) &&

@@ -15,21 +15,19 @@
 #include <amelie_page.h>
 
 void
-pages_init(Pages*   self, PageMgr* mgr, Retention* retention,
-           Uuid*    id_rel,
-           uint32_t id_column,
-           int      type_meta,
-           int      type,
-           int      size_page_meta,
-           int      size_page)
+pages_init(Pages* self, PageMgr* mgr, Retention* retention,
+           Uuid*  uuid,
+           int    type_meta,
+           int    type,
+           int    size_page_meta,
+           int    size_page)
 {
 	self->current        = NULL;
 	self->meta           = NULL;
 	self->count          = 0;
+	self->uuid           = uuid;
 	self->id             = 0;
 	self->id_first       = 0;
-	self->id_rel         = id_rel;
-	self->id_column      = id_column;
 	self->type_meta      = type_meta;
 	self->type           = type;
 	self->size_page_meta = size_page_meta;
@@ -59,12 +57,11 @@ pages_add_meta(Pages* self)
 	// create and set meta page
 	assert(! self->meta);
 	auto page = page_mgr_create(self->mgr, self->size_page_meta);
-	page->type      = self->type_meta;
-	page->id        = UINT32_MAX;
-	page->id_rel    = *self->id_rel;
-	page->id_column = self->id_column;
-	page->position  = 0;
-	self->meta      = page;
+	page->type     = self->type_meta;
+	page->uuid     = *self->uuid;
+	page->id       = UINT32_MAX;
+	page->position = 0;
+	self->meta     = page;
 	return page;
 }
 
@@ -73,10 +70,9 @@ pages_add(Pages* self)
 {
 	// create new page
 	auto page = page_mgr_create(self->mgr, self->size_page);
-	page->type      = self->type;
-	page->id        = self->id++;
-	page->id_rel    = *self->id_rel;
-	page->id_column = self->id_column;
+	page->type    = self->type;
+	page->uuid    = *self->uuid;
+	page->id      = self->id++;
 	self->current = page;
 
 	buf_write(&self->list, &page, sizeof(Page*));

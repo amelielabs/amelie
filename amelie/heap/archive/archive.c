@@ -16,10 +16,9 @@
 #include <amelie_archive.h>
 
 void
-archive_init(Archive* self, Uuid* id)
+archive_init(Archive* self)
 {
 	self->checkpoint = NULL;
-	self->id         = *id;
 	self->list_count = 0;
 	list_init(&self->list);
 }
@@ -38,20 +37,13 @@ void
 archive_open(Archive* self)
 {
 	// create directory
-	char uuid[UUID_SZ];
 	char path[PATH_MAX];
-	uuid_get(&self->id, uuid, sizeof(uuid));
-	format(path, sizeof(path), "{s}/storage/{s}",
-	       state_directory(), uuid);
-
-	// ensure directory exists
-	if (! fs_exists("{s}", path))
-		return;
+	format(path, sizeof(path), "{s}/storage", state_directory());
 
 	// read directory
 	auto dir = opendir(path);
 	if (unlikely(dir == NULL))
-		error("db: directory '{s}' open error", path);
+		error("storage: directory '{s}' open error", path);
 	defer(fs_closedir_defer, dir);
 	for (;;)
 	{
@@ -73,15 +65,16 @@ archive_open(Archive* self)
 		// remove incomplete checkpoint
 		if (type == VOLUME_SCHEMA_INCOMPLETE)
 		{
-			info("db: removing incomplete checkpoint: '{s}/{s}'",
+			info("storage: removing incomplete checkpoint: '{s}/{s}'",
 			     path, entry->d_name);
+			fs_unlink_if_exists("{s}/{u64}.checkpoint", path, id);
+			fs_unlink_if_exists("{s}/{u64}.diff", path, id);
 			fs_unlink_if_exists("{s}/{u64}.incomplete", path, id);
-			fs_unlink_if_exists("{s}/{u64}", path, id);
 			continue;
 		}
 
 		// add checkpoint
-		auto volume = volume_allocate(type, id, &self->id);
+		auto volume = volume_allocate(type, id);
 		archive_add(self, volume);
 
 		// open file
@@ -145,18 +138,10 @@ archive_backup(Archive* self, char* path_backup)
 	if (! self->checkpoint)
 		return;
 
-	// create backup directory
-	char uuid[UUID_SZ];
-	uuid_get(&self->id, uuid, sizeof(uuid));
-
-	char path_to[PATH_MAX];
-	format(path_to, sizeof(path_to), "{s}/storage/{s}", path_backup, uuid);
-	fs_mkdir(0755, "{s}", path_to);
-
 	// create hardlinks to the files
+	char path_to[PATH_MAX];
 	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/storage/{s}",
-	       state_directory(), uuid);
+	format(path, sizeof(path), "{s}/storage", state_directory());
 
 	auto dir = opendir(path);
 	if (unlikely(dir == NULL))
@@ -172,11 +157,11 @@ archive_backup(Archive* self, char* path_backup)
 		if (! strcmp(entry->d_name, ".."))
 			continue;
 
-		format(path, sizeof(path), "{s}/storage/{s}/{s}",
-		       state_directory(), uuid, entry->d_name);
+		format(path, sizeof(path), "{s}/storage/{s}",
+		       state_directory(), entry->d_name);
 
-		format(path_to, sizeof(path_to), "{s}/storage/{s}/{s}",
-		       path_backup, uuid, entry->d_name);
+		format(path_to, sizeof(path_to), "{s}/storage/{s}",
+		       path_backup, entry->d_name);
 
 		auto rc = link(path, path_to);
 		if (rc == -1)
@@ -185,32 +170,7 @@ archive_backup(Archive* self, char* path_backup)
 
 	// sync
 	if (config()->storage_sync)
-		fs_syncdir("{s}/storage/{s}", path_backup, uuid);
-}
-
-void
-archive_drop(Uuid* id)
-{
-	char uuid[UUID_SZ];
-	uuid_get(id, uuid, sizeof(uuid));
-
-	char path[PATH_MAX];
-	char path_drop[PATH_MAX];
-	format(path, sizeof(path), "{s}/storage/{s}",
-	       state_directory(), uuid);
-	format(path_drop, sizeof(path_drop), "{s}.drop", path);
-
-	// ensure directory exists
-	if (! fs_exists("{s}", path))
-		return;
-
-	// rename and drop
-	fs_rename(path, "{s}", path_drop);
-	fs_rmdir("{s}", path_drop);
-
-	// sync
-	if (config()->storage_sync)
-		fs_syncdir("{s}/storage", state_directory());
+		fs_syncdir("{s}/storage", path_backup);
 }
 
 void

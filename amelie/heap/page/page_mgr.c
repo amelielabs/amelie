@@ -100,10 +100,9 @@ page_mgr_push(PageMgr* self, Page* page)
 	page->free          = true;
 	page->dirty         = false;
 	page->id            = 0;
-	page->id_column     = UINT32_MAX;
 	page->position      = 0;
 	page->position_last = 0;
-	uuid_init(&page->id_rel);
+	uuid_init(&page->uuid);
 
 	self->usage -= page->size;
 	page_free(page);

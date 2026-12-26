@@ -28,9 +28,8 @@ struct Page
 	// 64 bytes (aligned by cache line)
 	uint64_t data;
 
+	Uuid     uuid;
 	uint32_t id;
-	Uuid     id_rel;
-	uint32_t id_column;
 
 	uint8_t  type;
 	uint8_t  compression;
@@ -49,6 +48,7 @@ struct Page
 	// location
 	uint64_t file;
 	uint32_t file_offset;
+	uint32_t reserved;
 } packed;
 
 struct PageHeader

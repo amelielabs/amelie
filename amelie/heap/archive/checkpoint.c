@@ -18,53 +18,83 @@
 void
 checkpoint_init(Checkpoint* self, Archive* archive)
 {
-	self->volume   = NULL;
-	self->lsn      = 0;
-	self->schema   = NULL;
-	self->full     = false;
-	self->path     = NULL;
-	self->page_mgr = NULL;
-	self->archive  = archive;
+	self->volume        = NULL;
+	self->volume_offset = 0;
+	self->lsn           = 0;
+	self->archive = archive;
+	buf_init(&self->schema_buf);
+	file_init(&self->schema);
 }
 
 void
 checkpoint_free(Checkpoint* self)
 {
-	unused(self);
+	buf_free(&self->schema_buf);
+	file_close(&self->schema);
 }
 
-void
-checkpoint_prepare(Checkpoint* self, PageMgr* page_mgr, Buf* schema, bool full)
+bool
+checkpoint_begin(Checkpoint* self, uint64_t lsn, bool full)
 {
-	self->lsn      = state_lsn();
-	self->path     = NULL;
-	self->schema   = schema;
-	self->full     = full;
-	self->page_mgr = page_mgr;
-}
+	self->lsn = lsn;
 
-static void
-checkpoint_create_schema(Checkpoint* self)
-{
-	if (! self->schema)
-		return;
+	// checkpoint already exists
+	if (fs_exists("{s}/storage/{u64}", state_directory(), self->lsn))
+		return false;
 
-	// create /storage/<id_archive>/<lsn>.incomplete
+	// create <lsn>.incomplete
 	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/{u64}.incomplete",
-	       self->path, self->lsn);
-
+	format(path, sizeof(path), "{s}/storage/{u64}.incomplete",
+	       state_directory(), self->lsn);
 	File file;
 	file_init(&file);
 	defer(file_close, &file);
-	file_open_as(&file, path, O_CREAT|O_WRONLY, 0644);
-	if (buf_empty(self->schema))
-		return;
-	file_write_buf(&file, self->schema);
-	if (config()->storage_sync)
-		file_sync(&file);
+	file_create(&file, path);
+
+	// create /storage<id>.type
+	auto type = VOLUME_CHECKPOINT;
+	if (! full)
+		type = VOLUME_CHECKPOINT_DIFF;
+
+	// create checkpoint file
+	self->volume = volume_allocate(type, lsn);
+	volume_create(self->volume);
+	return true;
 }
 
+void
+checkpoint_end(Checkpoint* self)
+{
+	// write schema
+	if (! buf_empty(&self->schema_buf))
+		file_write_buf(&self->schema, &self->schema_buf);
+	if (config()->storage_sync)
+		file_sync(&self->schema);
+	file_close(&self->schema);
+
+	// sync volume
+	if (config()->storage_sync)
+		file_sync(&self->volume->file);
+
+	// rename schema as completed
+	char path[PATH_MAX];
+	format(path, sizeof(path), "{s}/storage/{u64}.incomplete",
+	       state_directory(), self->lsn);
+	fs_rename(path, "{s}/storage/{u64}", state_directory(), self->lsn);
+
+	// register checkpoint
+	archive_add(self->archive, self->volume);
+	self->volume = NULL;
+
+	// sync directory
+	if (config()->storage_sync)
+		fs_syncdir("{s}/storage", state_directory());
+
+	// cleanup files
+	archive_gc(self->archive);
+}
+
+#if 0
 static void
 checkpoint_set_dirty(Checkpoint* self)
 {
@@ -80,60 +110,13 @@ checkpoint_set_dirty(Checkpoint* self)
 		}
 	}
 }
+#endif
 
-static void
-checkpoint_create(Checkpoint* self)
-{
-	// create /storage/<id_archive>/<id>.type
-	auto type = VOLUME_CHECKPOINT;
-	if (! self->full)
-		type = VOLUME_CHECKPOINT_DIFF;
-
-	// create checkpoint file
-	self->volume = volume_allocate(type, self->lsn, &self->archive->id);
-	volume_create(self->volume);
-	uint64_t offset = 0;
-
-	// save pages to checkpoint or archive
-	auto arena = self->page_mgr->list;
-	for (; arena; arena = arena->next)
-	{
-		for (auto i = 0; i < arena->count; i++)
-		{
-			auto page = &arena->list[i];
-			if (page->free)
-				continue;
-
-			// page (full or incremental)
-
-			// mark page as dirty on full checkpoint
-			if (self->full)
-				page->dirty = true;
-
-			offset = page_save(page, &self->volume->file, self->lsn, offset);
-		}
-	}
-
-	// sync
-	if (config()->storage_sync)
-		file_sync(&self->volume->file);
-}
-
-static void
-checkpoint_rename(Checkpoint* self)
-{
-	// rename schema as completed
-	char path[PATH_MAX];
-	format(path, sizeof(path), "{s}/{u64}.incomplete",
-	       self->path, self->lsn);
-	fs_rename(path, "{s}/{u64}", self->path, self->lsn);
-}
-
-static void
+void
 checkpoint_abort(Checkpoint* self)
 {
-	// invalidate all pages on checkpoint error
-	checkpoint_set_dirty(self);
+	// todo: invalidate all pages on checkpoint error
+		// checkpoint_set_dirty(self);
 
 	// checkpoint
 	auto volume = self->volume;
@@ -146,58 +129,19 @@ checkpoint_abort(Checkpoint* self)
 	}
 
 	// schema
-	fs_unlink_if_exists("{s}/{u64}.incomplete", self->path, self->lsn);
+	fs_unlink_if_exists("{s}/storage/{u64}.incomplete",
+	                    state_directory(),
+	                    self->lsn);
 }
 
 void
-checkpoint(Checkpoint* self)
+checkpoint_add(Checkpoint* self, Page* page)
 {
-	// set directory
-	char uuid[UUID_SZ];
-	char path[PATH_MAX];
-	uuid_get(&self->archive->id, uuid, sizeof(uuid));
-	format(path, sizeof(path), "{s}/storage/{s}",
-	       state_directory(), uuid);
-	self->path = path;
+	// mark page as dirty on full checkpoint
+	if (self->volume->type == VOLUME_CHECKPOINT)
+		page->dirty = true;
 
-	// create /storage/<id_archive>, if not exists
-	if (! fs_exists("{s}", path))
-	{
-		fs_mkdir(0755, "{s}", path);
-		if (config()->storage_sync)
-			fs_syncdir("{s}/storage", state_directory());
-	}
-
-	// checkpoint already exists
-	if (fs_exists("{s}/{u64}", path, self->lsn))
-		return;
-
-	auto on_error = error_catch
-	(
-		// create lsn.incomplete
-		checkpoint_create_schema(self);
-
-		// create lsn.checkpoint
-		// create lsn.diff
-		checkpoint_create(self);
-
-		// rename lsn
-		checkpoint_rename(self);
-
-		// sync directory
-		if (config()->storage_sync)
-			fs_syncdir("{s}", path);
-	);
-	if (on_error)
-	{
-		checkpoint_abort(self);
-		return;
-	}
-
-	// register checkpoint
-	archive_add(self->archive, self->volume);
-	self->volume = NULL;
-
-	// cleanup files
-	archive_gc(self->archive);
+	self->volume_offset =
+		page_save(page, &self->volume->file, self->lsn,
+		          self->volume_offset);
 }
