@@ -18,6 +18,7 @@ struct Checkpoint
 	Volume*  volume;
 	uint64_t volume_offset;
 	uint64_t lsn;
+	uint64_t lsn_step;
 	File     schema;
 	Buf      schema_buf;
 	Archive* archive;

@@ -87,7 +87,9 @@ storage_start(Storage* self, bool bootstrap)
 
 	if (bootstrap)
 	{
-		// todo: create initial checkpoint?
+		// create initial checkpoint
+		storage_checkpoint(self);
+		return;
 	}
 
 	// read and restore databases

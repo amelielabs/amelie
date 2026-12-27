@@ -12,3 +12,4 @@
 //
 
 void storage_schema_open(Storage*, Track*);
+void storage_schema_write(Storage*, Db*, uint64_t, Buf*);

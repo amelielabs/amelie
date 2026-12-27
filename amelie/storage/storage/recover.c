@@ -61,7 +61,7 @@ recover_next(Recover* self, Record* record)
 	if ((record->flags & RECORD_SYSTEM) > 0)
 	{
 		// applied
-		if (likely(self->storage->catalog_lsn >= record->lsn))
+		if (likely(self->storage->archive.checkpoint->id >= record->lsn))
 			return;
 
 		// sync
@@ -80,8 +80,7 @@ recover_next(Recover* self, Record* record)
 	// local (per database)
 
 	// applied (as part of the last checkpoint)
-	if (db->archive.checkpoint &&
-	    db->archive.checkpoint->id >= record->lsn)
+	if (db->checkpoint >= record->lsn)
 		return;
 
 	// execute

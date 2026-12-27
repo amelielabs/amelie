@@ -50,8 +50,8 @@ bus_sync(Bus* self)
 }
 
 static inline void
-bus_checkpoint(Bus* self, Uuid* id, uint64_t* lsn)
+bus_checkpoint(Bus* self, Uuid* id, void* arg)
 {
-	bus_add(self, ACTION_CHECKPOINT, id, NULL, sizeof(uint64_t**), &lsn);
+	bus_add(self, ACTION_CHECKPOINT, id, NULL, sizeof(void**), &arg);
 	bus_sync(self);
 }

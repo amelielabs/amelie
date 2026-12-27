@@ -21,6 +21,7 @@ checkpoint_init(Checkpoint* self, Archive* archive)
 	self->volume        = NULL;
 	self->volume_offset = 0;
 	self->lsn           = 0;
+	self->lsn_step      = 0;
 	self->archive = archive;
 	buf_init(&self->schema_buf);
 	file_init(&self->schema);

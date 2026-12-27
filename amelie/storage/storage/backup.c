@@ -25,7 +25,6 @@ struct Backup
 	Uuid*    id;
 	Buf      config;
 	Buf      state;
-	Buf      catalog;
 	Buf      wal_files;
 	WalSlot  wal_snapshot;
 	Storage* storage;
@@ -38,7 +37,6 @@ backup_init(Backup* self, Storage* storage, Uuid* id)
 	self->storage = storage;
 	buf_init(&self->config);
 	buf_init(&self->state);
-	buf_init(&self->catalog);
 	buf_init(&self->wal_files);
 	wal_slot_init(&self->wal_snapshot);
 }
@@ -53,7 +51,6 @@ backup_free(Backup* self)
 
 	buf_free(&self->config);
 	buf_free(&self->state);
-	buf_free(&self->catalog);
 	buf_free(&self->wal_files);
 }
 
@@ -68,10 +65,6 @@ backup_prepare(Backup* self)
 
 	// get wal snapshot and the file list
 	wal_snapshot(&self->storage->wal, &self->wal_snapshot, &self->wal_files);
-
-	// read catalog (checkpoint file)
-	file_import_stream(&self->catalog, "{s}/storage/{u64}", state_directory(),
-	                   self->storage->catalog_lsn);
 }
 
 static void
@@ -146,20 +139,8 @@ backup_main(Backup* self)
 	// amelie.state
 	backup_file(path, "amelie.state", &self->state);
 
-	// storage/<lsn> (catalog)
-	char name[64];
-	format(name, sizeof(name), "storage/{u64}", self->storage->catalog_lsn);
-	backup_file(path, name, &self->catalog);
-
 	// storage/ (hardlink checkpoint files)
-	list_foreach(&self->storage->catalog.rels.list)
-	{
-		auto rel = list_at(Rel, link);
-		if (rel->type != REL_DB)
-			continue;
-		auto db = db_of(rel);
-		archive_backup(&db->archive, path);
-	}
+	archive_backup(&self->storage->archive, path);
 
 	// create wal files (hardlinks and copy)
 	wal_backup(&self->wal_files, path);
