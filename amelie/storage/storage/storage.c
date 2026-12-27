@@ -82,11 +82,11 @@ storage_start(Storage* self, bool bootstrap)
 	// to the wal_truncate option
 	wal_open(&self->wal);
 
-	// create system db
-	storage_bootstrap(self);
-
 	if (bootstrap)
 	{
+		// create system db
+		storage_bootstrap(self);
+
 		// create initial checkpoint
 		storage_checkpoint(self);
 		return;

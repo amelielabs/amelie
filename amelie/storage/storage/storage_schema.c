@@ -62,12 +62,11 @@ storage_ddl_execute(Catalog* self, Tr* tr, int type, uint8_t** pos)
 }
 
 static Rel*
-storage_ddl(Catalog* self, int type, Db* db, uint8_t** pos)
+storage_ddl(Catalog* self, int type, uint8_t** pos)
 {
 	Tr tr;
 	tr_init(&tr);
 	defer(tr_free, &tr);
-	tr_set_db(&tr, &db->rel);
 
 	Rel* rel;
 	auto on_error = error_catch (
@@ -101,13 +100,8 @@ storage_schema_read(Storage* self, Track* track, uint8_t** pos)
 	};
 	decode_obj(obj, "schema", pos);
 
-	// amelie
-	Str str;
-	str_set(&str, "amelie", 6);
-	auto amelie = catalog_find_db(&self->catalog, &str, true);
-
 	// create database
-	auto rel = storage_ddl(&self->catalog, SCHEMA_DB, amelie, &pos_db);
+	auto rel = storage_ddl(&self->catalog, SCHEMA_DB, &pos_db);
 	auto db  = db_of(rel);
 
 	// set database checkpoint
@@ -118,7 +112,7 @@ storage_schema_read(Storage* self, Track* track, uint8_t** pos)
 	unpack_array(&at);
 	while (! unpack_array_end(&at))
 	{
-		rel = storage_ddl(&db->catalog, SCHEMA_TABLE, amelie, &at);
+		rel = storage_ddl(&db->catalog, SCHEMA_TABLE, &at);
 
 		// track heap pages
 		auto table = table_of(rel);
@@ -136,7 +130,7 @@ storage_schema_read(Storage* self, Track* track, uint8_t** pos)
 	at = pos_functions;
 	unpack_array(&at);
 	while (! unpack_array_end(&at))
-		storage_ddl(&db->catalog, SCHEMA_UDF, amelie, &at);
+		storage_ddl(&db->catalog, SCHEMA_UDF, &at);
 }
 
 void
@@ -172,6 +166,7 @@ storage_schema_write(Storage* self, Db* db, uint64_t lsn, Buf* buf)
 
 	// tables
 	encode_raw(buf, "tables", 6);
+	encode_array(buf);
 	list_foreach(&db->catalog.rels.list)
 	{
 		auto rel = list_at(Rel, link);
@@ -180,9 +175,11 @@ storage_schema_write(Storage* self, Db* db, uint64_t lsn, Buf* buf)
 		auto table = table_of(rel);
 		table_config_write(table->config, buf, 0);
 	}
+	encode_array_end(buf);
 
 	// functions
 	encode_raw(buf, "functions", 9);
+	encode_array(buf);
 	list_foreach(&db->catalog.rels.list)
 	{
 		auto rel = list_at(Rel, link);
@@ -191,6 +188,7 @@ storage_schema_write(Storage* self, Db* db, uint64_t lsn, Buf* buf)
 		auto udf = udf_of(rel);
 		udf_config_write(udf->config, buf, 0);
 	}
+	encode_array_end(buf);
 
 	encode_obj_end(buf);
 }
