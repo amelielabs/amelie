@@ -59,7 +59,8 @@ struct PageHeader
 };
 
 uint64_t page_save(Page*, File*, uint64_t, uint32_t);
-uint64_t page_load(Page*, File*, uint64_t);
+uint64_t page_read_header(PageHeader*, File*, uint64_t);
+uint64_t page_read(PageHeader*, Page*, File*, uint64_t);
 
 static inline void
 page_allocate(Page* self, int size)

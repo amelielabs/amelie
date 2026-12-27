@@ -30,23 +30,30 @@ storage_open_checkpoint(Storage* self, Track* track)
 	uint64_t offset = 0;
 	while (offset < file->size)
 	{
-		// TODO: read page header
-		Uuid* id = NULL;
+		// read page header
+		PageHeader header;
+		offset = page_read_header(&header, file, offset);
 
 		// find pages by id
-		auto pages = track_find(track, id, true);
+		auto pages = track_find(track, &header.page.uuid, true);
 
-		// use page_mgr to allocate page
+		// prepare page
 		auto page = page_mgr_pop(pages->mgr);
-		offset = page_load(page, file, offset);
 
 		// page is a reference to other page
-		if (page->reference)
+		if (header.page.reference)
 		{
-			auto ref = archive_find(archive, page->file);
+			auto ref = archive_find(archive, header.page.file);
 			if (! ref)
-				error("recover: checkpoint file for {u64} is missing", page->file);
-			page_load(page, &ref->file, page->file_offset);
+				error("recover: checkpoint file for {u64} is missing",
+				      header.page.file);
+
+			auto at = header.page.file_offset;
+			at = page_read_header(&header, &ref->file, at);
+			page_read(&header, page, &ref->file, at);
+		} else
+		{
+			offset = page_read(&header, page, file, offset);
 		}
 
 		// add page
@@ -89,7 +96,7 @@ storage_open_checkpoint(Storage* self, Track* track)
 void
 storage_open(Storage* self)
 {
-	// read checkpoints
+	// read storage/ (checkpoints)
 	archive_open(&self->archive);
 	if (! self->archive.checkpoint)
 		return;
@@ -98,7 +105,7 @@ storage_open(Storage* self)
 	track_init(&track);
 	defer(track_free, &track);
 
-	// read catalog and recreate databases
+	// read catalog and recreate databases and relations
 	storage_schema_open(self, &track);
 
 	// read pages
