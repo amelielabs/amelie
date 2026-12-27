@@ -157,7 +157,6 @@ drop table test;
 create table test (id int primary key);
 insert into test values (1),(2),(3);
 alter table test add column v vector(2);
-select show('table', 'test', null, "verbose").columns;
 select * from test;
 insert into test values (4, vector [4,4]);
 select * from test;

@@ -226,10 +226,6 @@ table_column_drop(Catalog* self,
 	// save previous constraints
 	constraints_write(&column->constraints, &tr->log.data, 0);
 
-	// drop constraints
-	constraints_free(&column->constraints);
-	constraints_init(&column->constraints);
-
 	columns_sync(&table->config->columns);
 	return true;
 }

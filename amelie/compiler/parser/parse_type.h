@@ -82,6 +82,12 @@ parse_type_column(Lex* self, Local* local, Column* column)
 		// check vector limit
 		if (! local_limit(local, LIMIT_VECTOR, ast->integer))
 			lex_error(self, ast, "vector size limit");
+
+		// set id
+		Uuid id;
+		uuid_init(&id);
+		uuid_generate(&id, &local->random, local->time_ms);
+		constraints_set_id(&column->constraints, &id);
 	} else
 	if (str_is_case(&ast->string, "char", 4))
 	{

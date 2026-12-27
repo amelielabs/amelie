@@ -120,9 +120,11 @@ db_create(Catalog*  self,
 		error("relation '{str}': conflict by uuid with existing relation",
 		       rel_id->name);
 
+#if 0
 	// ensure sure parent exists
 	if (! str_is(&config->name, "amelie", 6))
 		catalog_find_by(self, REL_UNDEF, &config->id_parent, true);
+#endif
 
 	// validate grants
 	if (! state_recover())

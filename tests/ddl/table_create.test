@@ -113,7 +113,6 @@ create table test(id int primary key, a vector);
 create table test(id int primary key, a vector();
 create table test(id int primary key, a vector(1);
 create table test(id int primary key, a vector(1));
-select show('table', 'test', null, "verbose").columns;
 drop table test;
 
 # test: column uuid

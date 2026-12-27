@@ -20,6 +20,7 @@ struct Constraints
 	int64_t identity_modulo;
 	int64_t decimal;
 	int64_t decimal_scale;
+	Uuid    id;
 	Buf     value;
 };
 
@@ -31,6 +32,7 @@ constraints_init(Constraints* self)
 	self->identity_modulo = INT64_MAX;
 	self->decimal         = 0;
 	self->decimal_scale   = 0;
+	uuid_init(&self->id);
 	buf_init(&self->value);
 }
 
@@ -66,6 +68,12 @@ constraints_set_decimal(Constraints* self, int precision, int scale)
 }
 
 static inline void
+constraints_set_id(Constraints* self, Uuid* id)
+{
+	self->id = *id;
+}
+
+static inline void
 constraints_set_default(Constraints* self, Buf* value)
 {
 	buf_reset(&self->value);
@@ -86,6 +94,7 @@ constraints_copy(Constraints* self, Constraints* copy)
 	constraints_set_identity(copy, self->identity);
 	constraints_set_identity_modulo(copy, self->identity_modulo);
 	constraints_set_decimal(copy, self->decimal, self->decimal_scale);
+	constraints_set_id(copy, &self->id);
 	constraints_set_default(copy, &self->value);
 }
 
@@ -115,6 +124,12 @@ constraints_read(Constraints* self, uint8_t** pos)
 		{
 			unpack_int(pos, &self->decimal);
 			unpack_int(pos, &self->decimal_scale);
+		} else
+		if (str_is_case(&name, "id", 2))
+		{
+			Str uuid;
+			unpack_str(pos, &uuid);
+			uuid_set(&self->id, &uuid);
 		} else
 		if (str_is_case(&name, "default", 7))
 		{
@@ -170,6 +185,15 @@ constraints_write(Constraints* self, Buf* buf, int flags)
 		encode_raw(buf, "decimal", 7);
 		encode_int(buf, self->decimal);
 		encode_int(buf, self->decimal_scale);
+		encode_array_end(buf);
+	}
+
+	// id
+	if (! uuid_empty(&self->id))
+	{
+		encode_array(buf);
+		encode_raw(buf, "id", 2);
+		encode_uuid(buf, &self->id);
 		encode_array_end(buf);
 	}
 

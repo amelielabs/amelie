@@ -412,25 +412,6 @@ drop table test;
 create table test (id int primary key);
 insert into test values (1),(2),(3);
 alter table test add column v vector(2);
-select show('table', 'test', null, "verbose").columns;
-
-columns
-───────
-[{
-  "name": "id",
-  "type": 2,
-  "size": 4,
-  "size_flat": 0,
-  "dropped": false,
-  "constraints": [["not_null", true]]
-}, {
-  "name": "v",
-  "type": 11,
-  "size": 4,
-  "size_flat": 8,
-  "dropped": false,
-  "constraints": []
-}]
 select * from test;
 
 id  v

@@ -128,7 +128,7 @@ part_truncate(Part* self)
 		auto column = list_at(Column, link);
 		if (column->type != TYPE_VECTOR)
 			continue;
-		auto flat = flat_allocate(arg->page_mgr, arg->rel_id, column);
+		auto flat = flat_allocate(arg->page_mgr, &column->constraints.id, column);
 		flats_add(flats, flat);
 	}
 
@@ -158,7 +158,7 @@ part_column_create(Part* self, Column* column)
 
 	// create flat store
 	auto arg  = self->arg;
-	auto flat = flat_allocate(arg->page_mgr, arg->rel_id, column);
+	auto flat = flat_allocate(arg->page_mgr, &column->constraints.id, column);
 	flats_add(&self->flats, flat);
 }
 

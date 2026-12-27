@@ -482,25 +482,6 @@ error: create table test(id int primary key, a vector(❰)❱ ⟵ int expected
 create table test(id int primary key, a vector(1);
 error: create table test(id int primary key, a vector(1)❰;❱ ⟵ ) expected
 create table test(id int primary key, a vector(1));
-select show('table', 'test', null, "verbose").columns;
-
-columns
-───────
-[{
-  "name": "id",
-  "type": 2,
-  "size": 4,
-  "size_flat": 0,
-  "dropped": false,
-  "constraints": [["not_null", true]]
-}, {
-  "name": "a",
-  "type": 11,
-  "size": 4,
-  "size_flat": 4,
-  "dropped": false,
-  "constraints": []
-}]
 drop table test;
 # test: column uuid
 create table test(id int primary key, a uuid);

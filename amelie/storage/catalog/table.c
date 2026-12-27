@@ -93,7 +93,7 @@ table_open(Table* self)
 		auto column = list_at(Column, link);
 		if (! column->size_flat)
 			continue;
-		auto flat = flat_allocate(arg->page_mgr, arg->rel_id, column);
+		auto flat = flat_allocate(arg->page_mgr, &column->constraints.id, column);
 		flats_add(&part->flats, flat);
 	}
 }

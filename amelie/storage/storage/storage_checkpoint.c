@@ -87,15 +87,13 @@ storage_checkpoint(Storage* self)
 void
 storage_checkpoint_db(Storage* self, Db* db, Checkpoint* cp)
 {
-	assert(! db->commit);
-	if (! db->dirty)
-		return;
-
 	// take exclusive db lock to serialize client access
 	Lock l;
 	lock_init(&l);
 	lock(&l, &db->ddl, LOCK_EXCLUSIVE);
 	defer(unlock, &l);
+
+	assert(! db->commit);
 
 	// write schema
 	auto lsn = state_lsn();
