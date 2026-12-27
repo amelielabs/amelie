@@ -101,7 +101,7 @@ storage_checkpoint_db(Storage* self, Db* db, Checkpoint* cp)
 	auto lsn = state_lsn();
 	storage_schema_write(self, db, lsn, &cp->schema_buf);
 
-	// save pages to checkpoint or archive
+	// write pages
 	auto arena = db->page_mgr.list;
 	for (; arena; arena = arena->next)
 	{

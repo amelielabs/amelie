@@ -125,7 +125,7 @@ storage_schema_read(Storage* self, Track* track, uint8_t** pos)
 		auto part  = table->part;
 		track_add(track, &part->heap->pages);
 
-		// track each flat pages pages
+		// track each flat pages
 		auto pos = (Flat**)part->flats.list.start;
 		auto end = (Flat**)part->flats.list.position;
 		for (; pos < end; pos++)
@@ -152,4 +152,45 @@ storage_schema_open(Storage* self, Track* track)
 	unpack_array(&pos);
 	while (! unpack_array_end(&pos))
 		storage_schema_read(self, track, &pos);
+}
+
+void
+storage_schema_write(Storage* self, Db* db, uint64_t lsn, Buf* buf)
+{
+	unused(self);
+
+	// {lsn, db, tables, functions}
+	encode_obj(buf);
+
+	// lsn
+	encode_raw(buf, "lsn", 3);
+	encode_int(buf, lsn);
+
+	// db
+	encode_raw(buf, "db", 2);
+	db_config_write(db->config, buf, 0);
+
+	// tables
+	encode_raw(buf, "tables", 6);
+	list_foreach(&db->catalog.rels.list)
+	{
+		auto rel = list_at(Rel, link);
+		if (rel->type != REL_TABLE)
+			continue;
+		auto table = table_of(rel);
+		table_config_write(table->config, buf, 0);
+	}
+
+	// functions
+	encode_raw(buf, "functions", 9);
+	list_foreach(&db->catalog.rels.list)
+	{
+		auto rel = list_at(Rel, link);
+		if (rel->type != REL_UDF)
+			continue;
+		auto udf = udf_of(rel);
+		udf_config_write(udf->config, buf, 0);
+	}
+
+	encode_obj_end(buf);
 }

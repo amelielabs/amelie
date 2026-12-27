@@ -56,8 +56,10 @@ compute_rpc(Rpc* rpc, void* arg)
 	switch (rpc->msg.id) {
 	case MSG_OPEN:
 	{
+#if 0
 		// open databases
 		storage_open(share()->storage, &self->task);
+#endif
 		break;
 	}
 	case MSG_STOP:

@@ -130,8 +130,8 @@ apply_execute(Apply* self, Action* action)
 	{
 		if (db->compute != am_task)
 			return;
-		auto lsn = *(uint64_t**)action->data;
-		*lsn = storage_checkpoint_db(storage, db);
+		auto cp = *(Checkpoint**)action->data;
+		storage_checkpoint_db(storage, db, cp);
 		return;
 	}
 	auto record = (Record*)action->data;

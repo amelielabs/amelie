@@ -153,33 +153,6 @@ system_on_server_connect(Server* server, Client* client)
 }
 
 static void
-eval_if_create(Eval* self)
-{
-	self->state = system_eval_allocate();
-	system_eval_create(self->state);
-}
-
-static void
-eval_if_free(Eval* self)
-{
-	system_eval_free(self->state);
-	self->state = NULL;
-}
-
-static void
-eval_if_execute(Eval* self, Str* db, Str* command)
-{
-	system_eval(self->state, db, command);
-}
-
-static EvalIf eval_if =
-{
-	.create  = eval_if_create,
-	.free    = eval_if_free,
-	.execute = eval_if_execute
-};
-
-static void
 system_ctl_state_write(void* arg)
 {
 	system_state_write(arg);
@@ -226,7 +199,7 @@ system_create(void)
 	functions_init(&self->functions);
 
 	// storage
-	storage_init(&self->storage, &catalog_if, &eval_if, self);
+	storage_init(&self->storage, &catalog_if, self);
 
 	// replication
 	repl_init(&self->repl, &self->storage);
