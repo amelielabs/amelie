@@ -42,7 +42,7 @@ dst_init(Dst* self)
 	{
 		{ "dir",        OPT_STRING, OPT_C,       &self->opt_dir,        "_output", 0          },
 		{ "seed",       OPT_U64,    OPT_C,       &self->opt_seed,       NULL,      0          },
-		{ "databases",  OPT_U32,    OPT_C|OPT_Z, &self->opt_dbs,        NULL,      3          },
+		{ "databases",  OPT_U32,    OPT_C|OPT_Z, &self->opt_dbs,        NULL,      1000       },
 		{ "steps",      OPT_U32,    OPT_C|OPT_Z, &self->opt_steps,      NULL,      10000      },
 		{ "keys",       OPT_U32,    OPT_C|OPT_Z, &self->opt_keys,       NULL,      1000       },
 		{ "payload",    OPT_U32,    OPT_C|OPT_Z, &self->opt_payload,    NULL,      512        },
@@ -103,7 +103,7 @@ dst_configure(Dst* self)
 	memset(payload->start, 'x', payload_size);
 
 	// create databases
-	for (auto i = 0; i < 1000; i++)
+	for (auto i = 0; i < (int)self->opt_dbs; i++)
 	{
 		auto db = dst_db_allocate(self, self->dbs_seq++);
 		list_append(&self->dbs, &db->link);
@@ -357,7 +357,8 @@ dst_run(Dst* self)
 	// hello
 	info("amelie dst (deterministic simulation)");
 	info("");
-	info("seed: {u64}", seed);
+	info("seed:      {u64}", seed);
+	info("databases: {d}", (int)self->opt_dbs);
 	info("");
 
 	// create dbs and relations
