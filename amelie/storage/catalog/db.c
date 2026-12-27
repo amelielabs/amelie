@@ -71,7 +71,6 @@ db_allocate(Catalog* databases, DbConfig* config)
 	self->inv_seq     = 0;
 	self->commit      = 0;
 	self->system      = str_is(&config->name, "amelie", 6);
-	self->dirty       = true;
 	self->compute     = NULL;
 	self->databases   = databases;
 	resource_init(&self->ddl);

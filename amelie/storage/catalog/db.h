@@ -26,7 +26,6 @@ struct Db
 
 	int       commit;
 	bool      system;
-	bool      dirty;
 	Resource  ddl;
 
 	Task*     compute;
@@ -45,12 +44,6 @@ always_inline static inline Db*
 db_of(Rel* self)
 {
 	return (Db*)self;
-}
-
-static inline void
-db_dirty(Db* self, bool value)
-{
-	self->dirty = value;
 }
 
 static inline void

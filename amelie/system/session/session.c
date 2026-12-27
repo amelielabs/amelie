@@ -180,10 +180,6 @@ session_run(Session* self)
 			commit(share()->commit, gtr);
 	}
 
-	// include db in the next checkpoint
-	if (! access->ro)
-		db_dirty(req->db, true);
-
 	tr_commit(&gtr->tr);
 
 	// explain profile
@@ -285,10 +281,6 @@ session_run_utility(Session* self)
 		};
 		storage_write(share()->storage, &iov, 1);
 	}
-
-	// include db in the next checkpoint
-	if (req->db && !access->ro)
-		db_dirty(req->db, true);
 
 	tr_commit(&gtr->tr);
 

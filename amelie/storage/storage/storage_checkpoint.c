@@ -113,7 +113,6 @@ storage_checkpoint_db(Storage* self, Db* db, Checkpoint* cp)
 	}
 
 	// done
-	db_dirty(db, false);
 	db->checkpoint = lsn;
 
 	// pass db lsn to checkpoint
