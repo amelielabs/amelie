@@ -286,28 +286,40 @@ data
   "data": [1, 2, 3],
   "nested": {
     "list": [1, 2, 3, 1, 2, 3]
-  },
-  "nested": [1, 2, 3, 1, 2, 3]
+  }
 }
 {
   "id": 50,
   "data": [1, 2, 3],
   "nested": {
     "list": [1, 2, 3, 1, 2, 3]
-  },
-  "nested": [1, 2, 3, 1, 2, 3]
+  }
 }
 {
   "id": 51,
   "data": [1, 2, 3],
   "nested": {
     "list": [1, 2, 3, 1, 2, 3]
-  },
-  "nested": [1, 2, 3, 1, 2, 3]
+  }
 }
 # test: update json path default (unsupported)
 update test set data.nested.list = default;
 error: update test set data.nested.list = ❰default❱ ⟵ DEFAULT cannot be used this way
+drop table test;
+# test: update json path #2
+create table test (id int primary key, doc json);
+insert into test values (1, {"a": {}, "c": 1});
+update test set doc.a.b = 7 where id = 1;
+select doc from test;
+
+doc
+───
+{
+  "a": {
+    "b": 7
+  },
+  "c": 1
+}
 drop table test;
 # test: update key
 create table test(id int primary key);

@@ -171,6 +171,7 @@ update_set_next(Update* self)
 
 		// value
 		value_encode(self->value, self->tz, buf);
+		self->found = true;
 	}
 	encode_obj_end(buf);
 }

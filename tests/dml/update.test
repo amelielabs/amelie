@@ -122,6 +122,13 @@ select data from test;
 update test set data.nested.list = default;
 drop table test;
 
+# test: update json path #2
+create table test (id int primary key, doc json);
+insert into test values (1, {"a": {}, "c": 1});
+update test set doc.a.b = 7 where id = 1;
+select doc from test;
+drop table test;
+
 # test: update key
 create table test(id int primary key);
 insert into test values (0);
