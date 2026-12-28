@@ -188,6 +188,8 @@ select "приHeветllo миWрorld"::upper;
 upper
 ─────
 приHEветLLO миWрORLD
+select upper(decode('gA==', 'base64'));
+error: upper(❰string❱ ⟵ invalid string
 # test: substr()
 select substr(null, 0);
 

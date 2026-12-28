@@ -131,6 +131,9 @@ fn_lower(Call* self)
 	while (pos < end)
 	{
 		auto pos_size = utf8_sizeof(*pos);
+		if (unlikely(pos_size == -1))
+			call_error_at(self, 0, "invlid string");
+
 		if (pos_size == 1)
 		{
 			uint8_t chr = tolower(*pos);
@@ -166,6 +169,9 @@ fn_upper(Call* self)
 	while (pos < end)
 	{
 		auto pos_size = utf8_sizeof(*pos);
+		if (unlikely(pos_size == -1))
+			call_error_at(self, 0, "invalid string");
+
 		if (pos_size == 1)
 		{
 			uint8_t chr = toupper(*pos);
@@ -323,6 +329,9 @@ fn_replace(Call* self)
 		}
 
 		auto pos_size = utf8_sizeof(*pos);
+		if (unlikely(pos_size == -1))
+			call_error_at(self, 0, "invalid string");
+
 		buf_write(buf, pos, pos_size);
 		pos += pos_size;
 	}
@@ -333,13 +342,16 @@ fn_replace(Call* self)
 }
 
 static inline void
-str_ltrim(Str* self, char* filter, char* filter_end)
+str_ltrim(Call* call, Str* self, char* filter, char* filter_end)
 {
 	auto pos = self->pos;
 	auto end = self->end;
 	while (pos < end)
 	{
 		auto pos_size = utf8_sizeof(*pos);
+		if (unlikely(pos_size == -1))
+			call_error_at(call, 0, "invalid string");
+
 		auto match = false;
 		for (auto at = filter; at < filter_end; )
 		{
@@ -359,7 +371,7 @@ str_ltrim(Str* self, char* filter, char* filter_end)
 }
 
 static inline void
-str_rtrim(Str* self, char* filter, char* filter_end)
+str_rtrim(Call* call, Str* self, char* filter, char* filter_end)
 {
 	if (str_size(self) == 0)
 		return;
@@ -373,6 +385,9 @@ str_rtrim(Str* self, char* filter, char* filter_end)
 		for (auto at = filter; at < filter_end; )
 		{
 			auto at_size = utf8_sizeof(*at);
+			if (unlikely(at_size == -1))
+				call_error_at(call, 0, "invalid string");
+
 			if (pos_size == at_size && !memcmp(pos, at, at_size))
 			{
 				match = true;
@@ -416,9 +431,9 @@ trim(Call* self, bool left, bool right)
 	Str string;
 	str_set_str(&string, src);
 	if (left)
-		str_ltrim(&string, filter, filter_end);
+		str_ltrim(self, &string, filter, filter_end);
 	if (right)
-		str_rtrim(&string, filter, filter_end);
+		str_rtrim(self, &string, filter, filter_end);
 
 	auto buf = buf_create();
 	buf_write_str(buf, &string);

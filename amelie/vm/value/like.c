@@ -59,10 +59,16 @@ value_like(Value* result, Value* str, Value* pattern)
 				return;
 
 			auto pos_size = utf8_sizeof(*pos);
+			if (unlikely(pos_size == -1))
+				goto error;
+
 			bool match = false;
 			while (pos_str < end_str)
 			{
 				auto pos_str_size = utf8_sizeof(*pos_str);
+				if (unlikely(pos_str_size == -1))
+					goto error;
+
 				match = pos_str_size == pos_size && !memcmp(pos, pos_str, pos_size);
 				pos_str += pos_str_size;
 				if (match)
@@ -83,6 +89,9 @@ value_like(Value* result, Value* str, Value* pattern)
 			return;
 
 		auto pos_str_size = utf8_sizeof(*pos_str);
+		if (unlikely(pos_str_size == -1))
+			goto error;
+
 		auto pos_size = utf8_sizeof(*pos);
 		if (! (pos_str_size == pos_size && !memcmp(pos, pos_str, pos_size)))
 			return;
@@ -95,4 +104,8 @@ value_like(Value* result, Value* str, Value* pattern)
 
 match:
 	value_set_bool(result, true);
+	return;
+
+error:
+	error("LIKE: invalid string");
 }

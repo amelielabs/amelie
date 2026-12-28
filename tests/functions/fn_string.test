@@ -56,6 +56,8 @@ select null::upper;
 select ""::upper;
 select "Hello World"::upper;
 select "приHeветllo миWрorld"::upper;
+# invalid utf8
+select upper(decode('gA==', 'base64'));
 
 # test: substr()
 select substr(null, 0);
