@@ -18546,5 +18546,41 @@ count
 ─────
 0
 drop table test;
+# test: tree split
+create table test(id int primary key using tree, n int default 0);
+begin
+	declare i int := 0;
+	while i <= 1024 do
+		insert into test (id) values (i);
+		i := i + 2;
+	end;
+end;
+select count(*) from test;
+
+count
+─────
+513
+select count(*) from test where id >= 511;
+
+count
+─────
+257
+select count(*) from test where id+0 >= 511;
+
+count
+─────
+257
+select count(*) from test where id >= 512;
+
+count
+─────
+257
+update test set n = 1 where id >= 511;
+select sum(n) from test;
+
+sum
+───
+257
+drop table test;
 disconnect S0;
 close E0;

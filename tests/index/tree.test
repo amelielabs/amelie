@@ -3116,5 +3116,27 @@ select count(*) from test;
 select count(*) from test index i;
 drop table test;
 
+# test: tree split
+create table test(id int primary key using tree, n int default 0);
+begin
+	declare i int := 0;
+	while i <= 1024 do
+		insert into test (id) values (i);
+		i := i + 2;
+	end;
+end;
+# 513
+select count(*) from test;
+# 257
+select count(*) from test where id >= 511;
+# 257
+select count(*) from test where id+0 >= 511;
+# 257
+select count(*) from test where id >= 512;
+# 257
+update test set n = 1 where id >= 511;
+select sum(n) from test;
+drop table test;
+
 disconnect S0;
 close E0;

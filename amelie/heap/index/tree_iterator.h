@@ -38,9 +38,15 @@ tree_iterator_open(TreeIterator* self, Row* key)
 	self->page_pos = pos.page_pos;
 	if (self->page_pos >= self->page->keys_count)
 	{
+		auto prev = self->page;
 		self->page     = NULL;
 		self->page_pos = 0;
-		return false;
+
+		// next page
+		auto next = rbtree_next(&self->tree->tree, &prev->node);
+		if (unlikely(next == NULL))
+			return false;
+		self->page = container_of(next, TreePage, node);
 	}
 	self->current = self->page->rows[self->page_pos];
 	return match;
