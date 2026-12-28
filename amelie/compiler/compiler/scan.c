@@ -170,8 +170,11 @@ scan_index(Scan* self, Target* target)
 	code_at(cp->code, _open)->c = _eof;
 
 	// set scan stop jntr to eof
-	for (auto order = 0; order < path->match_stop; order++)
-		code_at(cp->code, scan_stop_jntr[order])->a = _eof;
+	if (index->type == INDEX_TREE)
+	{
+		for (auto order = 0; order < path->match_stop; order++)
+			code_at(cp->code, scan_stop_jntr[order])->a = _eof;
+	}
 
 	// resolve outer target break/continue
 	if (! target->prev)

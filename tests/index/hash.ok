@@ -18546,5 +18546,32 @@ count
 ─────
 0
 drop table test;
+# test: hash delete/between
+create table test (id int primary key using hash, n int);
+insert into test values (1,10), (2,20), (3,30), (4,40);
+select id from test where id >= 2 order by id;
+
+id
+──
+2
+3
+4
+update test set n = n + 5 where id >= 2;
+select * from test order by id;
+
+id  n
+────────
+1   10
+2   25
+3   35
+4   45
+delete from test where id between 2 and 3;
+select * from test order by id;
+
+id  n
+────────
+1   10
+4   45
+drop table test;
 disconnect S0;
 close E0;
