@@ -116,6 +116,13 @@ limits
   "send": 3145728,
   "loop": 8
 }
+# test: vector (max)
+create table test (id int primary key, v vector(1073741824));
+error: create table test (id int primary key, v vector(❰1073741824❱ ⟵ vector max size limit
+create table test (id int primary key, v vector(8193));
+error: create table test (id int primary key, v vector(❰8193❱ ⟵ vector max size limit
+create table test (id int primary key, v vector(8192));
+drop table test;
 # test: compute
 alter database amelie set limit compute 100;
 explain while 1 do end;

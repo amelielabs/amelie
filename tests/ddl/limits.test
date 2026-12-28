@@ -94,6 +94,13 @@ drop table test;
 alter database amelie unset limit vector;
 show limits;
 
+# test: vector (max)
+create table test (id int primary key, v vector(1073741824));
+create table test (id int primary key, v vector(8193));
+
+create table test (id int primary key, v vector(8192));
+drop table test;
+
 # test: compute
 alter database amelie set limit compute 100;
 explain while 1 do end;

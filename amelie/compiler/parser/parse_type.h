@@ -79,6 +79,10 @@ parse_type_column(Lex* self, Local* local, Column* column)
 		size_flat = ast->integer * sizeof(float);
 		lex_expect(self, ')');
 
+		// hardcoded maximum
+		if (ast->integer > 8192)
+			lex_error(self, ast, "vector max size limit");
+
 		// check vector limit
 		if (! local_limit(local, LIMIT_VECTOR, ast->integer))
 			lex_error(self, ast, "vector size limit");
