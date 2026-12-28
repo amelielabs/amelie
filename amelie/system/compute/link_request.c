@@ -133,9 +133,8 @@ link_rel_get(Link* self)
 	    !str_is(accept, "*/*", 3))
 		error("unsupported operation accept: {str}", accept);
 
-	str_set(accept, "application/json", 16);
+	str_set(accept, "text/event-stream", 17);
 	output_set(&req->output, endpoint, &output_json, NULL);
-
 	return LINK_STREAM;
 }
 
