@@ -350,6 +350,7 @@ emit_utility(Compiler* self)
 		encode_str(data, &str);
 
 		r = op2pin(self, CCREATE_TOKEN, TYPE_JSON, offset);
+		access->utility_system = false;
 		break;
 	}
 
