@@ -33,7 +33,15 @@ scan_key(Scan* self, Target* target)
 		auto ref = &path->keys[at];
 		if (! ref->start)
 			break;
-		emit_push(cp, self->from, ref->start);
+		auto type = emit_push(cp, self->from, ref->start);
+
+		// validate expression against key type
+		auto column = ref->key->column;
+		if (type != column->type)
+			stmt_error(self->compiler->current, ref->start, "expected {s}, got {s}",
+			           type_of(column->type),
+			           type_of(type));
+
 		count++;
 	}
 	return count;

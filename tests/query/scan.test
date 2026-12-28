@@ -35,8 +35,16 @@ drop table test;
 
 # test: key column type mismatch
 create table test (id int primary key, data int default 1);
+
 explain select * from test where id > "hello";
 select * from test where id > "hello";
+
+select * from test where id = "hello";
+select * from test where id = 1.0;
+select * from test where id = 1.0::double;
+select * from test where id = 1e0;
+select * from test where id = false;
+select * from test where id = 1 + 1.0;
 drop table test;
 
 # test: key column type mismatch #2
@@ -187,7 +195,6 @@ select * from test where data between 1 and 2;
 # test: key not between
 explain select * from test where id not between 1 and 2;
 select * from test where id not between 1 and 2;
-
 drop table test;
 
 disconnect S0;

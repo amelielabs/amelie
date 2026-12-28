@@ -436,7 +436,16 @@ op_dump(Program* self, Code* code, Buf* buf)
 			op_write(buf, op, true, true, true, "{g}", dbl);
 			break;
 		}
-
+		case CPUSH_DECIMAL:
+		{
+			op_write(buf, op, false, false, false, NULL);
+			break;
+		}
+		case CDECIMAL:
+		{
+			op_write(buf, op, true, false, false, NULL);
+			break;
+		}
 		case CPUSH_VALUE:
 		{
 			auto value = (Value*)op->a;

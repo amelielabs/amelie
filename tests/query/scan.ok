@@ -167,16 +167,28 @@ drop table test;
 # test: key column type mismatch
 create table test (id int primary key, data int default 1);
 explain select * from test where id > "hello";
-error: explain select * from test where id > ❰"hello"❱ ⟵ operation int > string is not supported
+error: explain select * from test where id > ❰"hello"❱ ⟵ expected int, got string
 select * from test where id > "hello";
-error: select * from test where id > ❰"hello"❱ ⟵ operation int > string is not supported
+error: select * from test where id > ❰"hello"❱ ⟵ expected int, got string
+select * from test where id = "hello";
+error: select * from test where id = ❰"hello"❱ ⟵ expected int, got string
+select * from test where id = 1.0;
+error: select * from test where id = ❰1.0❱ ⟵ expected int, got decimal
+select * from test where id = 1.0::double;
+error: select * from test where id = 1.0::❰double❱ ⟵ expected int, got double
+select * from test where id = 1e0;
+error: select * from test where id = ❰1e0❱ ⟵ expected int, got double
+select * from test where id = false;
+error: select * from test where id = ❰false❱ ⟵ expected int, got bool
+select * from test where id = 1 + 1.0;
+error: select * from test where id = 1 ❰+❱ ⟵ expected int, got decimal
 drop table test;
 # test: key column type mismatch #2
 create table test (id string primary key, data int default 1);
 explain select * from test where id > 1;
-error: explain select * from test where id > ❰1❱ ⟵ operation string > int is not supported
+error: explain select * from test where id > ❰1❱ ⟵ expected string, got int
 select * from test where id > 1;
-error: select * from test where id > ❰1❱ ⟵ operation string > int is not supported
+error: select * from test where id > ❰1❱ ⟵ expected string, got int
 drop table test;
 # test: key gt (start condition)
 create table test (id int primary key, data int default 1);
