@@ -43,6 +43,19 @@ parse_system_alter(Stmt* self)
 			auto value = stmt_expect(self, KSTRING);
 			stmt->secret = value->string;
 			stmt->type = SYSTEM_ALTER_SET_SECRET;
+
+			// validate secret
+			if (str_empty(&stmt->secret))
+				stmt_error(self, value, "invalid secret");
+
+			char* pos = stmt->secret.pos;
+			char* end = stmt->secret.end;
+			while (pos < end)
+			{
+				if (unlikely(! isalnum(*pos)))
+					stmt_error(self, value, "invalid secret");
+				pos++;
+			}
 			return;
 		}
 
