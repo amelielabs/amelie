@@ -78,9 +78,12 @@ heap_iterator_next_allocated(HeapIterator* self)
 {
 	while (!self->eof && self->current)
 	{
-		if (!self->current->free && !self->current->deleted)
-			break;
-		heap_iterator_next_row(self);
+		if (self->current->free || self->current->deleted)
+		{
+			heap_iterator_next_row(self);
+			continue;
+		}
+		break;
 	}
 }
 

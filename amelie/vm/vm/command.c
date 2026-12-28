@@ -206,11 +206,15 @@ cupdate(Vm* self, Op* op)
 	auto table = cursor->table;
 	auto tr = &self->gtr->tr;
 
+	// do not reuse free rows during heap update without primary index
+	auto row_use_free = cursor->cursor->open != iterator_heap_open;
+
 	auto row_src = iterator_at(cursor->cursor);
 	auto row_values = stack_at(&self->stack, op->b * 2);
 	auto row = row_update(table->part,
 	                      table_columns(table), row_src,
-	                      row_values, op->b);
+	                      row_values, op->b,
+	                      row_use_free);
 	part_update(table->part, tr, cursor->cursor, row);
 	stack_popn(&self->stack, op->b * 2);
 }

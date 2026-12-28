@@ -15,7 +15,8 @@ hot static inline Row*
 row_allocate(Heap*    heap,
              int      columns,
              int      data_size,
-             int64_t* delta)
+             int64_t* delta,
+             bool     use_free)
 {
 	bool byte;
 	auto size    = row_measure(columns, data_size, &byte);
@@ -23,7 +24,7 @@ row_allocate(Heap*    heap,
 		error("row limit reached");
 
 	auto current = heap->pages.current;
-	auto self    = heap_add(heap, size);
+	auto self    = heap_add(heap, use_free, size);
 	row_prepare(self, columns, byte, size);
 
 	*delta += pages_delta(&heap->pages, current);

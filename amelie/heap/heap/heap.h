@@ -49,5 +49,5 @@ heap_at(Heap* self, int page, int offset)
 Heap* heap_allocate(PageMgr*, Retention*, Uuid*);
 void  heap_free(Heap*);
 void  heap_open(Heap*);
-Row*  heap_add(Heap*, int);
+Row*  heap_add(Heap*, bool, int);
 void  heap_remove(Heap*, Row*);

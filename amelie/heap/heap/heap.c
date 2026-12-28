@@ -216,14 +216,14 @@ heap_match(Heap* self, int size)
 }
 
 hot Row*
-heap_add(Heap* self, int size)
+heap_add(Heap* self, bool use_free, int size)
 {
 	// match next free bucket (size includes Row)
 	auto bucket = heap_match(self, size);
 
 	// get a row from the bucket free list
 	Row* row;
-	if (likely(bucket->list_offset > 0))
+	if (likely(use_free && bucket->list_offset > 0))
 	{
 		row = heap_at(self, bucket->list, bucket->list_offset);
 		assert(row->bucket == bucket->id);

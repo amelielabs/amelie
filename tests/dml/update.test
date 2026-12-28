@@ -332,5 +332,30 @@ select * from test;
 
 drop table test;
 
+# test: update heap
+create table test (id int, v int);
+
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+
+drop table test;
+
+# with index
+create table test (id int primary key using tree, v int);
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+drop table test;
+
+create table test (id int primary key using hash, v int);
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+drop table test;
+
 disconnect S0;
 close E0;

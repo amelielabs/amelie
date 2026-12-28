@@ -233,7 +233,7 @@ row_create(Part*    part,
 
 	// create and write row
 	int64_t  delta = 0;
-	auto     row   = row_allocate(part->heap, columns->count, size, &delta);
+	auto     row   = row_allocate(part->heap, columns->count, size, &delta, true);
 	uint8_t* pos   = row_data(row, columns->count);
 	list_foreach(&columns->list)
 	{
@@ -342,7 +342,8 @@ row_update(Part*     part,
            Columns*  columns,
            Row*      origin,
            Value*    values,
-           int       count)
+           int       count,
+           bool      use_free)
 {
 	// merge source row columns data with updated values
 	//
@@ -351,7 +352,7 @@ row_update(Part*     part,
 
 	int64_t  delta    = 0;
 	auto     row_size = row_update_prepare(origin, columns, values, count);
-	auto     row      = row_allocate(part->heap, columns->count, row_size, &delta);
+	auto     row      = row_allocate(part->heap, columns->count, row_size, &delta, use_free);
 	uint8_t* pos      = row_data(row, columns->count);
 
 	auto order = 0;

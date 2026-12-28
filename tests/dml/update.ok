@@ -758,5 +758,39 @@ id  data
 2   2
 3   3
 drop table test;
+# test: update heap
+create table test (id int, v int);
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+
+id  v
+────────
+1   11
+3   30
+drop table test;
+create table test (id int primary key using tree, v int);
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+
+id  v
+────────
+1   11
+3   30
+drop table test;
+create table test (id int primary key using hash, v int);
+insert into test values (1,10), (2,20), (3,30);
+delete from test where id = 2;
+update test set v = v + 1 where id = 1;
+select id, v from test order by id;
+
+id  v
+────────
+1   11
+3   30
+drop table test;
 disconnect S0;
 close E0;

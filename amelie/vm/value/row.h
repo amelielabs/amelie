@@ -13,4 +13,4 @@
 
 Row* row_create_key(Buf*, Keys*, Value*, int);
 Row* row_create(Part*, Columns*, Value*, Value*, Value*);
-Row* row_update(Part*, Columns*, Row*, Value*, int);
+Row* row_update(Part*, Columns*, Row*, Value*, int, bool);
