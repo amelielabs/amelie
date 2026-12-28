@@ -56,6 +56,7 @@ test table_migration
 test index
 test function
 test limits
+test permissions
 
 # dml
 directory dml

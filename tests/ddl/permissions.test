@@ -1,0 +1,30 @@
+#
+
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+
+# test: system
+create database test;
+
+connect E0 S1 127.0.0.1:3485/test;
+switch S1;
+
+# require system
+alter system set secret = "attacker";
+checkpoint;
+backup;
+
+switch S0;
+
+grant system to test;
+
+switch S1;
+
+alter system set secret = "attacker";
+checkpoint;
+backup;
+
+disconnect S1;
+
+disconnect S0;
+close E0;
