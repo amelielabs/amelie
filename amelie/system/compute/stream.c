@@ -76,7 +76,7 @@ stream_export(Stream* self, Row* row)
 		}
 		value_export(&value, runtime()->timezone, false, buf);
 
-		if (! list_is_first(list, &column->link))
+		if (! list_is_last(list, &column->link))
 			buf_write(buf, ", ", 2);
 	}
 	buf_write(buf, "}\n\n", 3);
