@@ -62,7 +62,7 @@ ccreate_token(Vm* self, Op* op)
 
 	Timestamp expire;
 	timestamp_init(&expire);
-	timestamp_set_unixtime(&expire, time_us());
+	timestamp_set_unixtime(&expire, self->gtr->local->time_us);
 	timestamp_add(&expire, &iv);
 
 	// generate token

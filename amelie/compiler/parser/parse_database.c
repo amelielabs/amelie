@@ -100,7 +100,7 @@ parse_database_create(Stmt* self)
 
 	// set timestamp
 	char ts[64];
-	auto time = time_us();
+	auto time = local->time_us;
 	auto size = timestamp_get(time, runtime()->timezone, ts, sizeof(ts));
 	Str created_at;
 	str_set(&created_at, ts, size);
@@ -277,7 +277,7 @@ parse_database_alter(Stmt* self)
 
 		// set timestamp
 		auto ts = palloc(64);
-		auto time = time_us();
+		auto time = self->parser->local->time_us;
 		auto size = timestamp_get(time, runtime()->timezone, ts, 64);
 		str_set(&stmt->revoked_at, ts, size);
 	} else
