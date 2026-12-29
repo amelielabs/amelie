@@ -22,6 +22,6 @@ int  date_set_julian(int64_t);
 int  date_set_gregorian(int, int, int);
 void date_get_gregorian(int64_t, int*, int*, int*);
 int  date_get(int64_t, char*, int);
-int  date_add(int64_t, int);
-int  date_sub(int64_t, int);
+int  date_add(int64_t, int64_t);
+int  date_sub(int64_t, int64_t);
 int  date_extract(int64_t, Str*);

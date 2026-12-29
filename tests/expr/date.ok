@@ -360,6 +360,10 @@ select (date '1970-01-01' + 35)::type;
 type
 ────
 date
+select date '2024-01-01' + 4294967296;
+error: date overflow
+select date '2024-01-01' + 2147483647;
+error: date overflow
 # test: int + date = date
 select 10 + date '1970-01-01';
 
@@ -392,6 +396,8 @@ select (date '1970-01-01' - 35)::type;
 type
 ────
 date
+select date '2024-01-01' - 4294967296;
+error: date overflow
 # test: int - date (unsupported)
 select 10 - date '1970-01-01';
 error: select 10 - date ❰'1970-01-01'❱ ⟵ operation int - date is not supported

@@ -129,6 +129,8 @@ select date '1970-01-01' <= 3.14;
 select date '1970-01-01' + 10;
 select date '1970-01-01' + 35;
 select (date '1970-01-01' + 35)::type;
+select date '2024-01-01' + 4294967296;
+select date '2024-01-01' + 2147483647;
 
 # test: int + date = date
 select 10 + date '1970-01-01';
@@ -139,6 +141,7 @@ select (35 + date '1970-01-01')::type;
 select date '1970-01-01' - 10;
 select date '1970-01-01' - 35;
 select (date '1970-01-01' - 35)::type;
+select date '2024-01-01' - 4294967296;
 
 # test: int - date (unsupported)
 select 10 - date '1970-01-01';

@@ -127,7 +127,7 @@ date_get_gregorian(int64_t julian_day, int* year, int* month, int* day)
 }
 
 int
-date_add(int64_t julian_day, int days)
+date_add(int64_t julian_day, int64_t days)
 {
 	date_validate(julian_day);
 	int64_t result = julian_day + days;
@@ -136,7 +136,7 @@ date_add(int64_t julian_day, int days)
 }
 
 int
-date_sub(int64_t julian_day, int days)
+date_sub(int64_t julian_day, int64_t days)
 {
 	date_validate(julian_day);
 	int64_t result = julian_day - days;
