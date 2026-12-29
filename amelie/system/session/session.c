@@ -274,12 +274,7 @@ session_run_utility(Session* self)
 			flags = RECORD_SYSTEM;
 		gtr_write(gtr, &req->db->config->id, flags);
 
-		struct iovec iov =
-		{
-			.iov_base = gtr->commit_write.start,
-			.iov_len  = buf_size(&gtr->commit_write)
-		};
-		storage_write(share()->storage, &iov, 1);
+		commit(share()->commit, gtr);
 	}
 
 	tr_commit(&gtr->tr);

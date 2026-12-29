@@ -74,7 +74,7 @@ batch_add(Batch* self, Gtr* gtr)
 	buf_write(&self->list, &gtr, sizeof(Gtr**));
 	self->list_count++;
 
-	if (! access_ro(gtr->access))
+	if (! buf_empty(&gtr->commit_write))
 		iov_add_buf(&self->iov, &gtr->commit_write);
 
 	if (! buf_empty(&gtr->action))
