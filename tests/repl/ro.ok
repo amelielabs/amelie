@@ -2,6 +2,16 @@ open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "12
 connect E0 S0 127.0.0.1:3480;
 # test: read-only ddl
 follow "00000000-0000-0000-0000-000000000002";
+create database leaked;
+error: system is in read-only mode
+select show('databases');
+
+show
+────
+[{
+  "name": "amelie",
+  "description": ""
+}]
 create table leaked (id int primary key);
 error: system is in read-only mode
 show tables;

@@ -205,6 +205,7 @@ session_run_utility(Session* self)
 	// prevent client writes on replica
 	auto stmt = compiler_stmt(compiler);
 	auto replay = request_is_replay(req);
+
 	auto ro = access_ro(access);
 	if (!replay && !ro && !state_is_primary())
 		error("system is in read-only mode");

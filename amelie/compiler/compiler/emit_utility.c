@@ -391,8 +391,7 @@ emit_utility(Compiler* self)
 	{
 		access->utility_system = false;
 		access->utility_db     = emit_ddl(self);
-		if (! access->utility_db)
-			access->ro = false;
+		access->ro             = false;
 		break;
 	}
 	}
