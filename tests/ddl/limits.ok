@@ -131,13 +131,41 @@ explain
 ───────
 
 main
-  0   int                 0      -      0     # 1
-  1   jntr                4      0      0
-  2   quota               0      0      0
+  0   quota               0      0      0
+  1   int                 0      -      0     # 1
+  2   jntr                4      0      0
   3   jmp                 0      0      0
   4   ret                 -1     0      -
 while 1 do end;
 error: compute limit reached
+while 1 do
+	continue;
+end;
+error: compute limit reached
+alter database amelie set limit compute 1;
+begin
+	declare i int := 0;
+	while i < 1 do
+		i := i + 1;
+	end;
+end;
+error: compute limit reached
+begin
+	declare i int := 0;
+	while i < 2 do
+		i := i + 1;
+	end;
+end;
+error: compute limit reached
+alter database amelie set limit compute 0;
+begin
+	declare i int := 0;
+	while i < 1 do
+		i := i + 1;
+	end;
+end;
+error: compute limit reached
+alter database amelie unset limit compute;
 # test: memory
 show rels;
 

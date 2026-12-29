@@ -104,7 +104,39 @@ drop table test;
 # test: compute
 alter database amelie set limit compute 100;
 explain while 1 do end;
+
 while 1 do end;
+
+while 1 do
+	continue;
+end;
+
+alter database amelie set limit compute 1;
+
+begin
+	declare i int := 0;
+	while i < 1 do
+		i := i + 1;
+	end;
+end;
+
+begin
+	declare i int := 0;
+	while i < 2 do
+		i := i + 1;
+	end;
+end;
+
+alter database amelie set limit compute 0;
+
+begin
+	declare i int := 0;
+	while i < 1 do
+		i := i + 1;
+	end;
+end;
+
+alter database amelie unset limit compute;
 
 # test: memory
 show rels;

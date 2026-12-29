@@ -1977,13 +1977,13 @@ main
   7   free                1      0      0
   8   var_set             0      0      0
   9   free                0      0      0
- 10   var                 0      0      0
- 11   jntr                18     0      0
- 12   var                 0      0      0
- 13   int                 1      -      0     # 1
- 14   subii               2      0      1
- 15   var_set             0      0      2
- 16   quota               0      0      0
+ 10   quota               0      0      0
+ 11   var                 0      0      0
+ 12   jntr                18     0      0
+ 13   var                 0      0      0
+ 14   int                 1      -      0     # 1
+ 15   subii               2      0      1
+ 16   var_set             0      0      2
  17   jmp                 10     0      0
  18   ret                 -1     0      -
 
@@ -2022,17 +2022,17 @@ main
   7   free                1      0      0
   8   var_set             0      0      0
   9   free                0      0      0
- 10   var                 0      0      0
- 11   jntr                22     0      0
- 12   var                 0      0      0
- 13   int                 1      -      0     # 1
- 14   addii               2      0      1
- 15   var_set             1      0      2
- 16   var                 0      0      0
- 17   int                 1      -      0     # 1
- 18   subii               2      0      1
- 19   var_set             0      0      2
- 20   quota               0      0      0
+ 10   quota               0      0      0
+ 11   var                 0      0      0
+ 12   jntr                22     0      0
+ 13   var                 0      0      0
+ 14   int                 1      -      0     # 1
+ 15   addii               2      0      1
+ 16   var_set             1      0      2
+ 17   var                 0      0      0
+ 18   int                 1      -      0     # 1
+ 19   subii               2      0      1
+ 20   var_set             0      0      2
  21   jmp                 10     0      0
  22   set                 0      2      0
  23   push_var            0      0      0
@@ -2072,18 +2072,18 @@ main
   0   push_nulls          1      0      0
   1   int                 0      -      0     # 4
   2   var_set             0      0      0
-  3   var                 0      0      0
-  4   int                 1      -      0     # 8
-  5   ltii                2      0      1
-  6   jntr                16     2      0
-  7   set_ptr             0      -      0
-  8   push_var            0      0      1
-  9   insert              -      -      -     # test
- 10   var                 0      0      0
- 11   int                 1      -      0     # 1
- 12   addii               2      0      1
- 13   var_set             0      0      2
- 14   quota               0      0      0
+  3   quota               0      0      0
+  4   var                 0      0      0
+  5   int                 1      -      0     # 8
+  6   ltii                2      0      1
+  7   jntr                16     2      0
+  8   set_ptr             0      -      0
+  9   push_var            0      0      1
+ 10   insert              -      -      -     # test
+ 11   var                 0      0      0
+ 12   int                 1      -      0     # 1
+ 13   addii               2      0      1
+ 14   var_set             0      0      2
  15   jmp                 3      0      0
  16   ret                 -1     0      -
 
@@ -2112,18 +2112,18 @@ main
   0   push_nulls          1      0      0
   1   int                 0      -      0     # 8
   2   var_set             0      0      0
-  3   var                 0      0      0
-  4   int                 1      -      0     # 10
-  5   ltii                2      0      1
-  6   jntr                16     2      0
-  7   set_ptr             0      -      0
-  8   push_var            0      0      1
-  9   insert              -      -      -     # test
- 10   var                 0      0      0
- 11   int                 1      -      0     # 1
- 12   addii               2      0      1
- 13   var_set             0      0      2
- 14   quota               0      0      0
+  3   quota               0      0      0
+  4   var                 0      0      0
+  5   int                 1      -      0     # 10
+  6   ltii                2      0      1
+  7   jntr                16     2      0
+  8   set_ptr             0      -      0
+  9   push_var            0      0      1
+ 10   insert              -      -      -     # test
+ 11   var                 0      0      0
+ 12   int                 1      -      0     # 1
+ 13   addii               2      0      1
+ 14   var_set             0      0      2
  15   jmp                 3      0      0
  16   set                 0      1      0
  17   table_open          1      0      22    # test (heap) 
@@ -2180,10 +2180,10 @@ main
   7   free                1      0      0
   8   var_set             0      0      0
   9   free                0      0      0
- 10   bool                0      1      0
- 11   jntr                15     0      0
- 12   jmp                 15     0      0
- 13   quota               0      0      0
+ 10   quota               0      0      0
+ 11   bool                0      1      0
+ 12   jntr                15     0      0
+ 13   jmp                 15     0      0
  14   jmp                 10     0      0
  15   var                 0      0      0
  16   ret                 0      0      -
@@ -2228,12 +2228,12 @@ main
   7   free                1      0      0
   8   var_set             0      0      0
   9   free                0      0      0
- 10   bool                0      1      0
- 11   jntr                17     0      0
- 12   bool                0      1      0
- 13   jntr                15     0      0
- 14   jmp                 17     0      0
- 15   quota               0      0      0
+ 10   quota               0      0      0
+ 11   bool                0      1      0
+ 12   jntr                17     0      0
+ 13   bool                0      1      0
+ 14   jntr                16     0      0
+ 15   jmp                 17     0      0
  16   jmp                 10     0      0
  17   var                 0      0      0
  18   ret                 0      0      -
@@ -2270,21 +2270,21 @@ explain
 
 main
   0   push_nulls          1      0      0
-  1   bool                0      1      0
-  2   jntr                17     0      0
-  3   set                 0      1      0
-  4   table_open          1      0      9     # test (heap) 
-  5   table_readi32       2      1      -     # id
-  6   push                2      0      0
-  7   set_add             0      0      0
-  8   table_next          1      5      0
-  9   free                1      0      0
- 10   var_set             0      0      0
- 11   free                0      0      0
- 12   jmp                 17     0      0
- 13   null                0      0      0
- 14   var_set             0      0      0
- 15   quota               0      0      0
+  1   quota               0      0      0
+  2   bool                0      1      0
+  3   jntr                17     0      0
+  4   set                 0      1      0
+  5   table_open          1      0      10    # test (heap) 
+  6   table_readi32       2      1      -     # id
+  7   push                2      0      0
+  8   set_add             0      0      0
+  9   table_next          1      6      0
+ 10   free                1      0      0
+ 11   var_set             0      0      0
+ 12   free                0      0      0
+ 13   jmp                 17     0      0
+ 14   null                0      0      0
+ 15   var_set             0      0      0
  16   jmp                 1      0      0
  17   var                 0      0      0
  18   ret                 0      0      -
@@ -2322,23 +2322,23 @@ explain
 
 main
   0   push_nulls          1      0      0
-  1   bool                0      1      0
-  2   jntr                19     0      0
-  3   set                 0      1      0
-  4   table_open          1      0      9     # test (heap) 
-  5   table_readi32       2      1      -     # id
-  6   push                2      0      0
-  7   set_add             0      0      0
-  8   table_next          1      5      0
-  9   free                1      0      0
- 10   var_set             0      0      0
- 11   free                0      0      0
- 12   bool                0      1      0
- 13   jntr                15     0      0
- 14   jmp                 19     0      0
- 15   null                0      0      0
- 16   var_set             0      0      0
- 17   quota               0      0      0
+  1   quota               0      0      0
+  2   bool                0      1      0
+  3   jntr                19     0      0
+  4   set                 0      1      0
+  5   table_open          1      0      10    # test (heap) 
+  6   table_readi32       2      1      -     # id
+  7   push                2      0      0
+  8   set_add             0      0      0
+  9   table_next          1      6      0
+ 10   free                1      0      0
+ 11   var_set             0      0      0
+ 12   free                0      0      0
+ 13   bool                0      1      0
+ 14   jntr                16     0      0
+ 15   jmp                 19     0      0
+ 16   null                0      0      0
+ 17   var_set             0      0      0
  18   jmp                 1      0      0
  19   var                 0      0      0
  20   ret                 0      0      -
@@ -2380,25 +2380,25 @@ explain
 
 main
   0   push_nulls          1      0      0
-  1   bool                0      1      0
-  2   jntr                21     0      0
-  3   set                 0      1      0
-  4   table_open          1      0      9     # test (heap) 
-  5   table_readi32       2      1      -     # id
-  6   push                2      0      0
-  7   set_add             0      0      0
-  8   table_next          1      5      0
-  9   free                1      0      0
- 10   var_set             0      0      0
- 11   free                0      0      0
- 12   bool                0      1      0
- 13   jntr                17     0      0
- 14   bool                0      1      0
- 15   jntr                17     0      0
- 16   jmp                 21     0      0
- 17   null                0      0      0
- 18   var_set             0      0      0
- 19   quota               0      0      0
+  1   quota               0      0      0
+  2   bool                0      1      0
+  3   jntr                21     0      0
+  4   set                 0      1      0
+  5   table_open          1      0      10    # test (heap) 
+  6   table_readi32       2      1      -     # id
+  7   push                2      0      0
+  8   set_add             0      0      0
+  9   table_next          1      6      0
+ 10   free                1      0      0
+ 11   var_set             0      0      0
+ 12   free                0      0      0
+ 13   bool                0      1      0
+ 14   jntr                18     0      0
+ 15   bool                0      1      0
+ 16   jntr                18     0      0
+ 17   jmp                 21     0      0
+ 18   null                0      0      0
+ 19   var_set             0      0      0
  20   jmp                 1      0      0
  21   var                 0      0      0
  22   ret                 0      0      -
@@ -2450,34 +2450,34 @@ main
   0   push_nulls          2      0      0
   1   int                 0      -      0     # 0
   2   var_set             0      0      0
-  3   bool                0      1      0
-  4   jntr                32     0      0
-  5   var                 0      0      0
-  6   int                 1      -      0     # 3
-  7   equii               2      0      1
-  8   jntr                10     2      0
-  9   jmp                 32     0      0
- 10   var                 0      0      0
- 11   int                 1      -      0     # 1
- 12   addii               2      0      1
- 13   var_set             0      0      2
- 14   set                 0      1      0
- 15   table_open          1      0      20    # test (heap) 
- 16   table_readi32       2      1      -     # id
- 17   push                2      0      0
- 18   set_add             0      0      0
- 19   table_next          1      16     0
- 20   free                1      0      0
- 21   var_set             1      0      0
- 22   free                0      0      0
- 23   bool                0      1      0
- 24   jntr                28     0      0
- 25   bool                0      1      0
- 26   jntr                28     0      0
- 27   jmp                 3      0      0
- 28   null                0      0      0
- 29   var_set             1      0      0
- 30   quota               0      0      0
+  3   quota               0      0      0
+  4   bool                0      1      0
+  5   jntr                32     0      0
+  6   var                 0      0      0
+  7   int                 1      -      0     # 3
+  8   equii               2      0      1
+  9   jntr                11     2      0
+ 10   jmp                 32     0      0
+ 11   var                 0      0      0
+ 12   int                 1      -      0     # 1
+ 13   addii               2      0      1
+ 14   var_set             0      0      2
+ 15   set                 0      1      0
+ 16   table_open          1      0      21    # test (heap) 
+ 17   table_readi32       2      1      -     # id
+ 18   push                2      0      0
+ 19   set_add             0      0      0
+ 20   table_next          1      17     0
+ 21   free                1      0      0
+ 22   var_set             1      0      0
+ 23   free                0      0      0
+ 24   bool                0      1      0
+ 25   jntr                29     0      0
+ 26   bool                0      1      0
+ 27   jntr                29     0      0
+ 28   jmp                 3      0      0
+ 29   null                0      0      0
+ 30   var_set             1      0      0
  31   jmp                 3      0      0
  32   set                 0      2      0
  33   push_var            0      0      0

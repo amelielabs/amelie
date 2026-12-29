@@ -560,19 +560,19 @@ main
   2   var_set             0      0      0
   3   int                 0      -      0     # 0
   4   var_set             1      0      0
-  5   var                 0      1      0
-  6   var                 1      0      1
-  7   ltii                2      0      1
-  8   jntr                19     2      0
-  9   var                 0      0      0
- 10   var                 1      1      0
- 11   addii               2      0      1
- 12   var_set             0      0      2
- 13   var                 0      1      0
- 14   int                 1      -      0     # 1
- 15   addii               2      0      1
- 16   var_set             1      0      2
- 17   quota               0      0      0
+  5   quota               0      0      0
+  6   var                 0      1      0
+  7   var                 1      0      1
+  8   ltii                2      0      1
+  9   jntr                19     2      0
+ 10   var                 0      0      0
+ 11   var                 1      1      0
+ 12   addii               2      0      1
+ 13   var_set             0      0      2
+ 14   var                 0      1      0
+ 15   int                 1      -      0     # 1
+ 16   addii               2      0      1
+ 17   var_set             1      0      2
  18   jmp                 5      0      0
  19   var                 0      0      0
  20   ret                 0      0      -
@@ -594,19 +594,19 @@ main
   2   var_set             0      0      0
   3   int                 0      -      0     # 0
   4   var_set             1      0      0
-  5   var                 0      1      0
-  6   var                 1      0      1
-  7   ltii                2      0      1
-  8   jntr                19     2      0
-  9   var                 0      0      0
- 10   var                 1      1      0
- 11   addii               2      0      1
- 12   var_set             0      0      2
- 13   var                 0      1      0
- 14   int                 1      -      0     # 1
- 15   addii               2      0      1
- 16   var_set             1      0      2
- 17   quota               0      0      0
+  5   quota               0      0      0
+  6   var                 0      1      0
+  7   var                 1      0      1
+  8   ltii                2      0      1
+  9   jntr                19     2      0
+ 10   var                 0      0      0
+ 11   var                 1      1      0
+ 12   addii               2      0      1
+ 13   var_set             0      0      2
+ 14   var                 0      1      0
+ 15   int                 1      -      0     # 1
+ 16   addii               2      0      1
+ 17   var_set             1      0      2
  18   jmp                 5      0      0
  19   var                 0      0      0
  20   ret                 0      0      -

@@ -123,6 +123,9 @@ emit_while(Compiler* self, Stmt* stmt)
 	// _start
 	auto _start = op_pos(self);
 
+	// compute limit check
+	op0(self, CQUOTA);
+
 	// expr
 	auto r = emit_expr(self, &whilea->from, whilea->expr);
 
@@ -133,9 +136,6 @@ emit_while(Compiler* self, Stmt* stmt)
 
 	// block
 	emit_block(self, whilea->block);
-
-	// compute limit check
-	op0(self, CQUOTA);
 
 	// jmp _start
 	op1(self, CJMP, _start);
