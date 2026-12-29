@@ -247,6 +247,8 @@ fn_regexp_replace(Call* self)
 
 	auto buf = buf_create();
 	buf_reserve(buf, str_size(string) + str_size(string) / 3);
+	errdefer_buf(buf);
+
 	for (;;)
 	{
 		const uint32_t options = PCRE2_SUBSTITUTE_OVERFLOW_LENGTH |
@@ -264,6 +266,8 @@ fn_regexp_replace(Call* self)
 			buf_reserve(buf, outlen);
 			continue;
 		}
+		if (rc < 0)
+			call_error(self, "operation failed");
 
 		buf_advance(buf, outlen);
 		break;

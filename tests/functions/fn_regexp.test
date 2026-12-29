@@ -38,8 +38,9 @@ select regexp_replace(null, '(A)', '_');
 select regexp_replace('ABCAB', '(A)', '_');
 select regexp_replace('ABCAB', '(A)', '|YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY|');
 select regexp_replace('/* Comment1 */ i+= 1; /* Comment2 */', '/[*].*?[*]/', '');
-
 select regexp_replace('приветкакделапривет', 'привет', '');
+
+select encode(regexp_replace('aaa','a','$2'),'base64');
 
 # test: regexpr (pattern change)
 create table test (id int primary key using tree, s text, p text);
