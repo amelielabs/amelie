@@ -29,6 +29,9 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 # test: POST / (tools/call, error)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "plus", "arguments": {"a": 1, "b": 'string'} } };
 
+# test: POST / (tools/call, no args)
+post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "plus" } };
+
 # test: POST / (tools/call no args)
 create function no_args () return int
 begin
