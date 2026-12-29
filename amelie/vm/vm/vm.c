@@ -1474,7 +1474,9 @@ cdivii:
 	{
 		if (unlikely(r[op->c].integer == 0))
 			error("zero division");
-		value_set_int(&r[op->a], r[op->b].integer / r[op->c].integer);
+		if (unlikely(int64_div_overflow(&rc, r[op->b].integer, r[op->c].integer)))
+			error("int / int overflow");
+		value_set_int(&r[op->a], rc);
 	}
 	op_next;
 
@@ -1532,6 +1534,8 @@ cmodii:
 	{
 		if (unlikely(r[op->c].integer == 0))
 			error("zero division");
+		if (unlikely(int64_div_overflow(&rc, r[op->b].integer, r[op->c].integer)))
+			error("int % int overflow");
 		value_set_int(&r[op->a], r[op->b].integer % r[op->c].integer);
 	}
 	op_next;

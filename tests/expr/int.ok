@@ -1105,6 +1105,8 @@ select 4 / 4294967295;
 col1
 ────
 0
+select (-9223372036854775807 - 1) / -1;
+error: int / int overflow
 # test: int / double
 select 35 / 1.5e0;
 
@@ -1164,6 +1166,8 @@ main
   3   ret                 2      0      -
 select 8 % 0;
 error: zero division
+select (-9223372036854775807 - 1) % -1;
+error: int % int overflow
 # test: int % null
 select 1 % null;
 

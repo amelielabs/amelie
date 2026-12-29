@@ -125,7 +125,9 @@ fn_mod(Call* self)
 	call_arg(self, 1, TYPE_INT);
 	if (argv[1].integer == 0)
 		call_error_at(self, 1, "zero division");
-	int64_t result = argv[0].integer % argv[1].integer;
+	int64_t result;
+	if (unlikely(int64_mod_overflow(&result, argv[0].integer, argv[1].integer)))
+		call_error(self, "int overflow");
 	value_set_int(self->result, result);
 }
 

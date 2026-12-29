@@ -94,6 +94,8 @@ select mod(9, 4);
 mod
 ───
 1
+select mod(-9223372036854775807 - 1, -1);
+error: mod(int, int) ⟵ int overflow
 # test: fmod()
 select fmod(30.0e0, 3.6e0);
 

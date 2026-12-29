@@ -100,6 +100,24 @@ int64_mul_sub_overflow(int64_t* result, int64_t a, int64_t mul, int64_t add)
 }
 
 always_inline static inline bool
+int64_div_overflow(int64_t* result, int64_t a, int64_t b)
+{
+	if (b == 0 || (a == INT64_MIN && b == -1))
+		return true;
+	*result = a / b;
+	return false;
+}
+
+always_inline static inline bool
+int64_mod_overflow(int64_t* result, int64_t a, int64_t b)
+{
+	if (b == 0 || (a == INT64_MIN && b == -1))
+		return true;
+	*result = a % b;
+	return false;
+}
+
+always_inline static inline bool
 uint64_add_overflow(uint64_t* result, uint64_t a, uint64_t b)
 {
 	auto result_ptr = (unsigned long long*)result;

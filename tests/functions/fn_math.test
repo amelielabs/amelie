@@ -42,6 +42,9 @@ select 1.0e0::exp;
 # test: mod()
 select mod(9, 4);
 
+# overflow
+select mod(-9223372036854775807 - 1, -1);
+
 # test: fmod()
 select fmod(30.0e0, 3.6e0);
 
