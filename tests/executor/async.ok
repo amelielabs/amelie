@@ -54,5 +54,34 @@ id
 9
 10
 drop table test;
+# test: concurrent abort
+create table accounts (id int primary key, bal int);
+insert into accounts values (1, 100);
+connect_async E0 S1 127.0.0.1:3485;
+connect_async E0 S2 127.0.0.1:3485;
+switch S1;
+begin
+	update accounts set bal = 0 where id = 1;
+	select error('abort');
+end;
+switch S2;
+update accounts set bal = bal + 50 where id = 1;
+recv S2;
+recv S1;
+error: abort
+switch S0;
+select id, bal from accounts order by id, bal;
+
+id  bal
+─────────
+1   150
+select count(*) from accounts;
+
+count
+─────
+1
+disconnect S1;
+disconnect S2;
+drop table accounts;
 disconnect S0;
 close E0;

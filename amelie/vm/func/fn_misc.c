@@ -243,10 +243,13 @@ fn_misc_register(Functions* self)
 	function_unset(func, FN_CONST);
 	functions_add(self, func);
 
+#if 0
 	// sleep()
 	func = function_allocate(TYPE_NULL, "sleep", fn_sleep);
 	function_unset(func, FN_CONST);
 	functions_add(self, func);
+#endif
+	unused(fn_sleep);
 
 	// random()
 	func = function_allocate(TYPE_INT, "random", fn_random);

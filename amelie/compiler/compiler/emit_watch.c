@@ -46,6 +46,7 @@ emit_watch(Compiler* self, Ast* ast)
 	op2(self, CJTR, 0 /* _end */, rexpr);
 	runpin(self, rexpr);
 
+#if 0
 	// find sleep()
 	Str name;
 	str_set(&name, "sleep", 5);
@@ -59,6 +60,7 @@ emit_watch(Compiler* self, Ast* ast)
 
 	// CALL
 	r = op4pin(self, CCALL, func->type, (intptr_t)func, 1, -1);
+#endif
 
 	// quota
 	op0(self, CQUOTA);
