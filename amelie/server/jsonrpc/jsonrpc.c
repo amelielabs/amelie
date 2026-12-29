@@ -91,7 +91,7 @@ jsonrpc_parse_obj(Jsonrpc* self, uint8_t** pos)
 	}
 
 	// ensure method and id are set
-	if (str_empty(&req->method) || !req->id)
+	if (str_empty(&req->method))
 		return false;
 
 	self->reqs_count++;

@@ -56,11 +56,6 @@ mcp_initialize(Mcp* self)
 	encode_raw(buf, "tools", 5);
 	encode_obj(buf);
 	encode_obj_end(buf);
-
-	// resources {}
-	encode_raw(buf, "resources", 9);
-	encode_obj(buf);
-	encode_obj_end(buf);
 	encode_obj_end(buf);
 
 	// serverInfo {}
@@ -81,6 +76,13 @@ mcp_initialize(Mcp* self)
 
 	auto pos = buf->start;
 	json_export_as(req->output.buf, req->output.timezone, true, 0, &pos);
+}
+
+static void
+mcp_initialized(Mcp* self)
+{
+	unused(self);
+	// note: no data in reply
 }
 
 static void
@@ -121,47 +123,8 @@ mcp_tools_list(Mcp* self)
 }
 
 static void
-mcp_resources_list(Mcp* self)
-{
-	auto req = self->req;
-
-	// {}
-	auto buf = buf_create();
-	defer_buf(buf);
-	encode_obj(buf);
-
-	// jsonrpc
-	encode_raw(buf, "jsonrpc", 7);
-	encode_raw(buf, "2.0", 3);
-
-	// id
-	encode_raw(buf, "id", 2);
-	auto id = &req->endpoint.jsonrpc;
-	if (str_empty(id))
-		encode_null(buf);
-	else
-		buf_write_str(buf, id);
-
-	// result {}
-	encode_raw(buf, "result", 6);
-	encode_obj(buf);
-
-	// resources []
-	encode_raw(buf, "resources", 9);
-	catalog_mcp_resources(&req->db->catalog, buf);
-
-	encode_obj_end(buf);
-	encode_obj_end(buf);
-
-	auto pos = buf->start;
-	json_export_as(req->output.buf, req->output.timezone, true, 0, &pos);
-}
-
-static void
 output_mcp_write(Output* self, Columns* columns, Value* value)
 {
-	Mcp* mcp = self->iface_arg;
-
 	char header[] = "{\"jsonrpc\": \"2.0\", \"id\": ";
 	auto buf = self->buf;
 	buf_write(buf, header, sizeof(header) - 1);
@@ -174,22 +137,13 @@ output_mcp_write(Output* self, Columns* columns, Value* value)
 		json_export_as(buf, self->timezone, false, 0, &pos);
 
 	// result {}
-	auto is_resource = mcp->type == MCP_RESOURCES_READ;
-	if (is_resource)
-	{
-		// resource result
-		char result[] = ", \"result\": {\"contents\": [{\"uri\": \"mcp://";
-		buf_write(buf, result, sizeof(result) - 1);
-		buf_write_str(buf, &mcp->rel);
-		buf_write(buf, "\", \"text\": \"", 12);
-	} else {
-		// tool result
-		char result[] = ", \"result\": {\"content\": ";
-		buf_write(buf, result, sizeof(result) - 1);
 
-		char content[] = "[{\"type\": \"text\", \"text\": \"";
-		buf_write(buf, content, sizeof(content) - 1);
-	}
+	// tool result
+	char result[] = ", \"result\": {\"content\": ";
+	buf_write(buf, result, sizeof(result) - 1);
+
+	char content[] = "[{\"type\": \"text\", \"text\": \"";
+	buf_write(buf, content, sizeof(content) - 1);
 
 	// emit text
 	auto text = buf_create();
@@ -203,15 +157,9 @@ output_mcp_write(Output* self, Columns* columns, Value* value)
 	buf_str(text, &text_str);
 	escape_str(buf, &text_str);
 
-	if (is_resource) {
-		char content_end[] = "\"}]}";
-		buf_write(buf, content_end, sizeof(content_end) - 1);
-	} else {
-		char content_end[] = "\"}], \"isError\": false}";
-		buf_write(buf, content_end, sizeof(content_end) - 1);
-	}
-
-	buf_write(self->buf, "}", 1);
+	char content_end[] = "\"}], \"isError\": false}";
+	buf_write(buf, content_end, sizeof(content_end) - 1);
+	buf_write(buf, "}", 1);
 }
 
 static void
@@ -267,8 +215,7 @@ output_mcp_write_error(Output* self, Error* error)
 
 	char content_end[] = "\"}], \"isError\": true}";
 	buf_write(buf, content_end, sizeof(content_end) - 1);
-
-	buf_write(self->buf, "}", 1);
+	buf_write(buf, "}", 1);
 }
 
 static void
@@ -300,6 +247,11 @@ mcp_execute(Mcp* self)
 		mcp_initialize(self);
 		break;
 	}
+	case MCP_INITIALIZED:
+	{
+		mcp_initialized(self);
+		break;
+	}
 	case MCP_TOOLS_LIST:
 	{
 		mcp_tools_list(self);
@@ -310,21 +262,6 @@ mcp_execute(Mcp* self)
 		// execute UDF call
 		str_set_str(&endpoint->rel, &self->rel);
 		str_set_u8(&endpoint->content, self->args, self->args_size);
-
-		auto output = &self->req->output;
-		output->iface_arg = self;
-		output->iface     = &output_mcp;
-		break;
-	}
-	case MCP_RESOURCES_LIST:
-	{
-		mcp_resources_list(self);
-		break;
-	}
-	case MCP_RESOURCES_READ:
-	{
-		// execute UDF call
-		str_set_str(&endpoint->rel, &self->rel);
 
 		auto output = &self->req->output;
 		output->iface_arg = self;

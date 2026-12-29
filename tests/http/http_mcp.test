@@ -8,8 +8,12 @@ connect E0 S0 127.0.0.1:3485;
 # test: POST / (initialize)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "initialize"};
 
+# test: POST / (notifications/initialized)
+post / application/json - {"jsonrpc": "2.0", "method": "notifications/initialized"};
+
 # test: POST / (tools/list, empty)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/list"};
+post / application/json - {"jsonrpc": "2.0", "method": "tools/list"};
 
 create function plus (a int, b int) return int
 begin
@@ -25,6 +29,15 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 # test: POST / (tools/call, error)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "plus", "arguments": {"a": 1, "b": 'string'} } };
 
+# test: POST / (tools/call no args)
+create function no_args () return int
+begin
+  return 123;
+end;
+
+post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "no_args", "arguments": {} } };
+post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "no_args" } };
+
 create function error_as (msg string)
 begin
   select error(msg);
@@ -37,26 +50,6 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 
 # test: POST / (tools/call, error during execution)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "error_as", "arguments": {} } };
-
-# test: POST / (resources/list)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/list"};
-
-create function some_resource () return string
-begin
-  return 'hello world'::sha1;
-end;
-
-# test: POST / (resources/read)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/list"};
-
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://" } };
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://amelie/zyx" } };
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://zyx" } };
-
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://some_resource" } };
-
-# test: POST / (resources/read, table)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://xyz" } };
 
 drop table xyz;
 

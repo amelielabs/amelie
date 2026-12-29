@@ -12,4 +12,3 @@
 //
 
 void catalog_mcp_tools(Catalog*, Buf*);
-void catalog_mcp_resources(Catalog*, Buf*);

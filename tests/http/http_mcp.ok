@@ -9,8 +9,7 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "initialize"};
   "result": {
     "protocolVersion": "2024-11-05",
     "capabilities": {
-      "tools": {},
-      "resources": {}
+      "tools": {}
     },
     "serverInfo": {
       "name": "amelie",
@@ -18,6 +17,8 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "initialize"};
     }
   }
 }
+# test: POST / (notifications/initialized)
+post / application/json - {"jsonrpc": "2.0", "method": "notifications/initialized"};
 # test: POST / (tools/list, empty)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/list"};
 {
@@ -27,6 +28,8 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/list"};
     "tools": []
   }
 }
+post / application/json - {"jsonrpc": "2.0", "method": "tools/list"};
+{"jsonrpc": "2.0", "id": null, "error": {"code": -32000, "message": "jsonrpc id is missing"}}
 create function plus (a int, b int) return int
 begin
   return a + b;
@@ -61,6 +64,15 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 # test: POST / (tools/call, error)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "plus", "arguments": {"a": 1, "b": 'string'} } };
 {"jsonrpc": "2.0", "id": 11, "result": {"content": [{"type": "text", "text": "error: 'int' expected for column 'b'"}], "isError": true}}
+# test: POST / (tools/call no args)
+create function no_args () return int
+begin
+  return 123;
+end;
+post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "no_args", "arguments": {} } };
+{"jsonrpc": "2.0", "id": 11, "result": {"content": [{"type": "text", "text": "\nno_args\n───────\n123\n"}], "isError": false}}
+post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "no_args" } };
+{"jsonrpc": "2.0", "id": 11, "result": {"content": [{"type": "text", "text": "\nno_args\n───────\n123\n"}], "isError": false}}
 create function error_as (msg string)
 begin
   select error(msg);
@@ -72,44 +84,6 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 # test: POST / (tools/call, error during execution)
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "error_as", "arguments": {} } };
 {"jsonrpc": "2.0", "id": 11, "result": {"content": [{"type": "text", "text": "error: error(❰null❱ ⟵ expected string"}], "isError": true}}
-# test: POST / (resources/list)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/list"};
-{
-  "jsonrpc": "2.0",
-  "id": 11,
-  "result": {
-    "resources": []
-  }
-}
-create function some_resource () return string
-begin
-  return 'hello world'::sha1;
-end;
-# test: POST / (resources/read)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/list"};
-{
-  "jsonrpc": "2.0",
-  "id": 11,
-  "result": {
-    "resources": [{
-      "uri": "mcp://some_resource",
-      "name": "some_resource",
-      "description": "",
-      "mimeType": "text/plain"
-    }]
-  }
-}
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://" } };
-{"jsonrpc": "2.0", "id": 11, "error": {"code": -32000, "message": "'uri' is not valid"}}
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://amelie/zyx" } };
-{"jsonrpc": "2.0", "id": 11, "error": {"code": -32000, "message": "relation 'amelie/zyx': not exists"}}
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://zyx" } };
-{"jsonrpc": "2.0", "id": 11, "error": {"code": -32000, "message": "relation 'zyx': not exists"}}
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://some_resource" } };
-{"jsonrpc": "2.0", "id": 11, "result": {"contents": [{"uri": "mcp://some_resource", "text": "\nsome_resource\n─────────────\n2aae6c35c94fcfb415dbe95f408b9ce91ee846ed\n"}]}}
-# test: POST / (resources/read, table)
-post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": { "uri": "mcp://xyz" } };
-{"jsonrpc": "2.0", "id": 11, "error": {"code": -32000, "message": "relation xyz is not a function"}}
 drop table xyz;
 disconnect S0;
 close E0;

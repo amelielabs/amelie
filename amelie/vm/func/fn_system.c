@@ -41,7 +41,6 @@ enum
 	SHOW_GRANTS,
 	SHOW_INDEXES,
 	SHOW_TOOLS,
-	SHOW_RESOURCES,
 	SHOW_STATE,
 	SHOW_ALL,
 	SHOW_CONFIG
@@ -97,7 +96,6 @@ static ShowCmd show_cmds[] =
 
 	// mcp
 	{ SHOW_TOOLS,         "tools",         5,  SHOW_NO,    false },
-	{ SHOW_RESOURCES,     "resources",     9,  SHOW_NO,    false },
 
 	// config and state
 	{ SHOW_STATE,         "state",         5,  SHOW_NO,    true  },
@@ -331,11 +329,6 @@ fn_show(Call* self)
 	case SHOW_TOOLS:
 	{
 		catalog_mcp_tools(catalog, buf);
-		break;
-	}
-	case SHOW_RESOURCES:
-	{
-		catalog_mcp_resources(catalog, buf);
 		break;
 	}
 	case SHOW_STATE:

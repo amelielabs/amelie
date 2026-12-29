@@ -53,6 +53,13 @@ mcp_parse_initialize(Mcp* self)
 }
 
 static void
+mcp_parse_initialized(Mcp* self)
+{
+	// (params are not validated)
+	self->type = MCP_INITIALIZED;
+}
+
+static void
 mcp_parse_tools_list(Mcp* self)
 {
 	// (params are not validated)
@@ -99,72 +106,7 @@ mcp_parse_tools_call(Mcp* self)
 	if (str_empty(&self->rel))
 		error("'name' is not defined");
 
-	if (! self->args)
-		error("'arguments' is not defined");
-
 	self->type = MCP_TOOLS_CALL;
-}
-
-static void
-mcp_parse_resources_list(Mcp* self)
-{
-	// (params are not validated)
-	self->type = MCP_RESOURCES_LIST;
-}
-
-static bool
-mcp_parse_uri(Mcp* self, Str* uri)
-{
-	// mcp://rel
-	if (! str_is_prefix(uri, "mcp://", 6))
-		return false;
-
-	// rel
-	auto start = uri->pos + 6;
-	auto end   = uri->end;
-	str_set(&self->rel, start, end - start);
-	return !str_empty(&self->rel);
-}
-
-static void
-mcp_parse_resources_read(Mcp* self)
-{
-	// { uri }
-	auto cmd = jsonrpc_first(&self->jsonrpc);
-	auto pos = cmd->params;
-	if (unlikely(! pos))
-		error("'params' are missing");
-	if (! data_is_obj(pos))
-		error("'params' is not an object");
-
-	Str uri;
-	str_init(&uri);
-
-	// parse params
-	unpack_obj(&pos);
-	while (! unpack_obj_end(&pos))
-	{
-		Str name;
-		unpack_str(&pos, &name);
-		if (str_is(&name, "uri", 3))
-		{
-			if (unlikely(! data_is_str(pos)))
-				error("'uri' is not a string");
-			unpack_str(&pos, &uri);
-		} else {
-			// skipping unknown field
-			data_skip(&pos);
-		}
-	}
-
-	// validate options
-	if (str_empty(&uri))
-		error("'uri' is not defined");
-
-	if (! mcp_parse_uri(self, &uri))
-		error("'uri' is not valid");
-
-	self->type = MCP_RESOURCES_READ;
 }
 
 static void
@@ -184,34 +126,32 @@ mcp_parse_content(Mcp* self)
 	// set endpoint id
 	str_set_u8(&self->req->endpoint.jsonrpc, cmd->id, cmd->id_size);
 
-	// initialize
+	// process
 	if (str_is(&cmd->method, "initialize", 10))
-		return mcp_parse_initialize(self);
-
-	// tools/list
+		mcp_parse_initialize(self);
+	else
+	if (str_is(&cmd->method, "notifications/initialized", 25))
+		mcp_parse_initialized(self);
+	else
 	if (str_is(&cmd->method, "tools/list", 10))
-		return mcp_parse_tools_list(self);
-
-	// tools/call
+		mcp_parse_tools_list(self);
+	else
 	if (str_is(&cmd->method, "tools/call", 10))
-		return mcp_parse_tools_call(self);
+		mcp_parse_tools_call(self);
+	else
+		error("unknown jsonrpc method: {str}", &cmd->method);
 
-	// resources/list
-	if (str_is(&cmd->method, "resources/list", 14))
-		return mcp_parse_resources_list(self);
-
-	// resources/read
-	if (str_is(&cmd->method, "resources/read", 14))
-		return mcp_parse_resources_read(self);
-
-	error("unknown jsonrpc method: {str}", &cmd->method);
+	// validate jsonrpc request
+	if (!cmd->id && self->type != MCP_INITIALIZED)
+		error("jsonrpc id is missing");
 }
 
 bool
 mcp_parse(Mcp* self)
 {
 	// parser jsonrpc request
-	auto on_error = error_catch (
+	auto on_error = error_catch
+	(
 		mcp_parse_content(self)
 	);
 	if (on_error)
