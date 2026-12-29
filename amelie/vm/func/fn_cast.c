@@ -429,7 +429,7 @@ fn_date(Call* self)
 	}
 	case TYPE_TIMESTAMP:
 	{
-		value_set_date(self->result, timestamp_date(arg->integer));
+		value_set_date(self->result, timestamp_date(arg->integer, self->local->timezone));
 		break;
 	}
 	case TYPE_STRING:

@@ -629,7 +629,7 @@ cpush_date_current:
 	// [value]
 	a = stack_push(stack);
 	value_init(a);
-	value_set_date(a, timestamp_date(local->time_us));
+	value_set_date(a, timestamp_date(local->time_us, local->timezone));
 	op_next;
 
 cpush_vector:
@@ -713,7 +713,7 @@ cdate:
 	op_next;
 
 cdate_current:
-	value_set_date(&r[op->a], timestamp_date(local->time_us));
+	value_set_date(&r[op->a], timestamp_date(local->time_us, local->timezone));
 	op_next;
 
 cvector:

@@ -568,7 +568,7 @@ parse_value_data(Local* local, Column* column, Value* value, uint8_t** pos)
 		// current_date
 		if (str_is_case(&ref, "current_date", 12))
 		{
-			value_set_date(value, timestamp_date(local->time_us));
+			value_set_date(value, timestamp_date(local->time_us, local->timezone));
 			return;
 		}
 		int julian;

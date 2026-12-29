@@ -74,5 +74,9 @@ show timezone;
 select "2024-07-29 18:40:19"::timestamp;
 select '2024-07-29 18:40:19'::timestamp::at_timezone('Asia/Tokyo');
 
+select timestamp '2024-07-29 20:00:00Z'::string;
+select timestamp '2024-07-29 20:00:00Z'::date;
+select extract(day from timestamp '2024-07-29 20:00:00Z');
+
 disconnect S0;
 close E0;

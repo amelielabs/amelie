@@ -632,12 +632,24 @@ timestamp_extract(int64_t value, Timezone* timezone, Str* field)
 }
 
 int
-timestamp_date(int64_t value)
+timestamp_date(int64_t value, Timezone* timezone)
 {
+	// UTC time in seconds
+	time_t time = value / 1000000ULL;
+
+	// do timezone adjustment
+	auto tztime = timezone_match(timezone, time);
+	assert(tztime);
+	time += tztime->utoff;
+
 	Timestamp ts;
 	timestamp_init(&ts);
-	timestamp_set_unixtime(&ts, value);
-	return date_set_gregorian(ts.time.tm_year + 1900,
-	                          ts.time.tm_mon + 1,
-	                          ts.time.tm_mday);
+	ts.us = value % 1000000ULL;
+	if (! gmtime_r(&time, &ts.time))
+		timestamp_error();
+
+	auto tm = &ts.time;
+	return date_set_gregorian(tm->tm_year + 1900,
+	                          tm->tm_mon + 1,
+	                          tm->tm_mday);
 }
