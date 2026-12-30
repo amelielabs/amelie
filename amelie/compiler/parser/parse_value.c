@@ -683,7 +683,7 @@ parse_value_string(Local* local, Column* column, Value* value, Str* str)
 		if (str_is_case(str, "false", 5))
 			ref = false;
 		else
-		if (str_is_case(str, "1", 0))
+		if (str_is_case(str, "1", 1))
 			ref = true;
 		else
 		if (str_is_case(str, "0", 1))
