@@ -218,6 +218,22 @@ test_suite_free(TestSuite* self)
 void
 test_suite_cleanup(TestSuite* self)
 {
+	auto plan = &self->plan;
+	list_foreach_safe(&plan->list_session)
+	{
+		auto session = list_at(TestSession, link);
+		test_session_free(session);
+	}
+
+	list_foreach_safe(&plan->list_env)
+	{
+		auto env = list_at(TestEnv, link);
+		test_env_free(env);
+	}
+
+	list_init(&plan->list_session);
+	list_init(&plan->list_env);
+
 	file_close(&self->current_test_result);
 
 	self->current = NULL;
