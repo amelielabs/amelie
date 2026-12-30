@@ -35,9 +35,14 @@ streaming_prepare(Link* self, StreamPos* pos)
 {
 	auto req = &self->req;
 
+	// PERM_API
+	auto db = req->db;
+	if (! db->system)
+		check_permission_self(&db->config->grants, PERM_API);
+
 	// find relation
 	auto rel_name = &req->endpoint.rel;
-	auto rel = catalog_find(&req->db->catalog, REL_UNDEF, rel_name, false);
+	auto rel = catalog_find(&db->catalog, REL_UNDEF, rel_name, false);
 	if (! rel)
 		error("stream: relation {str} not found", rel_name);
 	if (rel->type != REL_TABLE)
