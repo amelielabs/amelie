@@ -286,16 +286,25 @@ interval_get(Interval* self, char* str, int str_size)
 	return size;
 }
 
+static inline __int128
+interval_us(Interval* self)
+{
+	const auto day_us = 24LL * 60 * 60 * 1000 * 1000;
+	auto months_us = (__int128)self->m * 30 * day_us;
+	auto days_us   = (__int128)self->d * day_us;
+	return months_us + days_us + (__int128)self->us;
+}
+
 hot int
 interval_compare(Interval* a, Interval* b)
 {
-	auto rc = compare_int64(a->m, b->m);
-	if (rc != 0)
-		return rc;
-	rc = compare_int64(a->d, b->d);
-	if (rc != 0)
-		return rc;
-	return compare_int64(a->us, b->us);
+	auto a_us = interval_us(a);
+	auto b_us = interval_us(b);
+	if (a_us < b_us)
+		return -1;
+	if (a_us > b_us)
+		return 1;
+	return 0;
 }
 
 void

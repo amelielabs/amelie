@@ -151,6 +151,7 @@ select '60 minutes'::interval > '1 hour'::interval;
 select '59 minutes'::interval > '1 hour'::interval;
 select '61 minutes'::interval > '1 hour'::interval;
 explain select '61 minutes'::interval > '1 hour'::interval;
+select interval '25 hours' > interval '1 day';
 
 # test: interval > null
 select '1 hour'::interval > null;
