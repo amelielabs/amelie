@@ -46,6 +46,7 @@ auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 	str_advance(&bearer, 7);
 
 	auto jwt = &self->jwt;
+	jwt_decode_reset(jwt);
 	jwt_decode(jwt, &bearer);
 
 	// read header
