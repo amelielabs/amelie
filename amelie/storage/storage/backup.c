@@ -68,7 +68,7 @@ backup_prepare(Backup* self)
 }
 
 static void
-backup_file(char* path_base, char* path_relative, Buf* data)
+backup_file(char* path_base, char* path_relative, int mode, Buf* data)
 {
 	// <base>/backup/id.incomplete/<path_relative>
 	char path[PATH_MAX];
@@ -77,7 +77,7 @@ backup_file(char* path_base, char* path_relative, Buf* data)
 	File file;
 	file_init(&file);
 	defer(file_close, &file);
-	file_open_as(&file, path, O_CREAT|O_RDWR, 0644);
+	file_open_as(&file, path, O_CREAT|O_RDWR, mode);
 	if (! buf_empty(data))
 		file_write_buf(&file, data);
 	if (config()->storage_sync)
@@ -85,7 +85,7 @@ backup_file(char* path_base, char* path_relative, Buf* data)
 }
 
 static void
-backup_file_json(char* path_base, char* path_relative, Buf* data)
+backup_file_json(char* path_base, char* path_relative, int mode, Buf* data)
 {
 	// <base>/backup/id.incomplete/<path_relative>
 	char path[PATH_MAX];
@@ -100,7 +100,7 @@ backup_file_json(char* path_base, char* path_relative, Buf* data)
 	File file;
 	file_init(&file);
 	defer(file_close, &file);
-	file_open_as(&file, path, O_CREAT|O_RDWR, 0644);
+	file_open_as(&file, path, O_CREAT|O_RDWR, mode);
 	if (! buf_empty(buf))
 		file_write_buf(&file, buf);
 	if (config()->storage_sync)
@@ -134,10 +134,10 @@ backup_main(Backup* self)
 	fs_mkdir(0755, "{s}/wal", path);
 
 	// amelie.config
-	backup_file_json(path, "amelie.config", &self->config);
+	backup_file_json(path, "amelie.config", 0644, &self->config);
 
 	// amelie.state
-	backup_file(path, "amelie.state", &self->state);
+	backup_file(path, "amelie.state", 0600, &self->state);
 
 	// storage/ (hardlink checkpoint files)
 	archive_backup(&self->storage->archive, path);
