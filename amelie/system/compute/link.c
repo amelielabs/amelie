@@ -116,6 +116,14 @@ link_main(Link* self)
 			if (unlikely(eof))
 				break;
 
+			// transfer encoding request
+			if (http_find(http, "Transfer-Encoding", 17))
+			{
+				// 501 Not Implemented (disconnect)
+				client_501(client);
+				break;
+			}
+
 			// read content
 			auto limit = config()->recv;
 			auto limit_reached =

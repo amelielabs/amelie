@@ -115,3 +115,13 @@ client_413(Client* self)
 	http_end(buf);
 	tcp_write_buf(&self->tcp, buf);
 }
+
+static inline void
+client_501(Client* self)
+{
+	auto reply = &self->reply;
+	auto buf = http_begin_reply(reply, self->endpoint, "501 Not Implemented", 19, 0);
+	buf_write(buf, "Connection: close\r\n", 19);
+	http_end(buf);
+	tcp_write_buf(&self->tcp, buf);
+}
