@@ -269,6 +269,14 @@ drop index i on test;
 alter table test drop column b;
 drop table test;
 
+# test: drop column (not null)
+create table test (id int primary key, note int not null);
+insert into test values (1, 7);
+alter table test drop column note;
+insert into test values (2);
+select * from test;
+drop table test;
+
 # test: set default
 create table test (id int primary key, data int);
 alter table test set column data default 0;

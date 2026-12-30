@@ -222,6 +222,7 @@ table_column_drop(Catalog* self,
 
 	// mark column as being dropped
 	column_set_dropped(column, true);
+	constraints_set_not_null(&column->constraints, false);
 
 	// save previous constraints
 	constraints_write(&column->constraints, &tr->log.data, 0);
