@@ -147,7 +147,7 @@ data_obj_size(uint8_t* pos)
 }
 
 hot static inline bool
-data_array_find(uint8_t** pos, int position)
+data_array_find(uint8_t** pos, int64_t position)
 {
 	if (unlikely(data_is_null(*pos)))
 		return false;
@@ -181,7 +181,7 @@ data_array_last(uint8_t** pos)
 }
 
 static inline bool
-data_array_has(uint8_t* array, int position)
+data_array_has(uint8_t* array, int64_t position)
 {
 	return data_array_find(&array, position);
 }

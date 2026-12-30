@@ -29,6 +29,10 @@ select [123];
 select [-123];
 explain select [-123];
 
+# overflow
+select [10,20,30][4294967296];
+select [10,20,30][-4294967296];
+
 # test: array [double]
 select [123.321e0];
 select [-123.321e0];

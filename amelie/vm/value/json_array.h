@@ -85,7 +85,7 @@ value_array_pop_back(Value* result, uint8_t* json)
 static inline void
 value_array_put(Value*   result, Timezone* tz,
                 uint8_t* json,
-                int      idx,
+                int64_t  idx,
                 Value*   value)
 {
 	unpack_array(&json);
@@ -116,7 +116,7 @@ value_array_put(Value*   result, Timezone* tz,
 }
 
 static inline void
-value_array_remove(Value* result, uint8_t* json, int idx)
+value_array_remove(Value* result, uint8_t* json, int64_t idx)
 {
 	unpack_array(&json);
 

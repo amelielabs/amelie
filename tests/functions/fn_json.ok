@@ -234,6 +234,8 @@ select [1,2,3]::put(0, '0')::put(3, '1');
 error: put: array index 3 is out of bounds
 select [1,2,3]::put(0, '0')::put(-1, '1');
 error: put: array index -1 is out of bounds
+select put([10,20], 4294967296, 99);
+error: put: array index 0 is out of bounds
 # test: remove()
 select remove(null);
 error: remove(null) ⟵ expected 2 arguments
@@ -255,6 +257,8 @@ select remove([1], -1);
 error: remove: array index -1 is out of bounds
 select remove([1], -10);
 error: remove: array index -10 is out of bounds
+select remove([10,20], 4294967296);
+error: remove: array index 0 is out of bounds
 select remove([1, 2], 3);
 error: remove: array index 3 is out of bounds
 select remove([1, 2], 1);

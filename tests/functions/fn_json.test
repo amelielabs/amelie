@@ -73,6 +73,9 @@ select [1,2,3]::put(0, '0')::put(2, '1');
 select [1,2,3]::put(0, '0')::put(3, '1');
 select [1,2,3]::put(0, '0')::put(-1, '1');
 
+# overflow
+select put([10,20], 4294967296, 99);
+
 # test: remove()
 select remove(null);
 select remove(null, 0);
@@ -81,6 +84,9 @@ select remove([], 1);
 select remove([1], 0);
 select remove([1], -1);
 select remove([1], -10);
+
+# overflow
+select remove([10,20], 4294967296);
 
 select remove([1, 2], 3);
 select remove([1, 2], 1);

@@ -76,6 +76,16 @@ explain
 main
   0   json                0      0      0
   1   ret                 0      0      -
+select [10,20,30][4294967296];
+
+col1
+────
+null
+select [10,20,30][-4294967296];
+
+col1
+────
+null
 # test: array [double]
 select [123.321e0];
 
