@@ -34,11 +34,11 @@ interval_empty(Interval* self)
 	return !self->m && !self->d && !self->us;
 }
 
-void     interval_set(Interval*, Str*);
-int      interval_get(Interval*, char*, int);
-int      interval_compare(Interval*, Interval*);
-void     interval_add(Interval*, Interval*, Interval*);
-void     interval_sub(Interval*, Interval*, Interval*);
-void     interval_neg(Interval*, Interval*);
-void     interval_trunc(Interval*, Str*);
-uint64_t interval_extract(Interval*, Str*);
+void    interval_set(Interval*, Str*);
+int     interval_get(Interval*, char*, int);
+int     interval_compare(Interval*, Interval*);
+void    interval_add(Interval*, Interval*, Interval*);
+void    interval_sub(Interval*, Interval*, Interval*);
+void    interval_neg(Interval*, Interval*);
+void    interval_trunc(Interval*, Str*);
+int64_t interval_extract(Interval*, Str*);

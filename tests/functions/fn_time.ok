@@ -184,6 +184,17 @@ interval_trunc
 12 years 5 months 3 days 2 hours 47 minutes 33 seconds 500 ms 400 us
 select interval_trunc("day", 1);
 error: interval_trunc(string, ❰int❱ ⟵ expected interval
+# test: interval_trunc(negative interval)
+select interval_trunc(INTERVAL '-1 hour 30 minutes', 'hour');
+
+interval_trunc
+──────────────
+
+select interval_trunc(INTERVAL '-1 hour -30 minutes', 'hour');
+
+interval_trunc
+──────────────
+-1 hour
 # test: date_trunc(timestamp year)
 select date_trunc(null, TIMESTAMP '2001-01-16 20:38:40');
 
@@ -643,6 +654,17 @@ explain
 main
   0   value               0      -      0     # int
   1   ret                 0      0      -
+# test: extract from -interval
+select extract('hour' FROM INTERVAL '-90 minutes');
+
+extract
+───────
+-1
+select extract('minute' FROM INTERVAL '-90 minutes');
+
+extract
+───────
+-30
 # test: extract from timestamp
 select extract(us FROM TIMESTAMP '2001-01-16 20:38:40.123456');
 

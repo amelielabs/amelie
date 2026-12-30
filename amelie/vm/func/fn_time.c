@@ -224,7 +224,7 @@ fn_extract(Call* self)
 			call_error_at(self, 2, "failed to find timezone '{str}'", name);
 	}
 
-	uint64_t value;
+	int64_t value;
 	if (argv[0].type == TYPE_STRING)
 	{
 		if (argv[1].type == TYPE_INTERVAL)

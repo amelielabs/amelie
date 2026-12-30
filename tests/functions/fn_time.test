@@ -79,6 +79,10 @@ select interval_trunc(INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500 m
 select interval_trunc(INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500 ms 400 us', 'us');
 select interval_trunc("day", 1);
 
+# test: interval_trunc(negative interval)
+select interval_trunc(INTERVAL '-1 hour 30 minutes', 'hour');
+select interval_trunc(INTERVAL '-1 hour -30 minutes', 'hour');
+
 # test: date_trunc(timestamp year)
 select date_trunc(null, TIMESTAMP '2001-01-16 20:38:40');
 select date_trunc('year', TIMESTAMP '2001-01-16 20:38:40');
@@ -249,6 +253,10 @@ select extract(min FROM INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500
 select extract('min' FROM INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500 ms');
 select EXTRACT(min FROM INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500 ms');
 explain select EXTRACT(min FROM INTERVAL '12 years 5 month 3 days 2 hr 47 min 33 sec 500 ms');
+
+# test: extract from -interval
+select extract('hour' FROM INTERVAL '-90 minutes');
+select extract('minute' FROM INTERVAL '-90 minutes');
 
 # test: extract from timestamp
 select extract(us FROM TIMESTAMP '2001-01-16 20:38:40.123456');

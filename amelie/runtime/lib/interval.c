@@ -418,31 +418,31 @@ interval_trunc(Interval* self, Str* field)
 		break;
 	case INTERVAL_DAY:
 	{
-		const auto hour = 24ULL * 60 * 60 * 1000 * 1000;
+		const auto hour = 24LL * 60 * 60 * 1000 * 1000;
 		self->us = (self->us / hour) * hour;
 		break;
 	}
 	case INTERVAL_HOUR:
 	{
-		const auto min = 60ULL * 60 * 1000 * 1000;
+		const auto min = 60LL * 60 * 1000 * 1000;
 		self->us = (self->us / min) * min;
 		break;
 	}
 	case INTERVAL_MINUTE:
 	{
-		const auto sec = 60ULL * 1000 * 1000;
+		const auto sec = 60LL * 1000 * 1000;
 		self->us = (self->us / sec) * sec;
 		break;
 	}
 	case INTERVAL_SECOND:
 	{
-		const auto sec = 1000ULL * 1000;
+		const auto sec = 1000LL * 1000;
 		self->us = (self->us / sec) * sec;
 		break;
 	}
 	case INTERVAL_MILLISECOND:
 	{
-		const auto ms = 1000ULL;
+		const auto ms = 1000LL;
 		self->us = (self->us / ms) * ms;
 		break;
 	}
@@ -451,14 +451,14 @@ interval_trunc(Interval* self, Str* field)
 	}
 }
 
-uint64_t
+int64_t
 interval_extract(Interval* self, Str* field)
 {
 	int rc = interval_read_field(field);
 	if (rc == -1)
 		interval_error_field(field);
 
-	uint64_t result;
+	int64_t result;
 	switch (rc) {
 	case INTERVAL_YEAR:
 		result = self->m / 12;
@@ -470,16 +470,16 @@ interval_extract(Interval* self, Str* field)
 		result = self->d;
 		break;
 	case INTERVAL_HOUR:
-		result = (self->us / (60ULL * 60 * 1000 * 1000));
+		result = (self->us / (60LL * 60 * 1000 * 1000));
 		break;
 	case INTERVAL_MINUTE:
-		result = (self->us % (60ULL * 60 * 1000 * 1000)) / (60ULL * 1000 * 1000);
+		result = (self->us % (60LL * 60 * 1000 * 1000)) / (60LL * 1000 * 1000);
 		break;
 	case INTERVAL_SECOND:
-		result = (self->us % (60ULL * 1000 * 1000)) / (1000ULL * 1000);
+		result = (self->us % (60LL * 1000 * 1000)) / (1000LL * 1000);
 		break;
 	case INTERVAL_MILLISECOND:
-		result = (self->us % (1000ULL * 1000)) / (1000ULL);
+		result = (self->us % (1000LL * 1000)) / (1000LL);
 		break;
 	case INTERVAL_MICROSECOND:
 		result = (self->us % (1000));
