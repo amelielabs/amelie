@@ -146,6 +146,7 @@ explain select 1 > 1.11e0;
 select 1 > 0.11;
 select 1 > 1.11;
 explain select 1 > 1.11;
+select 10000 > decimal '1.000000000000000';
 
 # test: int > timestamp
 select 1 > current_timestamp;

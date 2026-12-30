@@ -645,8 +645,10 @@ decimal_compareei(uint64_t a, int64_t b)
 
 	if (scale > 0)
 	{
-		if (unlikely(int64_mul_overflow(&b, b, decimal_pow10[scale])))
+		int64_t scaled = b;
+		if (unlikely(int64_mul_overflow(&scaled, b, decimal_pow10[scale])))
 			return (b > 0) ? -1 : 1;
+		b = scaled;
 	}
 
 	if (unlikely(b > DECIMAL_MAX))
@@ -665,8 +667,10 @@ decimal_compareie(int64_t a, uint64_t b)
 	auto value = decimal_value(b);
 	if (scale > 0)
 	{
-		if (unlikely(int64_mul_overflow(&a, a, decimal_pow10[scale])))
+		int64_t scaled = a;
+		if (unlikely(int64_mul_overflow(&scaled, a, decimal_pow10[scale])))
 			return (a > 0) ? 1 : -1;
+		a = scaled;
 	}
 
 	if (unlikely(a > DECIMAL_MAX))

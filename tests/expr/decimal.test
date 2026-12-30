@@ -118,6 +118,7 @@ select 1.13 > 1.13;
 select 1.14 > 1.13;
 explain select 1.11 > 1.13;
 select 0.000000000000001 > decimal '0';
+select decimal '10000' > decimal '1.000000000000000';
 
 # test: decimal > null
 select 0.11 > null;
@@ -150,6 +151,7 @@ select 0.11 < 1;
 select 1.11 < 1;
 select 1.0 < 1;
 explain select 11.1 < 1;
+select decimal '1.000000000000000' < 10000;
 
 # test: decimal < decimal
 select 0.11 < 1.2;
