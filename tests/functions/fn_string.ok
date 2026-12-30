@@ -305,6 +305,10 @@ substr
 т
 select "привет"::substr(7, 1);
 error: substr(string, ❰int❱ ⟵ position is out of bounds
+select substr('hi', -1);
+error: substr(string, ❰int❱ ⟵ position is out of bounds
+select substr('hi', -5, 2);
+error: substr(string, ❰int❱ ⟵ position is out of bounds
 # test: strpos()
 select null::strpos("");
 

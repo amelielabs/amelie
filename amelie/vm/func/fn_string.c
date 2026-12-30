@@ -207,7 +207,7 @@ fn_substr(Call* self)
 	auto pos = argv[1].integer;
 
 	// position starts from 1
-	if (pos == 0)
+	if (pos <= 0)
 		call_error_at(self, 1, "position is out of bounds");
 	pos--;
 

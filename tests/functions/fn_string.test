@@ -95,6 +95,9 @@ select "привет"::substr(5, 1);
 select "привет"::substr(6, 1);
 select "привет"::substr(7, 1);
 
+select substr('hi', -1);
+select substr('hi', -5, 2);
+
 # test: strpos()
 select null::strpos("");
 select "hello"::strpos("");
