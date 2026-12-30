@@ -21,6 +21,8 @@ select 1::int(123);
 # test: int(double)
 select 3.14e0::int;
 
+select 16777217e0::int;
+
 # test: int(decimal)
 select 3.14::int;
 
@@ -36,6 +38,9 @@ select '1423abc'::int;
 # test: int(json)
 select 123::json::int;
 select 'hi'::json::int;
+
+select 16777217e0::json::int;
+select (-16777217e0)::json::int as c;
 
 # test: int(timestamp)
 select 1722517792056945::timestamp;

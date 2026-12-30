@@ -252,15 +252,16 @@ always_inline hot static inline void
 pack_real(uint8_t** pos, double value)
 {
 	uint8_t* data = *pos;
-	if (value >= FLT_MIN && value <= FLT_MAX)
+	if (pack_size_is_float(value))
 	{
+		auto fp = (float)value;
 		*data = DATA_REAL32;
-		*(float*)(data + data_size_type()) = value;
+		memcpy(data + data_size_type(), &fp, sizeof(float));
 		*pos += data_size_type() + sizeof(float);
 	} else
 	{
 		*data = DATA_REAL64;
-		*(double*)(data + data_size_type()) = value;
+		memcpy(data + data_size_type(), &value, sizeof(double));
 		*pos += data_size_type() + sizeof(double);
 	}
 }

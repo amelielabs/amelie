@@ -148,10 +148,18 @@ data_size_bool(void)
 	return data_size_type();
 }
 
+always_inline hot static inline bool
+pack_size_is_float(double value)
+{
+	auto fp = (float)value;
+	return ((double)fp == value) &&
+	       !(value == 0.0 && (signbit(value) != signbit(fp)));
+}
+
 always_inline hot static inline int
 data_size_real(double value)
 {
-	if (value >= FLT_MIN && value <= FLT_MAX)
+	if (pack_size_is_float(value))
 		return data_size_type() + sizeof(float);
 	return data_size_type() + sizeof(double);
 }

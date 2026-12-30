@@ -51,6 +51,11 @@ select 3.14e0::int;
 int
 ───
 3
+select 16777217e0::int;
+
+int
+───
+16777217
 # test: int(decimal)
 select 3.14::int;
 
@@ -89,6 +94,16 @@ int
 123
 select 'hi'::json::int;
 error: int(❰json❱ ⟵ failed to cast string
+select 16777217e0::json::int;
+
+int
+───
+16777217
+select (-16777217e0)::json::int as c;
+
+c
+─
+-16777217
 # test: int(timestamp)
 select 1722517792056945::timestamp;
 
