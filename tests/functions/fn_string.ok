@@ -586,6 +586,8 @@ select "  привет  "::ltrim(" пр");
 ltrim
 ─────
 ивет  
+select ltrim('a', decode('gA==', 'base64'));
+error: ltrim(string, ❰string❱ ⟵ invalid string
 # test: rtrim()
 select null::rtrim();
 

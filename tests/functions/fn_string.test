@@ -167,6 +167,9 @@ select "$$123"::ltrim("$");
 select "$$"::ltrim("$");
 select "  привет  "::ltrim(" пр");
 
+# invalid utf8
+select ltrim('a', decode('gA==', 'base64'));
+
 # test: rtrim()
 select null::rtrim();
 select ""::rtrim();

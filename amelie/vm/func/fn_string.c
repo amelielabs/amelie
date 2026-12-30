@@ -356,6 +356,9 @@ str_ltrim(Call* call, Str* self, char* filter, char* filter_end)
 		for (auto at = filter; at < filter_end; )
 		{
 			auto at_size = utf8_sizeof(*at);
+			if (unlikely(at_size == -1))
+				call_error_at(call, 1, "invalid string");
+
 			if (pos_size == at_size && !memcmp(pos, at, at_size))
 			{
 				match = true;
@@ -381,12 +384,15 @@ str_rtrim(Call* call, Str* self, char* filter, char* filter_end)
 	{
 		utf8_backward(&pos);
 		auto pos_size = utf8_sizeof(*pos);
+		if (unlikely(pos_size == -1))
+			call_error_at(call, 0, "invalid string");
+
 		auto match = false;
 		for (auto at = filter; at < filter_end; )
 		{
 			auto at_size = utf8_sizeof(*at);
 			if (unlikely(at_size == -1))
-				call_error_at(call, 0, "invalid string");
+				call_error_at(call, 1, "invalid string");
 
 			if (pos_size == at_size && !memcmp(pos, at, at_size))
 			{
