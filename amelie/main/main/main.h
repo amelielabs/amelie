@@ -31,6 +31,6 @@ main_advance(Main* self, int advance)
 }
 
 void main_init(Main*, int, char**);
-void main_configure(Main*);
+void main_configure(Main*, bool);
 void main_free(Main*);
 void main_runtime(void*, int, char**);

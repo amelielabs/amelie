@@ -20,6 +20,7 @@ struct MainCmd
 	MainCmdFunction function;
 	bool            home;
 	bool            configure;
+	bool            client;
 	const char*     name;
 	const char*     description;
 };

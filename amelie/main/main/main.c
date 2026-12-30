@@ -71,12 +71,27 @@ main_save(Main* self)
 }
 
 void
-main_configure(Main* self)
+main_configure(Main* self, bool client)
 {
 	auto endpoint = &self->endpoint;
 	auto argc     = self->argc;
 	auto argv     = self->argv;
 
+	// amelie start/stop <path>
+	if (! client)
+	{
+		if (argc == 0)
+			error("path expected");
+
+		// path
+		str_set_cstr(&endpoint->path, argv[0]);
+
+		// point to the options
+		main_advance(self, 1);
+		return;
+	}
+
+	// client options
 	if (argc == 0)
 		error("uri or path expected");
 
@@ -183,7 +198,7 @@ main_entry(Main* self)
 
 		main_load(self);
 		defer(main_save, self);
-		main_configure(self);
+		main_configure(self, true);
 		main_cli(self);
 		return;
 	}
@@ -196,7 +211,7 @@ main_entry(Main* self)
 
 	// execute command
 	if (command->configure)
-		main_configure(self);
+		main_configure(self, command->client);
 
 	command->function(self);
 }

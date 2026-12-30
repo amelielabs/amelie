@@ -60,14 +60,14 @@ MainCmd
 main_cmds[] =
 {
 	// server
-	{ cmd_start, false, true,  "start", "Start database"                    },
-	{ cmd_stop,  false, true,  "stop",  "Stop database"                     },
+	{ cmd_start, false, true,  false, "start", "Start database"                    },
+	{ cmd_stop,  false, true,  false, "stop",  "Stop database"                     },
 
 	// client
-	{ main_cli,  true,  true,  "cli",   "Open interactive console"          },
-	{ cmd_copy,  true,  true,  "copy",  "Copy data files into the database" },
-	{ cmd_bench, true,  true,  "bench", "Run benchmarks"                    },
-	{ cmd_test,  false, false, "test",  "Run tests"                         },
-	{ cmd_dst,   false, false, "dst",   "Run deterministic simulation"      },
-	{ NULL,      false, false,  NULL,    NULL                               },
+	{ main_cli,  true,  true,  true,  "cli",   "Open interactive console"          },
+	{ cmd_copy,  true,  true,  true,  "copy",  "Copy data files into the database" },
+	{ cmd_bench, true,  true,  true,  "bench", "Run benchmarks"                    },
+	{ cmd_test,  false, false, false, "test",  "Run tests"                         },
+	{ cmd_dst,   false, false, false, "dst",   "Run deterministic simulation"      },
+	{ NULL,      false, false, false,  NULL,    NULL                               },
 };
