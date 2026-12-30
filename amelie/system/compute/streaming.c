@@ -136,7 +136,7 @@ streaming(Link* self)
 		// 400 Bad Request
 		buf_reset(req->output.buf);
 		output_error(&req->output, &am_self()->error);
-		client_400(self->client, req->output.buf);
+		client_400(self->client, req->output.buf, true);
 		return;
 	}
 

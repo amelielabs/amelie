@@ -353,13 +353,9 @@ http_begin_reply(Http*    self, Endpoint* endpoint,
 	}
 
 	// content-length
-	if (size > 0)
-	{
-		buf_write(buf, "Content-Length: ", 16);
-		buf_format(buf, "{u64}", size);
-		buf_write(buf, "\r\n", 2);
-	}
-
+	buf_write(buf, "Content-Length: ", 16);
+	buf_format(buf, "{u64}", size);
+	buf_write(buf, "\r\n", 2);
 	return buf;
 }
 

@@ -85,11 +85,13 @@ client_204(Client* self)
 }
 
 static inline void
-client_400(Client* self, Buf* content)
+client_400(Client* self, Buf* content, bool close)
 {
 	auto reply = &self->reply;
 	auto buf = http_begin_reply(reply, self->endpoint, "400 Bad Request", 15,
 	                            content? buf_size(content): 0);
+	if (close)
+		buf_write(buf, "Connection: close\r\n", 19);
 	http_end(buf);
 	if (content)
 		tcp_write_pair(&self->tcp, buf, content);
@@ -98,30 +100,34 @@ client_400(Client* self, Buf* content)
 }
 
 static inline void
-client_401(Client* self)
+client_401(Client* self, bool close)
 {
 	auto reply = &self->reply;
 	auto buf = http_begin_reply(reply, self->endpoint, "401 Unauthorized", 16, 0);
-	buf_write(buf, "Connection: close\r\n", 19);
+	if (close)
+		buf_write(buf, "Connection: close\r\n", 19);
 	http_end(buf);
 	tcp_write_buf(&self->tcp, buf);
 }
 
 static inline void
-client_413(Client* self)
+client_413(Client* self, bool close)
 {
 	auto reply = &self->reply;
 	auto buf = http_begin_reply(reply, self->endpoint, "413 Payload Too Large", 21, 0);
+	if (close)
+		buf_write(buf, "Connection: close\r\n", 19);
 	http_end(buf);
 	tcp_write_buf(&self->tcp, buf);
 }
 
 static inline void
-client_501(Client* self)
+client_501(Client* self, bool close)
 {
 	auto reply = &self->reply;
 	auto buf = http_begin_reply(reply, self->endpoint, "501 Not Implemented", 19, 0);
-	buf_write(buf, "Connection: close\r\n", 19);
+	if (close)
+		buf_write(buf, "Connection: close\r\n", 19);
 	http_end(buf);
 	tcp_write_buf(&self->tcp, buf);
 }

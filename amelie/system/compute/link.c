@@ -120,7 +120,7 @@ link_main(Link* self)
 			if (http_find(http, "Transfer-Encoding", 17))
 			{
 				// 501 Not Implemented (disconnect)
-				client_501(client);
+				client_501(client, true);
 				break;
 			}
 
@@ -131,7 +131,7 @@ link_main(Link* self)
 			if (unlikely(limit_reached))
 			{
 				// 413 Payload Too Large (disconnect)
-				client_413(client);
+				client_413(client, true);
 				break;
 			}
 		}
@@ -140,7 +140,7 @@ link_main(Link* self)
 		if (! link_endpoint(self))
 		{
 			// 400 Bad Request
-			client_400(client, req->output.buf);
+			client_400(client, req->output.buf, false);
 
 			link_reset(self);
 			http_reset(http);
@@ -151,7 +151,7 @@ link_main(Link* self)
 		if (! link_auth(self))
 		{
 			// 401 Unauthorized (disconnect)
-			client_401(client);
+			client_401(client, true);
 			break;
 		}
 
@@ -168,7 +168,7 @@ link_main(Link* self)
 		case LINK_ERROR:
 		{
 			// 400 Bad Request
-			client_400(client, req->output.buf);
+			client_400(client, req->output.buf, false);
 			break;
 		}
 		case LINK_EXECUTE:
@@ -186,7 +186,7 @@ link_main(Link* self)
 			}
 
 			// 400 Bad Request
-			client_400(client, req->output.buf);
+			client_400(client, req->output.buf, false);
 			break;
 		}
 		case LINK_STREAM:
