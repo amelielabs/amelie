@@ -69,7 +69,7 @@ jwt_decode(JwtDecode* self, Str* token)
 	str_advance(digest, str_size(&self->payload) + 1);
 
 	// save string used for the digest (header.payload)
-	auto start = token->pos + 7;
+	auto start = token->pos;
 	str_set(&self->digest_origin, start, (digest->pos - start) - 1);
 
 	// digest
