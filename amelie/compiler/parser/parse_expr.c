@@ -1008,12 +1008,6 @@ parse_op(Stmt*     self, Expr* expr,
 		// expr NOT BETWEEN expr AND expr
 		// expr BETWEEN expr AND expr
 
-		// save last position in the names list
-		auto between_end = 0;
-		if (expr && expr->names)
-			between_end = expr->names->count;
-		ast->integer = between_end;
-
 		// exclude AND and OR from parsing
 		Expr lr_expr;
 		if (expr)
@@ -1022,7 +1016,13 @@ parse_op(Stmt*     self, Expr* expr,
 			expr_init(&lr_expr);
 		lr_expr.and_or = false;
 
+		// expr AND expr
 		auto l = parse_expr(self, &lr_expr);
+
+		// save last position in the names list
+		if (expr && expr->names)
+			ast->integer = expr->names->count;
+
 		auto and = stmt_expect(self, KAND);
 		and->l = l;
 		and->r = parse_expr(self, &lr_expr);
