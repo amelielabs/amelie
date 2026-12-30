@@ -260,6 +260,15 @@ parse_select(Stmt* self, From* outer, bool subquery)
 		// during resolve
 	}
 
+	// require FROM for WHERE, LIMIT and OFFSET
+	if (from_empty(&select->from))
+	{
+		if (select->expr_where ||
+		    select->expr_limit ||
+		    select->expr_offset)
+			stmt_error(self, NULL, "FROM is missing");
+	}
+
 	return select;
 }
 

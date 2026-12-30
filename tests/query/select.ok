@@ -589,5 +589,12 @@ id
 ──
 1
 drop table test;
+# test: select (no from)
+select 123 where true;
+error: select 123 where true❰;❱ ⟵ FROM is missing
+select 123 limit 1;
+error: select 123 limit 1❰;❱ ⟵ FROM is missing
+select 123 offset 1;
+error: select 123 offset 1❰;❱ ⟵ FROM is missing
 disconnect S0;
 close E0;
