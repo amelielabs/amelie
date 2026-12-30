@@ -20,7 +20,7 @@ struct Avg
 		double   sum_double;
 		uint64_t sum_decimal;
 	};
-	uint64_t count;
+	int64_t count;
 };
 
 static inline void

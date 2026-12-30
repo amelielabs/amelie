@@ -98,6 +98,9 @@ explain select avg(id) from test;
 select avg(id) from test;
 select avg(data) from test;
 
+# test: select avg(int) from expr
+select avg(it::int) as a, sum(it::int)/count(it::int) as b from ([-2,-4,null]) it;
+
 # test: select avg(column double) from table empty
 select avg(data2) from test_empty;
 

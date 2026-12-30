@@ -617,6 +617,12 @@ select avg(data) from test;
 avg
 ───
 1
+# test: select avg(int) from expr
+select avg(it::int) as a, sum(it::int)/count(it::int) as b from ([-2,-4,null]) it;
+
+a   b
+────────
+-3  -3
 # test: select avg(column double) from table empty
 select avg(data2) from test_empty;
 
