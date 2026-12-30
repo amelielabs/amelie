@@ -65,7 +65,7 @@ auth_jwt(Auth* self, Db* db, Endpoint* endpoint, uint64_t* expire)
 		error("auth: db '{str}' token has invalid iat/exp fields", &sub);
 
 	// ensure token has not expired
-	int64_t now = time_us();
+	int64_t now = time_ms() / 1000;
 	if (now >= exp)
 		error("auth: db '{str}' token has expired", &sub);
 
@@ -119,7 +119,7 @@ auth_run(Auth* self, Endpoint* endpoint, Token* token)
 	auto token_str = &endpoint->token;
 	if (likely(! token_empty(token)))
 	{
-		auto now = time_us();
+		auto now = time_ms() / 1000;
 		if (likely(token->seq_secret == seq_secret &&
 		           token->expire > now &&
 		           str_compare(db_name, &token->db) &&
