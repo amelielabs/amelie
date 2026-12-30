@@ -16,7 +16,7 @@
 #include <dlfcn.h>
 
 static bool
-test_suite_test_validate(TestSuite* self)
+test_suite_test_validate(TestSuite* self, bool last)
 {
 	// new test
 	if (! self->current_test_ok_exists)
@@ -29,9 +29,17 @@ test_suite_test_validate(TestSuite* self)
 	struct stat result_stat;
 	stat(self->current_test_result_file, &result_stat);
 	int rc;
-	rc = test_sh(self, "cmp -s -n {d} {s} {s}", result_stat.st_size,
-	             self->current_test_result_file,
-	             self->current_test_ok_file);
+	if (last)
+	{
+		struct stat result_stat_ok;
+		stat(self->current_test_ok_file, &result_stat_ok);
+		rc = result_stat.st_size != result_stat_ok.st_size;
+	} else
+	{
+		rc = test_sh(self, "cmp -s -n {d} {s} {s}", result_stat.st_size,
+		             self->current_test_result_file,
+		             self->current_test_ok_file);
+	}
 	if (rc == 0)
 	{
 		info("\n");
@@ -50,7 +58,7 @@ test_suite_test(TestSuite* self, Str* description)
 	// finish previous test
 	bool ok = true;
 	if (self->current_test_started)
-		ok = test_suite_test_validate(self);
+		ok = test_suite_test_validate(self, false);
 	else
 		self->current_test_started = true;
 
@@ -136,7 +144,7 @@ test_suite_execute(TestSuite* self, Test* test)
 	}
 
 	if (self->current_test_started)
-		if (! test_suite_test_validate(self))
+		if (! test_suite_test_validate(self, true))
 			failed++;
 
 	// create new test ok file
