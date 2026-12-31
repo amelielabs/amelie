@@ -147,5 +147,16 @@ end;
 select * from test;
 drop table test;
 
+# test: delete scan
+create table customers(id int primary key, email_ok bool, sms_ok bool);
+insert into customers values (1,true,false),(2,false,false),(3,false,null),(4,null,false),(5,null,true),(6,null,null);
+select id from customers where (email_ok or sms_ok) order by id;
+select id from customers where not (email_ok or sms_ok) order by id;
+select id from customers where not email_ok and not sms_ok order by id;
+select id from customers where email_ok=false and sms_ok=false order by id;
+delete from customers where not (email_ok or sms_ok);
+select id from customers order by id;
+drop table customers;
+
 disconnect S0;
 close E0;

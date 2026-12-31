@@ -773,7 +773,7 @@ cor:
 	a = &r[op->a];
 	b = &r[op->b];
 	c = &r[op->c];
-	if (unlikely(b->type == TYPE_NULL && c->type == TYPE_NULL))
+	if (unlikely(b->type == TYPE_NULL || c->type == TYPE_NULL))
 		value_set_null(a);
 	else
 		value_set_bool(a, value_is_true(b) || value_is_true(c));

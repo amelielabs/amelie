@@ -106,12 +106,12 @@ select true or null;
 
 col1
 ────
-true
+null
 select false or null;
 
 col1
 ────
-false
+null
 # test: not
 select not true;
 
