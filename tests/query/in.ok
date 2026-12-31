@@ -209,5 +209,11 @@ select 1 not in (0,2,3);
 col1
 ────
 true
+# test: in (different types)
+select 1 = 1e0 as a, 1 in (1e0) as b;
+
+a      b
+──────────────
+true   true
 disconnect S0;
 close E0;

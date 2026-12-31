@@ -51,31 +51,83 @@ value_is_true(Value* a)
 always_inline hot static inline int
 value_compare(Value* a, Value* b)
 {
-	if (a->type != b->type)
-		return (a->type > b->type) ? 1 : -1;
-
 	switch (a->type) {
 	case TYPE_NULL:
-		return 0;
-	case TYPE_BOOL:
+	{
+		if (b->type == TYPE_NULL)
+			return 0;
+		break;
+	}
 	case TYPE_INT:
+	case TYPE_BOOL:
 	case TYPE_DATE:
 	case TYPE_TIMESTAMP:
-		return compare_int64(a->integer, b->integer);
+	{
+		if (b->type == TYPE_INT  ||
+		    b->type == TYPE_BOOL ||
+		    b->type == TYPE_DATE ||
+		    b->type == TYPE_TIMESTAMP)
+			return compare_int64(a->integer, b->integer);
+		if (b->type == TYPE_DECIMAL)
+			return decimal_compareie(a->integer, b->decimal);
+		if (b->type == TYPE_DOUBLE)
+			return compare_int64(a->integer, (int64_t)b->dbl);
+		break;
+	}
 	case TYPE_DOUBLE:
-		return compare_double(a->dbl, b->dbl);
+	{
+		if (b->type == TYPE_DOUBLE)
+			return compare_double(a->dbl, b->dbl);
+		if (b->type == TYPE_INT  ||
+		    b->type == TYPE_BOOL ||
+		    b->type == TYPE_DATE ||
+		    b->type == TYPE_TIMESTAMP)
+			return compare_double(a->dbl, (double)b->integer);
+		if (b->type == TYPE_DECIMAL)
+			return compare_double(a->dbl, decimal_get_double(b->decimal));
+		break;
+	}
 	case TYPE_DECIMAL:
-		return decimal_compare(a->decimal, b->decimal);
+	{
+		if (b->type == TYPE_DECIMAL)
+			return decimal_compare(a->decimal, b->decimal);
+		if (b->type == TYPE_INT  ||
+		    b->type == TYPE_BOOL ||
+		    b->type == TYPE_DATE ||
+		    b->type == TYPE_TIMESTAMP)
+			return decimal_compareei(a->decimal, b->integer);
+		if (b->type == TYPE_DOUBLE)
+			return compare_double(decimal_get_double(a->decimal), b->dbl);
+		break;
+	}
 	case TYPE_INTERVAL:
-		return interval_compare(&a->interval, &b->interval);
+		if (b->type == TYPE_INTERVAL)
+			return interval_compare(&a->interval, &b->interval);
+		break;
 	case TYPE_UUID:
-		return uuid_compare(&a->uuid, &b->uuid);
+	{
+		if (b->type == TYPE_UUID)
+			return uuid_compare(&a->uuid, &b->uuid);
+		break;
+	}
 	case TYPE_STRING:
-		return str_compare_fn(&a->string, &b->string);
+	{
+		if (b->type == TYPE_STRING)
+			return str_compare_fn(&a->string, &b->string);
+		break;
+	}
 	case TYPE_JSON:
-		return data_compare(a->json, b->json);
+	{
+		if (b->type == TYPE_JSON)
+			return data_compare(a->json, b->json);
+		break;
+	}
 	case TYPE_VECTOR:
-		return vector_compare(a->vector_dim, b->vector_dim, a->vector, b->vector);
+	{
+		if (b->type == TYPE_VECTOR)
+			return vector_compare(a->vector_dim, b->vector_dim, a->vector, b->vector);
+		break;
+	}
 	// TYPE_AVG
 	// TYPE_REF
 	// TYPE_STORE
@@ -83,11 +135,11 @@ value_compare(Value* a, Value* b)
 	// TYPE_CURSOR_STORE
 	// TYPE_CURSOR_JSON
 	default:
+		// error("unsupported operation");
 		break;
 	}
 
-	error("unsupported operation");
-	return -1;
+	return (a->type > b->type) ? 1 : -1;
 }
 
 hot static inline int

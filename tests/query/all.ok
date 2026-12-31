@@ -59,6 +59,11 @@ select 0 = all([1, 1, null]);
 col1
 ────
 false
+select 1 = all([1e0]);
+
+col1
+────
+true
 # test: >= all ([])
 select 1 >= all([1,2]);
 

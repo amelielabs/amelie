@@ -148,6 +148,11 @@ select 3 < any([1,2, null]);
 col1
 ────
 null
+select 2 < 1e0 as a, 2 < any([1e0]) as b;
+
+a      b
+──────────────
+false  false
 # test: = any
 create table test (id int primary key, data int);
 select 1 = any(select id from test);
@@ -192,6 +197,11 @@ select 3 = any(select data from test);
 col1
 ────
 null
+select 1 = any(select 1e0);
+
+col1
+────
+true
 # test: >= any
 select 1 >= any(select id from test);
 

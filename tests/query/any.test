@@ -46,6 +46,7 @@ select 0 < any([1,2]);
 select 3 < any([1,2]);
 select 1 < any([1,2, null]);
 select 3 < any([1,2, null]);
+select 2 < 1e0 as a, 2 < any([1e0]) as b;
 
 # test: = any
 create table test (id int primary key, data int);
@@ -60,6 +61,7 @@ select null = any(select id from test);
 select 1 = any(select id from test);
 select 3 = any(select id from test);
 select 3 = any(select data from test);
+select 1 = any(select 1e0);
 
 # test: >= any
 select 1 >= any(select id from test);

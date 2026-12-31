@@ -21,6 +21,7 @@ select 1 = all([1, 2, null]);
 select 1 = all([1, 1, null]);
 select 0 = all([1, 2, null]);
 select 0 = all([1, 1, null]);
+select 1 = all([1e0]);
 
 # test: >= all ([])
 select 1 >= all([1,2]);
