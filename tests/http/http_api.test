@@ -13,10 +13,12 @@ select * from test;
 
 # test: POST /db/rel (csv)
 create table imports(id int primary key, a text, b text);
-
 post /amelie/imports text/csv application/json 1,,x;
 post /amelie/imports text/csv application/json 2,x,;
 post /amelie/imports text/csv application/json 3,x,"";
+post /amelie/imports text/csv application/json 4,"a""b",;
+post /amelie/imports text/csv application/json 5,"a,b",;
+
 select * from imports;
 
 drop table imports;

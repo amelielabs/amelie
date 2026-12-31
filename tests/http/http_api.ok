@@ -19,6 +19,8 @@ create table imports(id int primary key, a text, b text);
 post /amelie/imports text/csv application/json 1,,x;
 post /amelie/imports text/csv application/json 2,x,;
 post /amelie/imports text/csv application/json 3,x,"";
+post /amelie/imports text/csv application/json 4,"a""b",;
+post /amelie/imports text/csv application/json 5,"a,b",;
 select * from imports;
 
 id  a     b
@@ -26,6 +28,8 @@ id  a     b
 1   null  x
 2   x     null
 3   x     
+4   a\"b  null
+5   a,b   null
 drop table imports;
 # test: POST /db/rel (udf)
 create function test_func (arg int)

@@ -762,7 +762,12 @@ parse_value_string(Local* local, Column* column, Value* value, Str* str)
 	}
 	case TYPE_STRING:
 	{
-		value_set_string(value, str, NULL);
+		auto buf = buf_create();
+		errdefer_buf(buf);
+		buf_write_str(buf, str);
+		Str string;
+		buf_str(buf, &string);
+		value_set_string(value, &string, buf);
 		return;
 	}
 	case TYPE_JSON:
