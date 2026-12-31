@@ -6,19 +6,28 @@ connect E0 S0 127.0.0.1:3485;
 # test: POST /db/rel (table)
 create table test (id int primary key, data string);
 
+post /amelie/test - - {"id": 1, "data": "hello world"};
+post /amelie/test - - [{"id": 2}, {"id": 3}];
+post /amelie/test - - [[4, 'a'], [5, 'b']];
+select * from test;
+
+# test: POST /db/rel (csv)
+create table imports(id int primary key, a text, b text);
+
+post /amelie/imports text/csv application/json 1,,x;
+post /amelie/imports text/csv application/json 2,x,;
+post /amelie/imports text/csv application/json 3,x,"";
+select * from imports;
+
+drop table imports;
+
+# test: POST /db/rel (udf)
 create function test_func (arg int)
 return int
 begin
 	return arg * 2;
 end;
 
-post /amelie/test - - {"id": 1, "data": "hello world"};
-post /amelie/test - - [{"id": 2}, {"id": 3}];
-post /amelie/test - - [[4, 'a'], [5, 'b']];
-
-select * from test;
-
-# test: POST /db/rel (udf)
 post /amelie/test_func - - {"arg": 15};
 
 disconnect S0;

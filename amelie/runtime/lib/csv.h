@@ -136,7 +136,7 @@ csv_next(Csv* self, Str* value)
 		{
 			if (*self->pos == self->delimiter ||
 			    *self->pos == '\r' ||
-				*self->pos == '\n')
+			    *self->pos == '\n')
 				break;
 			self->pos++;
 		}

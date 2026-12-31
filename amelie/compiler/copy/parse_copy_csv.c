@@ -53,7 +53,8 @@ copy_row(Parser* self, Columns* columns, Set* values, Csv* csv)
 			break;
 		default:
 			// eof, eol
-			error("csv row is incomplete");
+			if (! list_is_last(&columns->list, &column->link))
+				error("csv row is incomplete");
 			break;
 		}
 		parse_value_validate(NULL, column, column_value, NULL);
