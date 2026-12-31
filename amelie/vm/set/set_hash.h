@@ -108,9 +108,12 @@ set_hash_value(Value* value, uint32_t hash)
 		data_size = sizeof(value->dbl);
 		break;
 	case TYPE_DECIMAL:
-		data = &value->decimal;
-		data_size = sizeof(value->decimal);
+	{
+		auto dbl = decimal_get_double(value->decimal);
+		data = &dbl;
+		data_size = sizeof(dbl);
 		break;
+	}
 	case TYPE_INTERVAL:
 		data = &value->interval;
 		data_size = sizeof(value->interval);

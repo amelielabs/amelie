@@ -157,5 +157,9 @@ explain select count(distinct a), count(distinct b), count(distinct c), count(di
 select count(distinct a), count(distinct b), count(distinct c), count(distinct d) from test;
 drop table test;
 
+# test: select count(distinct) from expr
+select count(distinct it::decimal) as n from ([1.0,1.00]) it;
+select count(*) as n from ([1.0,1.00]) it group by it::decimal;
+
 disconnect S0;
 close E0;

@@ -1078,5 +1078,16 @@ count  count  count  count
 ────────────────────────────
 3      3      4      4
 drop table test;
+# test: select count(distinct) from expr
+select count(distinct it::decimal) as n from ([1.0,1.00]) it;
+
+n
+─
+1
+select count(*) as n from ([1.0,1.00]) it group by it::decimal;
+
+n
+─
+2
 disconnect S0;
 close E0;
