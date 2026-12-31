@@ -38,9 +38,6 @@ copy_array(Parser* self, Columns* columns, Set* values, uint8_t** pos)
 		parse_value_data(self->local, column, column_value, pos);
 		parse_value_validate(NULL, column, column_value, NULL);
 
-		if (column_value->type == TYPE_NULL)
-			parse_value_default(column, column_value);
-
 		column = columns_next(columns, column);
 	}
 	if (column)

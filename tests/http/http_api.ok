@@ -14,6 +14,22 @@ id  data
 3   null
 4   a
 5   b
+drop table test;
+# test: POST /db/rel (table, default)
+create table test_default (id int primary key, data int default 123);
+post /amelie/test_default - - {"id": 1};
+post /amelie/test_default - - [{"id": 2}, {"id": 3, "data": 0}];
+post /amelie/test_default - - [[4, null], [5, 5]];
+select * from test_default;
+
+id  data
+──────────
+1   123
+2   123
+3   0
+4   null
+5   5
+drop table test_default;
 # test: POST /db/rel (csv)
 create table imports(id int primary key, a text, b text);
 post /amelie/imports text/csv application/json 1,,x;
