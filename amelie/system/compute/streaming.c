@@ -23,7 +23,8 @@ streaming_start(Link* self)
 {
 	auto client = self->client;
 	auto reply = &client->reply;
-	auto buf = http_begin_reply(reply, client->endpoint, "200 OK", 6, 0);
+	auto buf = http_begin_reply_raw(reply, "200 OK", 6);
+	buf_format(buf, "Content-Type: {str}\r\n", &client->endpoint->accept);
 	buf_write(buf, "Cache-Control: no-cache\r\n", 25);
 	buf_write(buf, "Connection: keep-alive\r\n", 24);
 	http_end(buf);

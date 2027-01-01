@@ -326,10 +326,7 @@ http_begin_request(Http* self, HttpMethod method, Endpoint* endpoint, uint64_t s
 }
 
 hot Buf*
-http_begin_reply(Http*    self, Endpoint* endpoint,
-                 char*    msg,
-                 int      msg_size,
-                 uint64_t size)
+http_begin_reply_raw(Http* self, char* msg, int msg_size)
 {
 	// reply
 	auto buf = &self->raw;
@@ -339,10 +336,21 @@ http_begin_reply(Http*    self, Endpoint* endpoint,
 	buf_write(buf, "HTTP/1.1 ", 9);
 	buf_write(buf, msg, msg_size);
 	buf_write(buf, "\r\n", 2);
+	return buf;
+}
 
+hot Buf*
+http_begin_reply(Http*    self, Endpoint* endpoint,
+                 char*    msg,
+                 int      msg_size,
+                 uint64_t size)
+{
+	// reply
+	auto buf = http_begin_reply_raw(self, msg, msg_size);
+
+	// accept
 	if (endpoint)
 	{
-		// accept
 		auto accept = &endpoint->accept;
 		if (! str_empty(accept))
 		{

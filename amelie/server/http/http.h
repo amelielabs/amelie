@@ -53,6 +53,7 @@ bool http_read(Http*, Readahead*, bool);
 void http_read_content(Http*, Readahead*, Buf*);
 bool http_read_content_limit(Http*, Readahead*, Buf*, uint64_t);
 Buf* http_begin_request(Http*, HttpMethod, Endpoint*, uint64_t);
+Buf* http_begin_reply_raw(Http*, char*, int);
 Buf* http_begin_reply(Http*, Endpoint*, char*, int, uint64_t);
 void http_end(Buf*);
 HttpHeader*
