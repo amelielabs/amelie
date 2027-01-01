@@ -1,0 +1,27 @@
+open E0 "uuid": "00000000-0000-0000-0000-000000000000", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+# test: #81
+create table test(id int primary key,units double,rebate double,net double);
+insert into test(id,units,rebate) values (1,2e0,0e0),(2,-3e0,0e0),(3,15e0,0e0),(4,-2e0,0e0),(5,1e0,5e0);
+update test set net=units*rebate;
+select * from test where net=0e0 order by id;
+
+id  units  rebate  net
+────────────────────────
+1   2      0       0
+2   -3     0       -0
+3   15     0       0
+4   -2     0       -0
+select count(*) from test where net=0e0;
+
+count
+─────
+4
+select count(distinct net) as n from test where net=0e0;
+
+n
+─
+1
+drop table test;
+disconnect S0;
+close E0;

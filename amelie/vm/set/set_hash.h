@@ -104,12 +104,20 @@ set_hash_value(Value* value, uint32_t hash)
 		data_size = sizeof(value->integer);
 		break;
 	case TYPE_DOUBLE:
-		data = &value->dbl;
-		data_size = sizeof(value->dbl);
+	{
+		// normalize IEEE 754 -0.0 to 0.0
+		auto dbl = value->dbl;
+		if (dbl == 0.0)
+			dbl = 0.0;
+		data = &dbl;
+		data_size = sizeof(dbl);
 		break;
+	}
 	case TYPE_DECIMAL:
 	{
 		auto dbl = decimal_get_double(value->decimal);
+		if (dbl == 0.0)
+			dbl = 0.0;
 		data = &dbl;
 		data_size = sizeof(dbl);
 		break;
