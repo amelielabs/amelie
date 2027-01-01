@@ -223,12 +223,6 @@ with a as (select * from test), b as (select * from a), c as (select * from test
 explain with a as (select * from test), b as (select * from a), c as (select * from test) select * from c;
 drop table test;
 
-# test: a(expr), stmt, b(expr), stmt
-create table test (id int primary key);
-insert into test values (1),(2),(3);
-begin with a as (select [1,2,3]) select * from a; with b as (select * from test) select b.*, a.* from b,a; end;
-drop table test;
-
 # test: a(expr), a(expr) (cte redefined)
 create table test (id int primary key);
 insert into test values (1),(2),(3);
@@ -258,6 +252,22 @@ insert into test values (2, 0);
 with a as (delete from test returning *) select * from a;
 explain with a as (delete from test returning *) select * from a;
 drop table test;
+
+# test: with(scope)
+begin
+	declare n int := 0;
+	with c as (select 42 as x)
+		select * from c;
+	select count(*) into n from c;
+end;
+
+begin
+	declare n int := 0;
+	with c as (select 42 as x)
+		select * from c;
+	with c as (select 42 as x)
+		select * from c;
+end;
 
 disconnect S0;
 close E0;

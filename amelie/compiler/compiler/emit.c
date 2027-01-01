@@ -162,7 +162,7 @@ emit_block(Compiler* self, Block* block)
 		}
 
 		// set cte columns types
-		if (stmt->cte_name)
+		if (! columns_empty(&stmt->cte_columns))
 			columns_copy_types(&stmt->cte_columns, &stmt->ret->columns);
 
 		// INTO and := (only for expressions)

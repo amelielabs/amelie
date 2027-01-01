@@ -53,11 +53,13 @@ hot void
 parse_with_validate(Stmt* stmt)
 {
 	// ensure stmt is not utility
-	if (stmt_is_utility(stmt)   ||
-	    stmt->id == STMT_IF     ||
-	    stmt->id == STMT_FOR    ||
-	    stmt->id == STMT_WHILE  ||
-	    stmt->id == STMT_RETURN ||
+	if (stmt_is_utility(stmt)     ||
+	    stmt->id == STMT_IF       ||
+	    stmt->id == STMT_FOR      ||
+	    stmt->id == STMT_WHILE    ||
+	    stmt->id == STMT_RETURN   ||
+	    stmt->id == STMT_BREAK    ||
+	    stmt->id == STMT_CONTINUE ||
 	    stmt->is_return)
 		stmt_error(stmt, stmt->ast, "statement cannot be used inside CTE");
 }
@@ -118,4 +120,8 @@ parse_with(Parser* self, Block* block)
 	stmts_add(&block->stmts, stmt);
 	parse_stmt(stmt);
 	parse_with_validate(stmt);
+
+	// reset cte names
+	for (auto stmt = block->stmts.list; stmt; stmt = stmt->next)
+		stmt->cte_name = NULL;
 }

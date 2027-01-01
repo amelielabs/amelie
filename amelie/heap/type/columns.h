@@ -41,6 +41,12 @@ columns_free(Columns* self)
 	columns_init(self);
 }
 
+static inline bool
+columns_empty(Columns* self)
+{
+	return list_empty(&self->list);
+}
+
 static inline void
 columns_add(Columns* self, Column* column)
 {
