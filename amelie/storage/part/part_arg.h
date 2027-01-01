@@ -19,6 +19,7 @@ struct PartArg
 	Uuid*      rel_id;
 	Columns*   columns;
 	Limits*    limits;
+	bool       append_only;
 	Retention* retention;
 	PageMgr*   page_mgr;
 };

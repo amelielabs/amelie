@@ -24,6 +24,6 @@ test_heap(void* arg)
 	uuid_init(&id);
 
 	unused(arg);
-	auto heap = heap_allocate(&page_mgr, NULL, &id);
+	auto heap = heap_allocate(&page_mgr, &id, false, NULL);
 	defer(heap_free, heap);
 }

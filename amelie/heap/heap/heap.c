@@ -78,11 +78,12 @@ heap_prepare(Heap* self)
 }
 
 Heap*
-heap_allocate(PageMgr* page_mgr, Retention* retention, Uuid* id)
+heap_allocate(PageMgr* page_mgr, Uuid* id, bool append_only, Retention* retention)
 {
 	auto self = (Heap*)am_malloc(sizeof(Heap));
-	self->buckets = NULL;
-	self->header  = NULL;
+	self->buckets     = NULL;
+	self->header      = NULL;
+	self->append_only = append_only;
 	pages_init(&self->pages, page_mgr, retention, id,
 	           PAGE_HEAP_META, PAGE_HEAP, 4096, 64 * 1024);
 	heap_prepare(self);
@@ -220,6 +221,8 @@ heap_add(Heap* self, bool use_free, int size)
 {
 	// match next free bucket (size includes Row)
 	auto bucket = heap_match(self, size);
+	if (use_free)
+		use_free = !self->append_only;
 
 	// get a row from the bucket free list
 	Row* row;

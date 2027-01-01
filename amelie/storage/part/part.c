@@ -22,7 +22,8 @@ part_allocate(PartArg* arg)
 	self->indexes       = NULL;
 	self->indexes_count = 0;
 	self->in_progress   = NULL;
-	self->heap          = heap_allocate(arg->page_mgr, arg->retention, arg->rel_id);
+	self->heap          = heap_allocate(arg->page_mgr, arg->rel_id, arg->append_only,
+	                                    arg->retention);
 	self->arg           = arg;
 	flats_init(&self->flats);
 	subs_init(&self->subs);
@@ -114,7 +115,8 @@ part_truncate(Part* self)
 	auto arg = self->arg;
 
 	// create a new empty heap
-	auto new = heap_allocate(arg->page_mgr, arg->retention, arg->rel_id);
+	auto new = heap_allocate(arg->page_mgr, arg->rel_id, arg->append_only,
+	                         arg->retention);
 	heap_free(self->heap);
 	self->heap = new;
 

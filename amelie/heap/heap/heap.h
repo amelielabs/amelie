@@ -37,6 +37,7 @@ struct Heap
 {
 	HeapBucket* buckets;
 	HeapHeader* header;
+	bool        append_only;
 	Pages       pages;
 };
 
@@ -46,7 +47,7 @@ heap_at(Heap* self, int page, int offset)
 	return (Row*)pages_pointer_of(&self->pages, page, offset);
 }
 
-Heap* heap_allocate(PageMgr*, Retention*, Uuid*);
+Heap* heap_allocate(PageMgr*, Uuid*, bool, Retention*);
 void  heap_free(Heap*);
 void  heap_open(Heap*);
 Row*  heap_add(Heap*, bool, int);
