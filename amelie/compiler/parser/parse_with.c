@@ -78,6 +78,7 @@ parse_with(Parser* self, Block* block)
 		if (cte)
 			lex_error(lex, name, "CTE is redefined");
 		cte = stmt_allocate(self, lex, block);
+		cte->cte = true;
 		cte->cte_name = &name->string;
 		stmts_add(&block->stmts, cte);
 

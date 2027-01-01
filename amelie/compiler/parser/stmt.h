@@ -68,6 +68,7 @@ struct Stmt
 	StmtId     id;
 	int        r;
 	Returning* ret;
+	bool       cte;
 	Str*       cte_name;
 	Columns    cte_columns;
 	bool       is_return;
@@ -88,6 +89,7 @@ stmt_allocate(Parser* parser, Lex* lex, Block* block)
 	self->id           = STMT_UNDEF;
 	self->r            = -1;
 	self->ret          = NULL;
+	self->cte          = false;
 	self->cte_name     = NULL;
 	self->is_return    = false;
 	self->is_break     = false;

@@ -38,6 +38,7 @@ tls_context_free(TlsContext* self)
 {
 	if (self->ctx)
 		SSL_CTX_free(self->ctx);
+	tls_context_init(self);
 }
 
 void

@@ -214,6 +214,7 @@ client_close(Client* self)
 		}
 	}
 	tcp_close(&self->tcp);
+	tls_context_free(&self->tls_context);
 	http_reset(&self->request);
 	http_reset(&self->reply);
 	readahead_reset(&self->readahead);

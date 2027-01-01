@@ -1250,5 +1250,14 @@ end;
 x
 ─
 42
+# test: with(break/continue)
+with a as (break) select 1;
+error: with a as (❰break❱ ⟵ statement cannot be used inside CTE
+with a as (continue) select 1;
+error: with a as (❰continue❱ ⟵ statement cannot be used inside CTE
+with a as (select 1) break;
+error: with a as (select 1) ❰break❱ ⟵ statement cannot be used inside CTE
+with a as (select 1) continue;
+error: with a as (select 1) ❰continue❱ ⟵ statement cannot be used inside CTE
 disconnect S0;
 close E0;
