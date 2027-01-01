@@ -28,11 +28,6 @@ apply_record(Apply* self, Db* db, Record* record, RequestType type)
 	// reset request (unlock last db but keep storage lock)
 	request_reset(req, false);
 
-	// todo: output to none
-	buf_reset(&self->buf);
-	output_set_buf(&req->output, &self->buf);
-	output_set(&req->output, endpoint, &output_json, NULL);
-
 	// restore request
 	record_read(record,
 	            &endpoint->timezone,
@@ -42,6 +37,11 @@ apply_record(Apply* self, Db* db, Record* record, RequestType type)
 	            &endpoint->rel,
 	            &endpoint->content_type,
 	            &endpoint->content);
+
+	// todo: output to none
+	buf_reset(&self->buf);
+	output_set_buf(&req->output, &self->buf);
+	output_set(&req->output, endpoint, &output_json, NULL);
 
 	// assign db
 	request_set(req, db, false);
@@ -58,11 +58,6 @@ apply_group(Apply* self, Db* parent, bool parent_include, Record* record)
 	auto req      = &self->req;
 	auto endpoint = &req->endpoint;
 
-	// todo: output to none
-	output_set_buf(&req->output, &self->buf);
-	output_set(&req->output, endpoint, &output_json, NULL);
-	req->type = REQUEST_ACTION;
-
 	// restore request
 	record_read(record,
 	            &endpoint->timezone,
@@ -72,6 +67,11 @@ apply_group(Apply* self, Db* parent, bool parent_include, Record* record)
 	            &endpoint->rel,
 	            &endpoint->content_type,
 	            &endpoint->content);
+
+	// todo: output to none
+	output_set_buf(&req->output, &self->buf);
+	output_set(&req->output, endpoint, &output_json, NULL);
+	req->type = REQUEST_ACTION;
 
 	// execute on children (with or without parent)
 	auto catalog = &share()->storage->catalog;

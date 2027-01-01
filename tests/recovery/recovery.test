@@ -1,0 +1,44 @@
+#
+
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+
+# test: timestamp recovery
+create table sales (id int primary key, paid timestamp, cents int, settled bool default false);
+insert into sales(id,paid,cents) values
+	(1,'2025-05-05 23:00:00-07',1000),
+	(2,'2025-05-06 12:00:00-07',2500),
+	(3,'2025-05-06 19:15:00-07',1700),
+	(4,'2025-05-07 09:30:00-07',500);
+
+create table visits(id int primary key, slot timestamp);
+checkpoint;
+
+connect E0 S1 127.0.0.1:3485/?timezone=America/Los_Angeles;
+switch S1;
+
+update sales set settled=true
+where paid >= timestamp '2025-05-06 00:00:00'
+  and paid <  timestamp '2025-05-07 00:00:00';
+insert into visits values (1,'2025-05-06 10:00:00');
+
+switch S0;
+insert into visits values (2,'2025-05-06 10:00:00-07');
+select id from sales where settled order by id;
+select sum(cents) as total from sales where settled;
+select id,slot from visits order by id;
+
+disconnect S1;
+disconnect S0;
+close E0;
+
+# ensure that timestamp matches after recovery
+open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "127.0.0.1", "port": 3485 }];
+connect E0 S0 127.0.0.1:3485;
+
+select id from sales where settled order by id;
+select sum(cents) as total from sales where settled;
+select id,slot from visits order by id;
+
+disconnect S0;
+close E0;
