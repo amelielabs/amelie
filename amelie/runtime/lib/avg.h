@@ -29,27 +29,6 @@ avg_init(Avg* self)
 	memset(self, 0, sizeof(*self));
 }
 
-static inline void
-avg_add_int(Avg* self, int64_t value, int count)
-{
-	self->sum_int += value;
-	self->count   += count;
-}
-
-static inline void
-avg_add_double(Avg* self, double value, int count)
-{
-	self->sum_double += value;
-	self->count      += count;
-}
-
-static inline void
-avg_add_decimal(Avg* self, uint64_t value, int count)
-{
-	self->sum_decimal = decimal_add(self->sum_decimal, value);
-	self->count      += count;
-}
-
 static inline int64_t
 avg_int(Avg* self)
 {

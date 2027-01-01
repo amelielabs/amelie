@@ -17,6 +17,7 @@
 #include <amelie_repl>
 #include <amelie_value.h>
 #include <amelie_set.h>
+#include "base/overflow_fp.h"
 
 hot static inline void
 agg_compute(Agg* self, Value* src, Value* data)
@@ -58,9 +59,13 @@ agg_compute(Agg* self, Value* src, Value* data)
 	{
 		int64_t value = data->integer;
 		if (likely(src->type == TYPE_INT))
-			src->integer += value;
-		else
+		{
+			if (unlikely(int64_add_overflow(&src->integer, src->integer, value)))
+				error("sum(): int overflow");
+		} else
+		{
 			value_set_int(src, value);
+		}
 		break;
 	}
 	case AGG_INT_AVG:
@@ -71,7 +76,9 @@ agg_compute(Agg* self, Value* src, Value* data)
 			src->type = TYPE_AVG;
 			avg_init(&src->avg);
 		}
-		avg_add_int(&src->avg, value, 1);
+		if (unlikely(int64_add_overflow(&src->avg.sum_int, src->avg.sum_int, value)))
+			error("avg(): int overflow");
+		src->avg.count++;
 		break;
 	}
 	case AGG_DOUBLE_MIN:
@@ -102,9 +109,12 @@ agg_compute(Agg* self, Value* src, Value* data)
 	{
 		double value = data->dbl;
 		if (likely(src->type == TYPE_DOUBLE))
-			src->dbl += value;
-		else
+		{
+			if (unlikely(double_add_overflow(&src->dbl, src->dbl, value)))
+				error("sum(): double overflow");
+		} else {
 			value_set_double(src, value);
+		}
 		break;
 	}
 	case AGG_DOUBLE_AVG:
@@ -115,7 +125,9 @@ agg_compute(Agg* self, Value* src, Value* data)
 			src->type = TYPE_AVG;
 			avg_init(&src->avg);
 		}
-		avg_add_double(&src->avg, value, 1);
+		if (unlikely(double_add_overflow(&src->avg.sum_double, src->avg.sum_double, value)))
+			error("avg(): double overflow");
+		src->avg.count++;
 		break;
 	}
 	case AGG_DECIMAL_MIN:
@@ -159,7 +171,8 @@ agg_compute(Agg* self, Value* src, Value* data)
 			src->type = TYPE_AVG;
 			avg_init(&src->avg);
 		}
-		avg_add_decimal(&src->avg, value, 1);
+		src->avg.sum_decimal = decimal_add(src->avg.sum_decimal, value);
+		src->avg.count++;
 		break;
 	}
 	case AGG_LAMBDA:
@@ -241,10 +254,13 @@ agg_merge(Agg* self, Value* a, Value* b)
 			a->integer = b->integer;
 		break;
 	case AGG_INT_SUM:
-		a->integer += b->integer;
+		if (unlikely(int64_add_overflow(&a->integer, a->integer, b->integer)))
+			error("sum(): int overflow");
 		break;
 	case AGG_INT_AVG:
-		avg_add_int(&a->avg, b->avg.sum_int, b->avg.count);
+		if (unlikely(int64_add_overflow(&a->avg.sum_int, a->avg.sum_int, b->avg.sum_int)))
+			error("avg(): int overflow");
+		a->avg.count += b->avg.count;
 		break;
 	case AGG_DOUBLE_MIN:
 		if (b->dbl < a->dbl)
@@ -255,10 +271,13 @@ agg_merge(Agg* self, Value* a, Value* b)
 			a->dbl = b->dbl;
 		break;
 	case AGG_DOUBLE_SUM:
-		a->dbl += b->dbl;
+		if (unlikely(double_add_overflow(&a->dbl, a->dbl, b->dbl)))
+			error("sum(): double overflow");
 		break;
 	case AGG_DOUBLE_AVG:
-		avg_add_double(&a->avg, b->avg.sum_double, b->avg.count);
+		if (unlikely(double_add_overflow(&a->avg.sum_double, a->avg.sum_double, b->avg.sum_double)))
+			error("avg(): double overflow");
+		a->avg.count += b->avg.count;
 		break;
 	case AGG_DECIMAL_MIN:
 		if (decimal_compare(b->decimal, a->decimal) < 0)
@@ -272,10 +291,8 @@ agg_merge(Agg* self, Value* a, Value* b)
 		a->decimal = decimal_add(a->decimal, b->decimal);
 		break;
 	case AGG_DECIMAL_AVG:
-		avg_add_decimal(&a->avg, b->avg.sum_decimal, b->avg.count);
-		break;
-	case AGG_LAMBDA:
-		error("distributed operation on lambda is not supported");
+		a->avg.sum_decimal = decimal_add(a->avg.sum_decimal, b->avg.sum_decimal);
+		a->avg.count += b->avg.count;
 		break;
 	default:
 		abort();

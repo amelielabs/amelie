@@ -2085,5 +2085,11 @@ col1
 drop table test;
 drop table test_empty;
 drop table test_null;
+# test: overflow
+create table test (id int primary key, v i64);
+insert into test values (1, 9223372036854775807), (2, 1);
+select sum(v) as total from test;
+error: sum(): int overflow
+drop table test;
 disconnect S0;
 close E0;
