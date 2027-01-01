@@ -50,6 +50,12 @@ streaming_prepare(Link* self, StreamPos* pos)
 		error("stream: relation {str} cannot be used for streaming",
 		      rel_name);
 
+	// ensure table is append-only
+	auto table = table_of(rel);
+	if  (! table->config->append_only)
+		error("stream: table '{str}' is not an append-only table",
+		      rel_name);
+
 	// prepare streams (one per partition)
 	auto id = &req->endpoint.id;
 	if (str_empty(id))
@@ -63,7 +69,6 @@ streaming_prepare(Link* self, StreamPos* pos)
 			pos->after = true;
 	}
 
-	auto table = table_of(rel);
 	return table;
 }
 
@@ -142,6 +147,7 @@ streaming(Link* self)
 		// 400 Bad Request
 		buf_reset(req->output.buf);
 		output_error(&req->output, &am_self()->error);
+		str_set(&self->client->endpoint->accept, "application/json", 16);
 		client_400(self->client, req->output.buf, true);
 		return;
 	}

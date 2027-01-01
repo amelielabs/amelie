@@ -21,6 +21,7 @@ struct TableConfig
 	Columns columns;
 	List    indexes;
 	int     indexes_count;
+	bool    append_only;
 	int64_t retention;
 };
 
@@ -30,6 +31,7 @@ table_config_allocate(void)
 	TableConfig* self;
 	self = am_malloc(sizeof(TableConfig));
 	self->indexes_count = 0;
+	self->append_only   = false;
 	self->retention     = -1;
 	str_init(&self->name);
 	str_init(&self->description);
@@ -71,6 +73,12 @@ static inline void
 table_config_set_id(TableConfig* self, Uuid* id)
 {
 	self->id = *id;
+}
+
+static inline void
+table_config_set_append_only(TableConfig* self, bool value)
+{
+	self->append_only = value;
 }
 
 static inline void
@@ -119,6 +127,7 @@ table_config_copy(TableConfig* self)
 	table_config_set_name(copy, &self->name);
 	table_config_set_description(copy, &self->description);
 	table_config_set_id(copy, &self->id);
+	table_config_set_append_only(copy, self->append_only);
 	table_config_set_retention(copy, self->retention);
 	columns_copy(&copy->columns, &self->columns);
 
@@ -146,6 +155,7 @@ table_config_read(uint8_t** pos)
 		{ DECODE_UUID,  "id",          &self->id          },
 		{ DECODE_ARRAY, "columns",     &pos_columns       },
 		{ DECODE_ARRAY, "indexes",     &pos_indexes       },
+		{ DECODE_BOOL,  "append_only", &self->append_only },
 		{ DECODE_INT,   "retention",   &self->retention   },
 		{ 0,             NULL,          NULL              },
 	};
@@ -202,6 +212,10 @@ table_config_write(TableConfig* self, Buf* buf, int flags)
 		index_config_write(config, buf, flags);
 	}
 	encode_array_end(buf);
+
+	// append_only
+	encode_raw(buf, "append_only", 11);
+	encode_bool(buf, self->append_only);
 
 	// retention
 	encode_raw(buf, "retention", 9);

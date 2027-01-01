@@ -324,24 +324,20 @@ alter table test description '';
 select show('table', 'test', null, "verbose").description;
 drop table test;
 
-# test: retention
+## test: retention (regular table)
 create table test (id int primary key);
 alter table test set retention 123;
-alter table test unset retention;
-drop index `primary` on test;
+drop table test;
 
-# test: retention (create index)
-alter table test set retention 123;
-create unique index i on test (id);
-
-alter table test unset retention;
-create unique index i on test (id);
-
-alter table test set retention 123;
-drop index i on test;
+# test: retention
+create table test (id int) append only;
 
 alter table test set retention 123;
 select show('table', 'test', null, "verbose").retention;
+alter table test unset retention;
+select show('table', 'test', null, "verbose").retention;
+
+create unique index i on test (id);
 drop table test;
 
 disconnect S0;

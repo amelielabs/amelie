@@ -178,6 +178,10 @@ describe_table(Table* self, Buf* buf, int flags)
 	if (! str_empty(&config->description))
 		buf_format(buf, "  description {qstr}\n", &config->description);
 
+	// append only
+	if (config->append_only)
+		buf_format(buf, "  append only\n");
+
 	// retention
 	if (config->retention > 0)
 		buf_format(buf, "  retention {i64}\n", config->retention);

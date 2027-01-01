@@ -83,9 +83,9 @@ table_index_create(Catalog*     self,
 {
 	unused(self);
 
-	// check for retention
-	if (table->config->retention >= 0)
-		error("table '{str}': indexes cannot be used with retention",
+	// append-only
+	if (table->config->append_only)
+		error("table '{str}': append-only tables cannot have indexes",
 		       &table->config->name);
 
 	// find index

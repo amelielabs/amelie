@@ -1048,28 +1048,26 @@ description
 ───────────
 ""
 drop table test;
-# test: retention
 create table test (id int primary key);
 alter table test set retention 123;
-error: table 'test': using indexes with retention is not supported
-alter table test unset retention;
-error: table 'test': using indexes with retention is not supported
-drop index `primary` on test;
-# test: retention (create index)
-alter table test set retention 123;
-create unique index i on test (id);
-error: table 'test': indexes cannot be used with retention
-alter table test unset retention;
-create unique index i on test (id);
-alter table test set retention 123;
-error: table 'test': using indexes with retention is not supported
-drop index i on test;
+error: table 'test': only append-only tables can have retention policy
+drop table test;
+# test: retention
+create table test (id int) append only;
 alter table test set retention 123;
 select show('table', 'test', null, "verbose").retention;
 
 retention
 ─────────
 65536
+alter table test unset retention;
+select show('table', 'test', null, "verbose").retention;
+
+retention
+─────────
+-1
+create unique index i on test (id);
+error: table 'test': append-only tables cannot have indexes
 drop table test;
 disconnect S0;
 close E0;

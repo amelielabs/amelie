@@ -343,8 +343,8 @@ table_retention(Catalog* self,
 		return false;
 	}
 
-	if (table->config->indexes_count > 0)
-		error("table '{str}': using indexes with retention is not supported", name);
+	if (! table->config->append_only)
+		error("table '{str}': only append-only tables can have retention policy", name);
 
 	// update table
 	log_ddl(&tr->log, &retention_if, NULL, &table->rel);

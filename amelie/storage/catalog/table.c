@@ -122,10 +122,13 @@ table_create(Catalog*     self,
 	// check limit
 	catalog_limit(self, tr, REL_TABLE, LIMIT_TABLES);
 
-	// validate retention
-	if (config->retention >= 0 && config->indexes_count > 0)
-		error("table '{str}': using indexes with retention is not supported",
-		      &config->name);
+	// append-only
+	if (config->append_only)
+	{
+		if (config->indexes_count > 0)
+			error("table '{str}': append-only tables cannot have indexes",
+			      &config->name);
+	}
 
 	// allocate table
 	auto table = table_allocate(self, config);

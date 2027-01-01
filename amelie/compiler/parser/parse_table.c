@@ -445,6 +445,17 @@ parse_table_create(Stmt* self)
 			continue;
 		}
 
+		// APPEND ONLY
+		if (str_is_case(&name->string, "append", 6))
+		{
+			// ONLY
+			auto only = stmt_expect(self, KNAME);
+			if (! str_is_case(&only->string, "only", 4))
+				stmt_error(self, only, "ONLY expected");
+			table_config_set_append_only(config, true);
+			continue;
+		}
+
 		// RETENTION int
 		if (str_is_case(&name->string, "retention", 9))
 		{
@@ -455,9 +466,7 @@ parse_table_create(Stmt* self)
 			// align to the page size
 			auto page_size = 64 * 1024;
 			value->integer = ((value->integer + page_size - 1) / page_size) * page_size;
-
-			if (config->indexes_count > 0)
-				stmt_error(self, value, "using indexes with retention is not supported");
+			table_config_set_append_only(config, true);
 			table_config_set_retention(config, value->integer);
 			continue;
 		}

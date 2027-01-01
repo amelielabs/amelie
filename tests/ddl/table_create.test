@@ -290,9 +290,18 @@ create table test (id int primary key) description 'test test';
 select show('table', 'test', null, "verbose").description;
 drop table test;
 
+# test: append only
+create table test (id int primary key) append only;
+
+create table test (id int) append only;
+select show('table', 'test', null, "verbose").append_only;
+drop table test;
+
 # test: retention
 create table test (id int primary key) retention 123;
+
 create table test (id int) retention 1gb;
+select show('table', 'test', null, "verbose").append_only;
 select show('table', 'test', null, "verbose").retention;
 drop table test;
 
