@@ -30,7 +30,7 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/list"};
 }
 post / application/json - {"jsonrpc": "2.0", "method": "tools/list"};
 {"jsonrpc": "2.0", "id": null, "error": {"code": -32000, "message": "jsonrpc id is missing"}}
-create function plus (a int, b int) return int
+create function plus (a int, b int) returns int
 begin
   return a + b;
 end;
@@ -68,7 +68,7 @@ post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "
 post / application/json - {"jsonrpc": "2.0", "id": 11, "method": "tools/call", "params": { "name": "plus" } };
 {"jsonrpc": "2.0", "id": 11, "result": {"content": [{"type": "text", "text": "\nplus\n────\nnull\n"}], "isError": false}}
 # test: POST / (tools/call no args)
-create function no_args () return int
+create function no_args () returns int
 begin
   return 123;
 end;

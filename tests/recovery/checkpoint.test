@@ -49,7 +49,7 @@ select show('state').lsn;
 select * from test;
 
 # test: create function
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -85,7 +85,7 @@ show functions verbose;
 select [1,2,3]::reverse;
 
 # test: create or replace function
-create or replace function reverse(array json) return json
+create or replace function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do

@@ -62,7 +62,7 @@ void
 parse_function_create(Stmt* self, bool or_replace)
 {
 	// CREATE [OR REPLACE] FUNCTION name (args)
-	// [RETURN type [(args)]]
+	// [RETURNS type [(args)]]
 	// [DESCRIPTION text]
 	// BEGIN
 	//   block
@@ -84,8 +84,8 @@ parse_function_create(Stmt* self, bool or_replace)
 	// (args)
 	parse_function_args(self, &stmt->config->args);
 
-	// [RETURN]
-	auto ret = stmt_if(self, KRETURN);
+	// [RETURNS]
+	auto ret = stmt_if(self, KRETURNS);
 	if (ret)
 	{
 		// table | type

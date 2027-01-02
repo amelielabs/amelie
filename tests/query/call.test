@@ -4,7 +4,7 @@ open E0 "uuid": "00000000-0000-0000-0000-000000000001", "listen": [{ "host": "12
 connect E0 S0 127.0.0.1:3485;
 
 # test: call parsing
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -28,7 +28,7 @@ call reverse(null);
 call reverse([]);
 
 # test: call return table
-create function test() return table (a int, b int)
+create function test() returns table (a int, b int)
 begin
 	return select 1, 2;
 end;
@@ -60,7 +60,7 @@ select [1,2,3]::reverse::reverse;
 # test: select udf() (closing)
 create table test (id int primary key);
 insert into test values (1), (2), (3);
-create function fn() return int
+create function fn() returns int
 begin
 	declare x int;
 	select * into x from test;
@@ -82,17 +82,17 @@ drop function fn;
 drop table test;
 
 # test: select udf() (nested)
-create function a(id int) return int
+create function a(id int) returns int
 begin
 	return id;
 end;
 
-create function b(id int) return int
+create function b(id int) returns int
 begin
 	return select a(id);
 end;
 
-create function c(id int) return int
+create function c(id int) returns int
 begin
 	return select b(id);
 end;

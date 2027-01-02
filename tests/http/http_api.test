@@ -31,11 +31,8 @@ select * from imports;
 drop table imports;
 
 # test: POST /db/rel (udf)
-create function test_func (arg int)
-return int
-begin
+create function test_func (arg int) returns int
 	return arg * 2;
-end;
 
 post /amelie/test_func - - {"arg": 15};
 

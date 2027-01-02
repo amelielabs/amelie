@@ -43,7 +43,7 @@ select show('indexes', 'test', null);
 select * from show indexes test;
 
 # test: show functions
-create function test_fn (id int) return json
+create function test_fn (id int) returns json
 begin
 	return {
 		"a": 2 + 2,

@@ -48,14 +48,14 @@ select test();
 drop function test;
 
 # test: return with type, no return
-create function test() return int
+create function test() returns int
 begin end;
 explain select test();
 select test();
 drop function test;
 
 # test: return with type, stmt no return
-create function test() return int
+create function test() returns int
 begin
 	select '123';
 end;
@@ -79,7 +79,7 @@ select test();
 drop function test;
 
 # test: return; with type
-create function test() return int
+create function test() returns int
 begin
 	return;
 end;
@@ -97,13 +97,13 @@ select test();
 drop function test;
 
 # test: return null with type null
-create function test() return null
+create function test() returns null
 begin
 	return null;
 end;
 
 # test: return null with type
-create function test() return int
+create function test() returns int
 begin
 	return null;
 end;
@@ -112,7 +112,7 @@ select test();
 drop function test;
 
 # test: return type check
-create function test() return int
+create function test() returns int
 begin
 	return 123;
 end;
@@ -120,25 +120,25 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	return '123';
 end;
 
 # test: return table parsing
-create function test() return table;
-create function test() return table(;
-create function test() return table(a;
-create function test() return table(a,;
-create function test() return table(a 1;
-create function test() return table(a int 1;
-create function test() return table(a int,;
-create function test() return table(a int,,;
-create function test() return table(a int,);
-create function test() return table(a int);
+create function test() returns table;
+create function test() returns table(;
+create function test() returns table(a;
+create function test() returns table(a,;
+create function test() returns table(a 1;
+create function test() returns table(a int 1;
+create function test() returns table(a int,;
+create function test() returns table(a int,,;
+create function test() returns table(a int,);
+create function test() returns table(a int);
 
 # test: return table without return
-create function test() return table(a int)
+create function test() returns table(a int)
 begin
 end;
 explain select test();
@@ -146,7 +146,7 @@ select test();
 drop function test;
 
 # test: return table return null
-create function test() return table(a int)
+create function test() returns table(a int)
 begin
 	return;
 end;
@@ -154,7 +154,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return table(a int)
+create function test() returns table(a int)
 begin
 	return null;
 end;
@@ -163,7 +163,7 @@ select test();
 drop function test;
 
 # test: return table
-create function test() return table(a int, b int)
+create function test() returns table(a int, b int)
 begin
 	return select 1, 2;
 end;
@@ -175,7 +175,7 @@ call test();
 drop function test;
 
 # test: return table var null
-create function test() return table(a int, b int)
+create function test() returns table(a int, b int)
 begin
 	declare x table (x int, y int);
 	return x;
@@ -187,7 +187,7 @@ call test();
 drop function test;
 
 # test: return table var
-create function test() return table(a int, b int)
+create function test() returns table(a int, b int)
 begin
 	declare x table (x int, y int);
 	select 1,2 into x;
@@ -200,19 +200,19 @@ call test();
 drop function test;
 
 # test: return table var type mismatch
-create function test() return table(a int, b int)
+create function test() returns table(a int, b int)
 begin
 	declare x table (x int, y string);
 	select 1,2 into x;
 	return x;
 end;
-create function test() return table(a int, b int)
+create function test() returns table(a int, b int)
 begin
 	declare x table (x int);
 	select 1 into x;
 	return x;
 end;
-create function test() return table(a int)
+create function test() returns table(a int)
 begin
 	declare x table (x int, y string);
 	select 1,2 into x;
@@ -220,7 +220,7 @@ begin
 end;
 
 # test: return var
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	return x;
@@ -231,7 +231,7 @@ explain call test();
 call test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 123;
 	return x;
@@ -243,7 +243,7 @@ call test();
 drop function test;
 
 # test: return return
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 0;
 	return x;
@@ -254,7 +254,7 @@ select test();
 drop function test;
 
 # test: if return
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if true then
@@ -267,7 +267,7 @@ select test();
 drop function test;
 
 # test: if return return
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if true then
@@ -280,7 +280,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if false then
@@ -297,7 +297,7 @@ drop function test;
 create table src (id int primary key);
 insert into src values (1), (2), (3);
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	select id into x from src;
@@ -311,7 +311,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	select id into x from src;
@@ -325,7 +325,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if true then
@@ -338,7 +338,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if false then
@@ -352,7 +352,7 @@ select test();
 drop function test;
 
 # test: for if return
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 0;
 	for i in (select id from src) do
@@ -369,7 +369,7 @@ drop function test;
 
 insert into src values (4), (5);
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 0;
 	for i in (select id from src) do
@@ -384,7 +384,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 0;
 	for i in ([1,2,3,4]) do
@@ -399,7 +399,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int := 0;
 	for i in ([1,2,3,4]) do
@@ -415,7 +415,7 @@ select test();
 drop function test;
 
 # test: return insert
-create function test() return int
+create function test() returns int
 begin
 	return insert into src values (6);
 	select 1;
@@ -425,7 +425,7 @@ select test();
 drop function test;
 
 # test: return insert returning
-create function test() return int
+create function test() returns int
 begin
 	return insert into src values (8) returning *;
 	select 1;
@@ -435,14 +435,14 @@ select test();
 drop function test;
 
 # test: return insert returning into
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	return insert into src values (8) returning * into x;
 	select 1;
 end;
 
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	insert into src values (9) returning id into x;
@@ -453,7 +453,7 @@ select test();
 drop function test;
 
 # test: if return insert returning
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if true then
@@ -467,7 +467,7 @@ select test();
 drop function test;
 
 # test: if return insert returning
-create function test() return int
+create function test() returns int
 begin
 	declare x int;
 	if false then
@@ -481,7 +481,7 @@ select test();
 drop function test;
 
 # test: return select
-create function test() return json
+create function test() returns json
 begin
 	declare list json := [];
 	for it in (show('tables')) do
@@ -495,7 +495,7 @@ drop function test;
 
 select name from show tables;
 
-create function test() return json
+create function test() returns json
 begin
 	declare list json := [];
 	for it in (show('tables')) do
@@ -513,7 +513,7 @@ select
 })
 from show tables as it;
 
-create function test() return json
+create function test() returns json
 begin
 	declare list json;
 	select
@@ -526,7 +526,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return json
+create function test() returns json
 begin
 	declare list json;
 	select [] -> append(self, {"name": it.name})
@@ -538,7 +538,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test() return table (id int)
+create function test() returns table (id int)
 begin
 	declare x table (id int);
 	select * into x from src;
@@ -548,7 +548,7 @@ explain select test();
 select test();
 drop function test;
 
-create function test(array json) return json
+create function test(array json) returns json
 begin
 	return select [] -> self::push(it) from (array) it;
 end;
@@ -556,7 +556,7 @@ select [1,2,3]::test;
 drop function test;
 
 # test: return expr
-create function test(arg int) return int
+create function test(arg int) returns int
 begin
 	return arg * arg;
 end;
@@ -565,7 +565,7 @@ explain select test(123);
 select test(123);
 drop function test;
 
-create function test(mul int) return int
+create function test(mul int) returns int
 begin
 	declare x int := 0;
 	for i in ([1,2,3]) do

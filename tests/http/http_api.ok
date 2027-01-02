@@ -48,11 +48,8 @@ id  a     b
 5   a,b   null
 drop table imports;
 # test: POST /db/rel (udf)
-create function test_func (arg int)
-return int
-begin
+create function test_func (arg int) returns int
 	return arg * 2;
-end;
 post /amelie/test_func - - {"arg": 15};
 {"columns": ["test_func"], "rows": [[30]]}
 disconnect S0;

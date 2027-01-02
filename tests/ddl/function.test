@@ -23,12 +23,12 @@ create function test () ;
 create function test () select 123;
 drop function test;
 
-create function test () return int select 123;
+create function test () returns int select 123;
 select test();
 call test();
 drop function test;
 
-create function test () return int
+create function test () returns int
 return 123;
 select test();
 call test();
@@ -47,7 +47,7 @@ call test();
 drop function test;
 
 # test: create function return (empty)
-create function test () return int
+create function test () returns int
 begin
 end;
 
@@ -62,7 +62,7 @@ select test() + 123;
 drop function test;
 
 # test: create function return (return explicit)
-create function test () return int
+create function test () returns int
 begin
 	return 123;
 end;
@@ -77,7 +77,7 @@ select test() + 123;
 drop function test;
 
 # test: create function return (no return)
-create function test () return int
+create function test () returns int
 begin
 	select 123;
 end;
@@ -92,9 +92,9 @@ select test() + 123;
 drop function test;
 
 # test: create function description
-create function test () return int description;
-create function test () return int description 1;
-create function test () return int description 'test test'
+create function test () returns int description;
+create function test () returns int description 1;
+create function test () returns int description 'test test'
 begin end;
 show functions;
 drop function test;
@@ -106,7 +106,7 @@ show functions;
 drop function test;
 
 # test: create function return (return stmt)
-create function test () return int
+create function test () returns int
 begin
 	return select 123;
 end;
@@ -121,12 +121,12 @@ select test() + 123;
 drop function test;
 
 # test: create function return (return type mismatch)
-create function test () return int
+create function test () returns int
 begin
 	return '123';
 end;
 
-create function test () return int
+create function test () returns int
 begin
 	return select '123';
 end;
@@ -167,39 +167,39 @@ call test();
 drop function test;
 
 # test: create function return (return table parse)
-create function test () return table;
-create function test () return table(;
-create function test () return table(1;
-create function test () return table(a;
-create function test () return table(a a;
-create function test () return table(a int;
-create function test () return table(a int,;
-create function test () return table(a int,,;
-create function test () return table(a int,);
+create function test () returns table;
+create function test () returns table(;
+create function test () returns table(1;
+create function test () returns table(a;
+create function test () returns table(a a;
+create function test () returns table(a int;
+create function test () returns table(a int,;
+create function test () returns table(a int,,;
+create function test () returns table(a int,);
 
 # test: create function return (return table)
-create function test () return table(a int)
+create function test () returns table(a int)
 begin
 end;
 drop function test;
 
-create function test () return table(a int, b int)
+create function test () returns table(a int, b int)
 begin
 end;
 drop function test;
 
-create function test () return table(a int, b int, c int)
+create function test () returns table(a int, b int, c int)
 begin
 end;
 show functions verbose;
 drop function test;
 
-create function test () return table(a int, a int)
+create function test () returns table(a int, a int)
 begin
 end;
 
 # test: create function (var return null)
-create function test () return int
+create function test () returns int
 begin
 	declare x int;
 	return x;
@@ -208,7 +208,7 @@ select test();
 drop function test;
 
 # test: create function (var return)
-create function test () return int
+create function test () returns int
 begin
 	declare x int := 123;
 	return x;
@@ -217,7 +217,7 @@ select test();
 drop function test;
 
 # test: create function (var redefined)
-create function test () return int
+create function test () returns int
 begin
 	declare x int;
 	declare x int;
@@ -225,7 +225,7 @@ begin
 end;
 
 # test: create function (arg return)
-create function test (x int) return int
+create function test (x int) returns int
 begin
 	return x;
 end;
@@ -235,19 +235,19 @@ call test(123);
 drop function test;
 
 # test: create function (arg redefined)
-create function test (x int, x int) return int
+create function test (x int, x int) returns int
 begin
 	return x;
 end;
 
 # test: create function (arg/var redefined)
-create function test (x int) return int
+create function test (x int) returns int
 begin
 	declare x int;
 end;
 
 # test: create function
-create function test (x int) return int
+create function test (x int) returns int
 begin
 	declare total int := 0;
 	declare i int := 0;
@@ -264,7 +264,7 @@ explain call test(10);
 call test(10);
 
 # test: create function (json)
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json;
 	select [] -> self::push(it) into rev from (array) it;
@@ -278,7 +278,7 @@ explain call reverse([1,2,3]);
 call reverse([1,2,3]);
 drop function reverse;
 
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -298,7 +298,7 @@ drop function reverse;
 drop function test;
 
 # test: create or replace function (not exists)
-create or replace function test() return int
+create or replace function test() returns int
 begin
 	return 123;
 end;
@@ -306,7 +306,7 @@ show functions verbose;
 select test();
 
 # test: create or replace function
-create or replace function test() return int
+create or replace function test() returns int
 begin
 	return 321;
 end;
@@ -314,27 +314,27 @@ show functions verbose;
 select test();
 
 # test: create or replace function (return type mismatch)
-create or replace function test() return string
+create or replace function test() returns string
 begin
 	return 'string';
 end;
 select test();
 
 # test: create or replace function (arg mismatch)
-create or replace function test(id int) return int
+create or replace function test(id int) returns int
 begin
 	return id;
 end;
 select test();
 
 # test: create or replace function (with dep)
-create function dep () return int
+create function dep () returns int
 begin
 	return select test();
 end;
 select dep();
 
-create or replace function test() return int
+create or replace function test() returns int
 begin
 	return 777;
 end;
@@ -344,12 +344,12 @@ drop function dep;
 drop function test;
 
 # test: create or replace function
-create function fun() return int description "old"
+create function fun() returns int description "old"
 begin
   return 1;
 end;
 select show("rel", "fun").description;
-create or replace function fun() return int description "new"
+create or replace function fun() returns int description "new"
 begin
   return 2;
 end;
@@ -361,26 +361,26 @@ drop function fun;
 create table secrets (id int primary key, secret text);
 insert into secrets values (1, "top-secret");
 
-create function leaf () return text
+create function leaf () returns text
 begin
   return "safe";
 end;
 
-create function wrapper () return text
+create function wrapper () returns text
 begin
   return select leaf();
 end;
 
 call wrapper();
 
-create or replace function leaf () return text
+create or replace function leaf () returns text
 begin
   return select secret from secrets where id = 1;
 end;
 
 call wrapper();
 
-create or replace function wrapper () return text
+create or replace function wrapper () returns text
 begin
   return select leaf();
 end;
@@ -421,11 +421,11 @@ drop function test_dep cascade;
 show functions;
 
 # test: drop function (child dep)
-create function leaf () return int
+create function leaf () returns int
 begin
   return 1;
 end;
-create function wrapper () return int
+create function wrapper () returns int
 begin
   return select leaf();
 end;
@@ -485,7 +485,7 @@ show function test;
 drop function test;
 
 # test: recursion direct
-create function test(x int) return int
+create function test(x int) returns int
 begin
 	select test(123);
 end;

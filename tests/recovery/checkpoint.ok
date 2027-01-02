@@ -79,7 +79,7 @@ id
 1
 2
 # test: create function
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -187,7 +187,7 @@ col1
 ────
 [3, 2, 1]
 # test: create or replace function
-create or replace function reverse(array json) return json
+create or replace function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do

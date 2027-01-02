@@ -604,7 +604,7 @@ name
 ────
 null
 # test: create function
-create function reverse(array json) return json
+create function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -677,7 +677,7 @@ col1
 ────
 [3, 2, 1]
 # test: create or replace function
-create or replace function reverse(array json) return json
+create or replace function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
@@ -694,7 +694,7 @@ select [1,2,3]::reverse;
 col1
 ────
 [3, 2, 1]
-create or replace function reverse(array json) return json
+create or replace function reverse(array json) returns json
 begin
 	declare rev json := [];
 	for it in (array) do
